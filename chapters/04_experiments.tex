@@ -28,7 +28,7 @@
 \midrule
 ViDoRe & ColPali & Ảnh trang & 10 tác vụ truy xuất trang tiếng Anh và tiếng Pháp \cite{faysse2025colpali} \\
 \rowcolor{zebrabg}
-6 tập VQA + BEIR & VisRAG & Ảnh trang & Sáu tập VQA dùng cho đánh giá chính. Ba tập BEIR được dùng để kiểm tra truy xuất văn bản kết xuất thành ảnh \cite{yu2025visrag} \\
+6 tập VQA + BEIR & VisRAG & Ảnh trang & Sáu tập VQA dùng cho đánh giá chính. Ba tập BEIR được dùng để kiểm tra truy xuất văn bản ở dạng ảnh \cite{yu2025visrag} \\
 10 tập ID + 6 tập OOD & UniversalRAG & \dots & \dots \\
 \rowcolor{zebrabg}
 InfoSeek \& Enc-VQA & CoRe-MMRAG & \dots & \dots \\
@@ -69,10 +69,10 @@ truy vấn theo chứng cứ cần dùng thay vì chỉ dùng tên benchmark
 
 Thiết lập \textit{in-domain} của Bảng 2 dùng dữ liệu huấn luyện
 VQA cùng dữ liệu tổng hợp. Trong thiết lập \textit{out-of-domain}
-của bài, bộ truy xuất chỉ dùng dữ liệu tổng hợp trước khi đánh
+của bài, retriever chỉ dùng dữ liệu tổng hợp trước khi đánh
 giá trên các tập VQA. Bài còn có thí nghiệm riêng trên SciFact,
 NFCorpus và SciDocs của BEIR ở Phụ lục I. Với VisRAG-Ret, tác
-giả kết xuất văn bản BEIR thành ảnh rồi truy xuất theo ảnh.
+giả chuyển văn bản BEIR thành ảnh rồi dùng image retriever để tìm kiếm.
 Cấu hình đối chứng nhận văn bản gốc. Thí nghiệm BEIR dùng
 nDCG@10, nên được đọc như kiểm tra bổ sung về tài liệu thiên về
 chữ và không tham gia trung bình MRR@10 của sáu tập chính
@@ -137,13 +137,10 @@ tiêu là đọc tài liệu. Các bảng tạo sinh của VisRAG được phân
 tích theo tiêu chí accuracy do tác giả báo cáo.
 
 \paragraph{Độ đo chi phí.}
-Thời gian lập chỉ mục ngoại tuyến có thể gồm kết xuất, phân
-tích bố cục, OCR, tạo mô tả và mã hóa, tùy pipeline. Độ trễ
-trực tuyến gồm mã hóa truy vấn và tìm kiếm, sau đó có thể thêm
-chi phí đọc ảnh hoặc tạo sinh. Nên ghi cấu hình máy, kích thước
-lô, số lượng trang, độ phân giải ảnh và các công đoạn đã tính.
+Thời gian dành cho offline indexing có thể gồm rendering, layout parsing, OCR, image captioning và encoding, tùy pipeline. Online query latency gồm mã hóa truy vấn và tìm kiếm, sau đó có thể thêm
+chi phí đọc ảnh hoặc tạo sinh. Nên ghi cấu hình máy, batch size, số lượng trang, image resolution và các công đoạn đã tính.
 Về bộ nhớ, kích thước vector mỗi trang phản ánh một phần chi
-phí. Chỉ mục ANN, ảnh gốc, metadata và mô hình tạo thành các
+phí. ANN index, ảnh gốc, metadata và mô hình tạo thành các
 phần chi phí riêng khi triển khai.
 
 % ------------------------------------------------------------------------------
@@ -172,7 +169,7 @@ tác vụ để thấy mức cải thiện phân bố ra sao.
 \caption[ColPali và BGE-M3 + OCR trên ViDoRe]{Điểm nDCG@5 trên ViDoRe. Chênh lệch tính theo điểm tuyệt đối. Nguồn: \cite{faysse2025colpali}.}
 \label{tab:tv2_vidore}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}L M{3.4cm} M{2.3cm} M{2.4cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L >{\raggedleft\arraybackslash}p{3.4cm} >{\raggedleft\arraybackslash}p{2.3cm} >{\raggedleft\arraybackslash}p{2.4cm}@{}}
 \toprule
 \rowcolor{tblhead}
 \thead{Tác vụ} & \thead{BGE-M3 + OCR} & \thead{ColPali} & \thead{Chênh lệch} \\
@@ -210,8 +207,7 @@ cho thấy mức lợi ích phụ thuộc kiểu tài liệu \cite{faysse2025col
 BiPali cũng dùng PaliGemma nhưng gộp biểu diễn trang thành một
 vector. So sánh 58,8 với 81,3 là chứng cứ sát hơn cho vai trò
 của tương tác theo token trong họ PaliGemma. So sánh 66,1 với
-81,3 phản ánh hai hệ thống khác nhau về cả tiền xử lý, bộ mã
-hóa, dữ liệu huấn luyện và phép chấm. Do đó mức chênh 15,2 điểm
+81,3 phản ánh hai hệ thống khác nhau về cả tiền xử lý, encoder, dữ liệu huấn luyện và phép chấm. Do đó mức chênh 15,2 điểm
 không thể quy hết cho riêng OCR hoặc MaxSim. Ở một đối chứng
 khác, Unstructured + Captioning + BGE-M3 đạt 67,0 điểm. Việc
 thêm mô tả ảnh cho baseline giúp phân tích giới hạn của việc
@@ -234,7 +230,7 @@ huấn luyện lại. Điểm ViDoRe trong bảng trước thuộc điều kiệ
 \caption[MRR@10 của ColPali và VisRAG-Ret]{MRR@10 trên sáu bộ dữ liệu. Cột cuối lấy VisRAG-Ret trừ ColPali. Nguồn: \cite{yu2025visrag}.}
 \label{tab:tv2_visrag_mrr}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}L M{2.4cm} M{2.6cm} M{2.6cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.6cm} >{\raggedleft\arraybackslash}p{2.6cm}@{}}
 \toprule
 \rowcolor{tblhead}
 \thead{Bộ dữ liệu} & \thead{ColPali} & \thead{VisRAG-Ret} & \thead{Chênh lệch} \\
@@ -276,9 +272,8 @@ khoảng 1,79\% \cite{yu2025visrag}.
 
 
 \paragraph{Truy xuất ngoài tập hỏi đáp trực quan.}
-Phụ lục I của VisRAG thử bộ truy xuất trên ba tập văn bản
-trong BEIR. Tác giả kết xuất văn bản thành ảnh có cùng quy
-tắc về phông và chiều rộng để bộ truy xuất ảnh xử lý.
+Phụ lục I của VisRAG thử retriever trên ba tập văn bản
+trong BEIR. Nhóm tác giả chuyển văn bản thành ảnh, dùng cùng phông chữ và chiều rộng ảnh cho cả ba tập.
 MiniCPM dùng văn bản gốc trong phép đo này, dù bảng gọi
 hàng đó là MiniCPM (OCR) để nhất quán tên cấu hình.
 Bảng~\ref{tab:tv2_beir} giữ nDCG@10 theo đúng ngưỡng của
@@ -287,10 +282,10 @@ phụ lục, khác với ngưỡng nDCG@5 trong ViDoRe.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Truy xuất văn bản kết xuất thành ảnh trên BEIR]{Điểm nDCG@10 trên ba tập của BEIR. Nguồn: \cite{yu2025visrag}.}
+\caption[Truy xuất văn bản ở dạng ảnh trên BEIR]{Điểm nDCG@10 trên ba tập của BEIR. Nguồn: \cite{yu2025visrag}.}
 \label{tab:tv2_beir}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}L M{2.9cm} M{2.9cm} M{2.6cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L >{\raggedleft\arraybackslash}p{2.9cm} >{\raggedleft\arraybackslash}p{2.9cm} >{\raggedleft\arraybackslash}p{2.6cm}@{}}
 \toprule
 \rowcolor{tblhead}
 \thead{Tập} & \thead{MiniCPM văn bản} & \thead{VisRAG-Ret ảnh} & \thead{Chênh lệch} \\
@@ -303,61 +298,50 @@ SciDocs & 13,01 & 16,25 & $+3{,}24$ \\
 \end{tabularx}
 \end{table}
 
-Trong thiết lập này, VisRAG-Ret cao hơn đối chứng trên ba
-tập. SciFact chênh 1,43 điểm, còn NFCorpus chênh 12,90
-điểm. Mức chênh có thể thay đổi theo tập dù quy tắc kết
-xuất giống nhau. Các ảnh được tạo từ văn bản với phông và
-chiều rộng quy định, nên thí nghiệm cho biết VLM có thể
-tận dụng tín hiệu chữ trong điều kiện đó. Bản quét thật
-có thêm nhiễu, xoay trang, thay đổi kiểu chữ và ngôn ngữ.
-Kết quả BEIR bổ sung một đối chứng trên tài liệu thiên về chữ
-cho nhóm thử nghiệm trên ảnh bảng và biểu đồ. Để đánh giá PDF
-quét, cần một phép thử riêng với nhiều mức chất lượng ảnh
-\cite{yu2025visrag}.
+VisRAG-Ret đạt điểm cao hơn mô hình đối chứng trên cả ba tập BEIR. Mức chênh là 1,43 điểm trên SciFact và 12,90 điểm trên NFCorpus. Do ảnh được tạo từ văn bản với cùng phông chữ và chiều rộng, kết quả chỉ phản ánh khả năng đọc chữ trong điều kiện đó. Để đánh giá PDF quét, cần thử riêng trên ảnh mờ, nghiêng hoặc có kiểu chữ khác \cite{yu2025visrag}.
 
-\subsubsection{Chi phí lập chỉ mục, truy vấn và lưu trữ}
+\subsubsection{Chi phí indexing, truy vấn và lưu trữ}
 \label{subsec:tv2_index_results}
 
-Hình~\ref{fig:tv2_index_cost} trình bày độ trễ lập chỉ mục.
-Trong thiết lập đo của ColPali \cite{faysse2025colpali},
-pipeline có phát hiện bố cục, OCR, mô tả và mã hóa mất
+Hình~\ref{fig:tv2_index_cost} trình bày indexing latency.
+Theo số liệu nhóm tác giả ColPali công bố \cite{faysse2025colpali},
+pipeline có layout detection, OCR, image captioning và encoding mất
 tương ứng 0,81, 2,67, 3,71 và 0,03 giây mỗi trang.
 OCR cùng bước mô tả chiếm khoảng $6{,}38/7{,}22=88{,}4\%$
-tổng thời gian. ColPali dùng 0,39 giây mỗi trang, tương
-ứng tỷ lệ khoảng 18,5 lần ở thiết lập được báo cáo.
-Cấu hình SigLIP lập chỉ mục trong 0,12 giây mỗi trang.
-Mức thời gian này cần đọc cùng chất lượng truy xuất và
-loại truy vấn mục tiêu \cite{faysse2025colpali}.
+tổng thời gian. ColPali mất 0,39 giây cho bước indexing của một trang. Trong phép đo này,
+pipeline có OCR và bước image captioning mất nhiều thời gian gấp khoảng 18,5 lần.
+Với SigLIP, bước indexing mất 0,12 giây mỗi trang.
+Khi so sánh tốc độ, nhóm còn xét khả năng tìm đúng trang cho từng loại truy vấn \cite{faysse2025colpali}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/colpali-indexing.png}
-    \caption[Độ trễ lập chỉ mục trong bài ColPali]{Độ trễ lập chỉ mục ngoại tuyến theo từng công đoạn. Nguồn: \cite{faysse2025colpali}.}
+    \caption[Indexing latency trong bài ColPali]{Offline indexing latency theo từng công đoạn. Nguồn: \cite{faysse2025colpali}.}
     \label{fig:tv2_index_cost}
 \end{figure}
 
-Mốc 7,22 giây bao gồm bước tạo mô tả ảnh. Hàng 66,1 nDCG@5
+Mốc 7,22 giây bao gồm bước image captioning. Hàng 66,1 nDCG@5
 ở bảng ViDoRe dùng baseline BGE-M3 + OCR. Hai con số này đo
 hai khía cạnh của nhóm TextRAG theo các thiết lập mô tả trong
-bài. Hệ số 18,5 lần chỉ mô tả lập chỉ mục ngoại tuyến của
-cấu hình có đủ công đoạn đã nêu. Với truy vấn trực tuyến,
+bài. Hệ số 18,5 lần chỉ mô tả offline indexing của
+cấu hình có đủ công đoạn đã nêu. Ở giai đoạn online querying,
 ColPali báo cáo mã hóa khoảng 30\,ms và BGE-M3 khoảng
 22\,ms trong thiết lập của bài. Nếu cần thời gian trả lời
 của cả pipeline, phải cộng chi phí tìm kiếm và tạo sinh
 thực tế \cite{faysse2025colpali}.
 
 Phụ lục H của VisRAG cung cấp một phép đo khác. Trên PlotQA,
-MiniCPM (OCR) mất 312\,ms cho lập chỉ mục mỗi trang, gồm
+MiniCPM (OCR) mất 312\,ms cho bước indexing mỗi trang, gồm
 284\,ms phân tích và 28\,ms mã hóa. VisRAG-Ret mã hóa ảnh
-trong 121\,ms. Độ trễ trực tuyến ở bảng đều là 54\,ms.
+trong 121\,ms. Online query latency ở bảng đều là 54\,ms.
 Tác giả dùng A100 40\,GB cho bước mã hóa, một lõi Xeon cho
 phân tích và lô kích thước 1. Hai kết quả thời gian đều được đo
 trong cùng thiết lập trên PlotQA. Muốn đối chiếu trực
 tiếp 121\,ms với 390\,ms của ColPali cần đo hai hệ thống
-trên cùng tập trang, phần cứng và quy tắc kết xuất
+trên cùng tập trang, phần cứng và cấu hình rendering
 \cite{yu2025visrag,faysse2025colpali}.
 
-\subsubsection{Kết quả tạo sinh (Generation) và phân tích lỗi}
+\subsubsection{Kết quả generation và phân tích lỗi}
 \label{subsec:tv2_generation}
 
 Hình~\ref{fig:tv2_visrag_sankey} theo dõi kết quả truy xuất
@@ -391,21 +375,21 @@ Trong so sánh end-to-end giữa TextRAG và VisRAG, accuracy
 trung bình tăng từ 37,97 lên 53,32 với MiniCPM-V 2.6 và
 từ 43,54 lên 52,44 với GPT-4o. Mức tăng lần lượt là 15,35
 và 8,90 điểm phần trăm, tương đương khoảng 40\% và 20\%
-so với TextRAG. Phép so sánh này thay cả bộ truy xuất lẫn
-bộ sinh. Để đánh giá ảnh hưởng của bộ sinh và số trang
+so với TextRAG. Phép so sánh này thay cả retriever lẫn
+generator. Để đánh giá ảnh hưởng của generator và số trang
 riêng, Bảng~\ref{tab:tv2_gen} giữ VisRAG-Ret cố định
 \cite{yu2025visrag}.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Accuracy theo kiểu bộ sinh và số trang]{Accuracy trung bình trên sáu tập khi giữ VisRAG-Ret cố định. Nguồn: \cite{yu2025visrag}.}
+\caption[Accuracy theo kiểu generator và số trang]{Accuracy trung bình trên sáu tập khi giữ VisRAG-Ret cố định. Nguồn: \cite{yu2025visrag}.}
 \label{tab:tv2_gen}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}L M{2.0cm} M{2.0cm} M{2.0cm} M{2.1cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L >{\raggedleft\arraybackslash}p{2.0cm} >{\raggedleft\arraybackslash}p{2.0cm} >{\raggedleft\arraybackslash}p{2.0cm} >{\raggedleft\arraybackslash}p{2.1cm}@{}}
 \toprule
 \rowcolor{tblhead}
-\thead{Bộ sinh / Cách cấp ảnh} & \thead{Top-1} & \thead{Top-2} & \thead{Top-3} & \thead{Oracle} \\
+\thead{Generator / Cách cấp ảnh} & \thead{Top-1} & \thead{Top-2} & \thead{Top-3} & \thead{Oracle} \\
 \midrule
 MiniCPM-V 2.0, Page Concatenation & 36,16 & 29,95 & 28,96 & 41,58 \\
 \rowcolor{zebrabg}
@@ -425,12 +409,12 @@ MiniCPM-V 2.6 trên PlotQA đạt 40,79 ở top-1 và 38,93 ở
 top-3. Kết quả trung bình hỗ trợ dùng VLM nhiều ảnh khi
 cần mở rộng ngữ cảnh. Điểm số của từng tập giúp xác định
 điều kiện mà ảnh bổ sung gây nhiễu. Thiết lập Oracle chỉ
-đưa các trang đúng cho bộ sinh. Khoảng cách giữa Oracle
+đưa các trang đúng cho generator. Khoảng cách giữa Oracle
 và top-3 phản ánh phần tiềm năng khi cải thiện tập trang
 đầu vào trong cùng điều kiện, cùng giới hạn đọc của
 mô hình \cite{yu2025visrag}.
 
-\subsubsection{Ablation Study và nén chỉ mục multi-vector}
+\subsubsection{Ablation Study và nén multi-vector index}
 \label{subsec:tv2_ablation}
 
 \begin{table}[htbp]
@@ -439,7 +423,7 @@ mô hình \cite{yu2025visrag}.
 \caption[Biến thể mô hình ColPali trên ViDoRe]{Kết quả đối chứng trên ViDoRe. Chênh lệch tính so với điểm tham chiếu 81,3. Nguồn: \cite{faysse2025colpali}.}
 \label{tab:tv2_ablation}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}L M{2.4cm} M{2.8cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.8cm}@{}}
 \toprule
 \rowcolor{tblhead}
 \thead{Cấu hình} & \thead{nDCG@5} & \thead{Chênh lệch} \\
@@ -453,14 +437,13 @@ Bỏ token mở rộng truy vấn & 79,6 & $-1{,}7$ \\
 Huấn luyện thêm vision encoder & 80,6 & $-0{,}7$ \\
 \rowcolor{zebrabg}
 Thay Pairwise CE Loss & 79,7 & $-1{,}6$ \\
-ColQwen2, giới hạn 768 mảnh ảnh & 86,6 & $+5{,}3$ \\
+ColQwen2, giới hạn 768 patch & 86,6 & $+5{,}3$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 Khi giảm kích thước ảnh từ cấu hình tham chiếu 448
-xuống 224, nDCG@5 trung bình giảm 24,8 điểm. Thay đổi độ
-phân giải cũng thay đổi chi tiết nhìn thấy của trang và
+xuống 224, nDCG@5 trung bình giảm 24,8 điểm. Thay đổi resolution cũng thay đổi chi tiết nhìn thấy của trang và
 cách biểu diễn, nên kết quả không đủ để quy mức giảm
 cho một biến riêng. Với DocMatix, điểm giảm nhẹ hơn.
 So sánh này cho tín hiệu về chuyển miền khi huấn luyện
@@ -470,7 +453,7 @@ giá trị từng tác vụ trực tiếp từ bảng khi phân tích
 theo ngôn ngữ \cite{faysse2025colpali}.
 
 Một lựa chọn khác là giữ ảnh lúc mã hóa rồi nén các
-vector ở bước tạo chỉ mục. Trong Hình 3 của ColPali,
+vector ở bước indexing. Trong Hình 3 của ColPali,
 token pooling phân cấp với hệ số 3 giảm khoảng 66,7\%
 số vector và giữ 97,8\% hiệu năng ban đầu theo số liệu
 của tác giả. Đây là tỷ lệ giữ hiệu năng, không phải
@@ -548,48 +531,20 @@ việc giữ bố cục trong từng thiết lập. Mức cải thiện còn ph�
 truy vấn, backbone, dữ liệu huấn luyện và tài nguyên
 \cite{faysse2025colpali,yu2025visrag}.
 
-Các đánh đổi cũng nằm ở hai bước khác nhau. Khi nén ColPali, có thể kiểm
-tra riêng các trang dày chữ và các trang thiên về hình để biết trang
-đúng có còn trong top-$k$ và vùng nào giảm điểm. Với VisRAG, nên ghi số
-token thị giác đầu vào và báo cáo riêng câu hỏi cần một trang với câu
-hỏi cần nhiều trang. Giữ nguyên retriever, rồi thêm trang nhiễu vào
-ngữ cảnh của cùng bộ sinh, là một cách xem nhiễu ảnh hưởng thế nào đến
-việc chọn đúng thông tin.
+Với ColPali, nhóm đề xuất so sánh khả năng giữ trang đúng trong top-$k$ sau khi nén, tách riêng trang dày chữ và trang nhiều hình. Với VisRAG, nhóm cố định retriever và generator, thêm trang nhiễu rồi theo dõi số token thị giác và độ chính xác trên câu hỏi một trang và nhiều trang.
 
-Các số liệu trong chương này lấy từ bài gốc hoặc được tính lại từ số
-liệu công bố. Khi chạy lại trên PDF của nhóm, hai hệ thống cần dùng cùng
-tập truy vấn, cùng ảnh kết xuất và cùng nhãn trang. Ngoài điểm trung
-bình, có thể báo cáo chênh lệch theo truy vấn để xem kết quả có bị chi
-phối bởi một nhóm câu hỏi hay không. Với câu hỏi nhiều trang, nên đo
-thêm tỷ lệ tìm đủ tất cả các trang cần dùng.
+Các số liệu trên được trích hoặc tính lại từ kết quả công bố. Phần sau trình bày phép thử nhóm đề xuất cho kho PDF riêng.
 
+\clearpage
 \subsection{Đề xuất kiểm chứng theo kiểu chứng cứ trực quan}
 \label{subsec:tv2_protocol}
 
-Kết quả ở Bảng~\ref{tab:tv2_visrag_mrr} thay đổi theo bộ dữ liệu. Để biết
-ColPali và VisRAG-Ret hoạt động ra sao trên cùng một kho PDF, có thể gán
-nhãn truy vấn theo thông tin cần đọc trước khi chạy thử. Truy vấn tìm
-mã biểu mẫu cần khớp đúng chuỗi ký tự, truy vấn về bảng cần xác định
-đúng ô, còn truy vấn về biểu đồ cần đọc trục hoặc chú giải. Với câu hỏi
-nhiều trang, nhãn nên chỉ cả trang có số liệu lẫn trang giải thích đơn
-vị, thời điểm hoặc phạm vi áp dụng.
+Do kết quả thay đổi theo bộ dữ liệu (Bảng~\ref{tab:tv2_visrag_mrr}), nhóm đề xuất đánh giá theo loại truy vấn. Với câu hỏi nhiều trang, nhãn cần chỉ đủ các trang chứa số liệu, đơn vị và điều kiện áp dụng. Bảng dưới đây nêu tiêu chí cho từng loại.
 
 \paragraph{Điều kiện so sánh.}
-Hai bộ truy xuất nhận cùng tập câu hỏi trên cùng kho. Lưu phiên bản
-PDF và quy tắc kết xuất để có thể chạy lại phép đo. TextRAG nhận văn
-bản từ một cấu hình OCR cố định, còn ColPali và VisRAG-Ret nhận cùng
-ảnh trang. Mọi bước thay đổi độ phân giải cần được ghi lại và có phép
-đối chiếu ở độ phân giải cố định. Với checkpoint công bố, ghi rõ nguồn
-và phiên bản. Nếu huấn luyện lại, chia tập theo PDF hoặc theo nhóm phiên
-bản để tránh đưa cùng một bảng vào cả tập huấn luyện và kiểm thử.
+Dùng chung kho PDF, truy vấn và nhãn trang. TextRAG dùng một cấu hình OCR cố định, còn ColPali và VisRAG-Ret nhận cùng ảnh trang. Ghi lại phiên bản PDF, checkpoint, cấu hình rendering và resolution. Nếu đổi resolution, giữ một cấu hình cố định để đối chiếu. Nếu huấn luyện lại, chia tập theo tài liệu và nhóm phiên bản để tránh trùng bảng giữa hai tập.
 
-Trước khi gọi bộ sinh, ghi thứ hạng, điểm của retriever và mã trang.
-Ở một mức $k$, có thể đối chiếu theo từng truy vấn: chỉ ColPali tìm
-được trang đúng, chỉ VisRAG-Ret tìm được, cả hai cùng tìm được hoặc
-cả hai cùng bỏ sót. Cách đọc theo cặp cho biết hai hệ thống khác nhau
-ở những câu nào. Khi cần ước lượng độ biến động của chênh lệch, có thể
-lấy mẫu lại theo truy vấn. Nếu nhiều câu dùng chung tài liệu, lấy mẫu
-theo tài liệu để giữ các câu liên quan cùng nhau.
+Với mỗi truy vấn, lưu mã trang, thứ hạng và điểm trước khi gọi generator. So sánh top-$k$ theo cặp để biết trang nào cả hai retriever đều tìm thấy, chỉ một bên tìm thấy hoặc cả hai bỏ sót. Khi ước lượng độ biến động bằng lấy mẫu lại, lấy theo tài liệu nếu nhiều truy vấn cùng dùng một nguồn.
 
 \begin{table}[htbp]
 \centering
@@ -612,69 +567,40 @@ Nhiều trang & Tập mọi trang cần để dựng đáp án & Kiểm tra đ�
 \end{tabularx}
 \end{table}
 
-\paragraph{Thí nghiệm cố định bộ sinh.}
-Có thể dùng cùng một bộ sinh và cùng câu lệnh, chỉ thay danh sách trang
-do ColPali hoặc VisRAG-Ret trả về. Cả hai danh sách được chuyển thành ảnh
-theo cùng quy tắc. Khi hai phương án đều tìm đúng trang mà trả lời khác
-nhau, nên đối chiếu thứ tự, số ảnh và ảnh hưởng của trang nhiễu. Trong
-điều kiện Oracle, cấp thẳng trang đã gán nhãn để xem bộ sinh xử lý ra sao
-khi có đúng nguồn. Với câu hỏi một trang, dùng thêm hai đầu vào là văn
-bản OCR và ảnh của chính trang đó để đo ảnh hưởng của định dạng ngữ cảnh.
-Đây cũng là cách áp dụng cách đọc Sankey của VisRAG vào phép thử mới
-\cite{yu2025visrag}.
+\paragraph{Thí nghiệm cố định generator.}
+Giữ nguyên generator, câu lệnh và cách rendering, chỉ thay các trang do ColPali hoặc VisRAG-Ret trả về. Nếu cả hai tìm đúng trang nhưng đáp án khác nhau, kiểm tra thứ tự, số ảnh và trang nhiễu. Dùng Oracle để đo khi có đúng nguồn. Với câu hỏi một trang, so sánh văn bản OCR và ảnh của cùng trang theo cách phân tích Sankey của VisRAG \cite{yu2025visrag}.
 
-Khi đọc kết quả, nhóm có thể lần theo ba lỗi thường gặp. \textbf{Tìm sai
-trang} xảy ra khi trang cần thiết vắng mặt. \textbf{Đọc sai vùng} xảy ra
-khi đã có đúng trang nhưng mô hình dựa vào nhầm hàng, cột hoặc chú giải.
-\textbf{Tính hoặc diễn giải sai} xảy ra khi mô hình đọc đúng vùng nhưng
-nhầm đơn vị, phép tính hoặc cách ghi đáp án. Câu trả lời đúng mà không
-chỉ ra được trang hỗ trợ nên được ghi riêng. Như vậy, có thể phân biệt
-việc trả lời đúng với việc cho người đọc kiểm tra được câu trả lời.
+Nhóm phân biệt ba lỗi: \textbf{tìm sai trang} khi thiếu nguồn, \textbf{đọc sai vùng} khi nhầm hàng, cột hoặc chú giải, và \textbf{tính hoặc diễn giải sai} khi đã đọc đúng vùng nhưng nhầm đơn vị hoặc phép tính. Đáp án đúng nhưng thiếu nguồn kiểm chứng được ghi riêng.
 
 \paragraph{Thí nghiệm với cùng giới hạn bộ nhớ và thời gian.}
 Trong cùng giới hạn tài nguyên, có thể so sánh ColPali chưa nén,
-ColPali dùng token pooling và chỉ mục đơn vector. Trước khi đo, ghi
-số trang, kích thước vector, số bit cho mỗi giá trị và dung lượng chỉ
-mục trên đĩa. Đo riêng thời gian nạp mô hình và khởi tạo chỉ mục để
+ColPali dùng token pooling và single-vector index. Trước khi đo, ghi
+số trang, kích thước vector, số bit cho mỗi giá trị và dung lượng index trên đĩa. Đo riêng thời gian nạp mô hình và khởi tạo index để
 chúng không lẫn vào độ trễ của truy vấn khi hệ thống đã chạy ổn định.
 Sau đó, chạy cùng tập câu hỏi và báo cáo Recall, nDCG, độ trễ trung vị
 và độ trễ ở phân vị 95. Một cấu hình vừa bộ nhớ chỉ đáng dùng nếu còn
 giữ được nhóm trang mà người dùng cần.
 
-\paragraph{Ước tính dung lượng chỉ mục và chi phí MaxSim.}
-Với kho 100\,000 trang và hai byte cho mỗi thành phần, các embedding
-chưa nén của ColPali chiếm 26,368\,GB. Với VisRAG-Ret, các vector chiếm
-0,4608\,GB. Cả hai con số dùng GB theo cơ số 10 và được tính từ kích
-thước vector ở Mục~\ref{subsec:colpali_vs_visrag}. Đây là mức dự toán cho
-riêng embedding. Khi đo cấu hình thật, cần tính thêm ảnh, đồ thị tìm
-kiếm, chỉ mục đảo hoặc bộ nhớ mô hình, tùy thiết lập. Cũng nên ghi rõ
-phần nào được lưu trên đĩa, trong RAM hoặc trên GPU.
+\paragraph{Ước tính dung lượng index và chi phí MaxSim.}
+Với kho 100\,000 trang, nhóm ước tính riêng dung lượng embedding chưa nén theo kích thước vector ở Mục~\ref{subsec:colpali_vs_visrag}. Mỗi thành phần chiếm hai byte. GB tính theo cơ số 10.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Mô hình & Dung lượng embedding \\
+\midrule
+ColPali & 26,368\,GB \\
+VisRAG-Ret & 0,4608\,GB \\
+\bottomrule
+\end{tabular}
+\end{center}
+Khi triển khai, cần tính thêm ảnh, đồ thị tìm kiếm, inverted index và mô hình. Nhóm ghi riêng dung lượng trên đĩa, trong RAM và trên GPU.
 
-Có thể dùng VisRAG-Ret lấy top-$m$ ứng viên rồi chấm lại bằng ColPali để
-giữ top-$k$ với $k\le m$. Giả sử truy vấn có 16 vector và mỗi trang có
-1030 vector. Nếu MaxSim chấm trực tiếp cả 100\,000 trang, cần khoảng
-1,648 tỷ tích vô hướng. Nếu chỉ chấm 100 ứng viên, con số còn 1,648
-triệu. Phép tính này chỉ xét công việc của MaxSim. Độ trễ thực tế còn
-gồm mã hóa truy vấn, tìm bằng vector đơn, lấy vector ứng viên và gọi
-bộ sinh. Với chỉ mục đã nén, thay 1030 bằng số vector thực sự lưu để
-ước tính phần chi phí MaxSim trong cùng giới hạn bộ nhớ.
+VisRAG-Ret chọn top-$m$ ứng viên, sau đó ColPali dùng MaxSim để lấy top-$k$ với $k\le m$. Với 16 vector truy vấn và 1030 vector mỗi trang, chấm cả 100\,000 trang cần khoảng 1,648 tỷ dot product. Chỉ chấm 100 ứng viên thì còn 1,648 triệu. Với index đã nén, thay 1030 bằng số vector thực lưu. Khi đo độ trễ toàn hệ thống, cần tính thêm thời gian mã hóa truy vấn, tìm và đọc vector ứng viên, rồi gọi generator.
 
-Giả sử hai trang cần cho câu trả lời xếp hạng 20 và 150 ở tầng
-single-vector. Chọn $m=100$ nghĩa là MaxSim chỉ nhận được trang hạng
-20. MRR vẫn có thể cao nếu trang đó được đưa lên đầu, dù bộ sinh
-vẫn thiếu trang hạng 150. Tăng $m$ lên 200 đưa cả hai trang vào bước xếp hạng
-lại, nhưng vẫn cần xem chúng có cùng lọt vào top-$k$ cuối hay không.
-Vì vậy, nên đo Recall khi chọn ứng viên và đo độ bao phủ của tập ảnh
-thực sự đưa vào bộ sinh.
+Nếu hai trang cần dùng đứng hạng 20 và 150, chọn $m=100$ chỉ giữ được trang hạng 20. MRR có thể cao dù generator thiếu trang hạng 150. Với $m=200$, cả hai được reranking nhưng vẫn có thể rơi khỏi top-$k$. Vì vậy, nhóm đo cả Recall ở bước chọn ứng viên và tỷ lệ tìm đủ trang ngay trước khi gọi generator.
 
 \paragraph{Chấm lời giải theo thông tin đã dùng.}
-Với câu hỏi doanh thu theo quý, nhãn có thể ghi hai giá trị, hai quý
-tương ứng, đơn vị và trang nguồn. Đáp án trong ví dụ là 25\%. Một câu
-trả lời cũng nêu 25\% nhưng lấy số liệu của công ty khác sẽ qua phép
-so khớp chuỗi dù dùng sai nguồn. Dùng mức chênh 20 tỷ làm tỷ lệ 20\%
-là lỗi tính toán. Đọc đúng hai số nhưng đảo Quý 3 và Quý 4 là lỗi gắn
-nhãn hoặc chọn sai thứ tự so sánh. Chấm theo từng bước giúp tách các
-lỗi này dù kết quả tổng hợp vẫn là cùng một chỉ số accuracy.
+Trong ví dụ doanh thu, đáp án là 25\%. Nếu lấy số liệu của công ty khác mà vẫn trả lời 25\%, mô hình khớp đáp án nhưng dùng sai nguồn. Ghi mức chênh 20 tỷ thành 20\% là lỗi tính toán. Đảo Quý 3 và Quý 4 là lỗi đọc nhãn. Vì vậy, nhóm đối chiếu cả giá trị, quý, đơn vị và trang nguồn khi chấm.
 
 Tiêu chí chấm cần áp dụng giống nhau cho mọi cấu hình. Với câu trả lời
 dạng số, xác định trước mẫu số và cách chuẩn hóa đơn vị. Với câu hỏi

@@ -9,11 +9,11 @@
 
 Sau khi chọn kho, hệ thống phải tìm trang có thông tin để trả lời.
 ColPali và VisRAG đều tìm trực tiếp trên ảnh trang. ColPali lưu nhiều
-vector mỗi trang để từng token truy vấn có thể khớp với một vùng ảnh.
+vector mỗi trang để từng query token có thể khớp với một vùng ảnh.
 VisRAG-Ret lưu một vector cho mỗi trang, còn VisRAG-Gen đọc các ảnh đã
 truy xuất để tạo câu trả lời \cite{faysse2025colpali,yu2025visrag}.
-Ở bước retrieval, ta kiểm tra trang đúng đứng ở đâu. Ở bước generation,
-ta kiểm tra mô hình có đọc đúng thông tin từ trang đó hay không.
+Ở bước retrieval, nhóm xét thứ hạng của trang chứa thông tin cần tìm. Ở bước generation,
+nhóm đánh giá độ chính xác của câu trả lời dựa trên trang đã tìm được.
 
 \subsection{Page-as-Image trong truy xuất tài liệu PDF}
 \label{subsec:vision_paradigm}
@@ -22,15 +22,15 @@ Trong tài liệu PDF, bố cục giúp người đọc hiểu ý nghĩa của s
 Một ô trong bảng cần được đọc cùng tiêu đề hàng, tiêu đề cột và đơn vị.
 Với biểu đồ, nhãn trục và chú giải cho biết số liệu thuộc thời điểm
 hoặc nhóm nào. Với Page-as-Image, ColPali và VisRAG dùng ảnh của cả
-trang PDF làm đầu vào cho bộ mã hóa và giữ bố cục trong ảnh. Khi có
-câu hỏi, bộ truy xuất xếp hạng các trang theo mức độ liên quan
+trang PDF làm đầu vào cho encoder và giữ bố cục trong ảnh. Khi có
+câu hỏi, retriever xếp hạng các trang theo mức độ liên quan
 \cite{faysse2025colpali,yu2025visrag}.
 
 \subsubsection{Ví dụ đọc thông tin từ bảng và biểu đồ trong PDF}
 
 Giả sử một biểu đồ trong báo cáo cho thấy doanh thu quý 3 là 80 tỷ
 đồng và doanh thu quý 4 là 100 tỷ đồng. Nhãn dưới mỗi cột cho biết số
-liệu thuộc quý nào. Lấy doanh thu quý 3 làm mốc so sánh, ta có
+liệu thuộc quý nào. So với quý 3, doanh thu tăng
 \[
     \frac{100-80}{80}\times100\% = 25\%.
 \]
@@ -39,56 +39,49 @@ cho biết số nào thuộc quý nào. Khi đó hệ thống dễ lấy nhầm 
 sánh. Với bảng, đọc đúng một con số vẫn chưa đủ. Nó phải đi cùng
 đúng hàng, cột và đơn vị.
 
-Một cấu hình TextRAG có thể phân tích bố cục trang (layout parsing),
-dùng OCR để nhận dạng ký tự và tạo mô tả cho hình ảnh (captioning).
-Sau đó, hệ thống chia văn bản thành các đoạn (chunks) để lập chỉ mục. Một cách xếp hạng
+Một cấu hình TextRAG có thể kết hợp layout parsing, OCR và image captioning.
+Sau đó, hệ thống chia văn bản thành các chunk để thực hiện indexing. Một cách xếp hạng
 trang là lấy điểm của đoạn khớp nhất trong trang đó. ColPali tính
-MaxSim ở mức token truy vấn, như trình bày ở
+MaxSim ở mức query token, như trình bày ở
 Mục~\ref{subsec:colpali} \cite{faysse2025colpali}.
 
-Truy xuất bằng ảnh trang giúp giữ vị trí của giá trị, nhãn và chú thích. Khả năng đọc các chi tiết này vẫn phụ thuộc vào độ phân giải và chất lượng bản quét. Trang có chữ nhỏ có thể mất chi tiết khi bị thu nhỏ. Với PDF có lớp văn bản rõ và câu hỏi cần tìm đúng một mã tài liệu, tìm kiếm theo từ khóa vẫn là một đối chứng phù hợp.
+Ảnh trang giữ được bố cục, nhưng chữ nhỏ vẫn khó đọc khi resolution thấp hoặc bản quét mờ. Với PDF có lớp văn bản rõ, tìm kiếm theo từ khóa là đối chứng phù hợp cho tác vụ tra mã tài liệu.
 
-Khi đánh giá hệ thống, cần kiểm tra hai bước. Ở bước truy xuất, ta xem top-$k$ có chứa trang cần thiết hay không. Ở bước tạo câu trả lời, ta xem mô hình có đọc và diễn giải đúng thông tin trên các trang nhận được hay không. Cách kiểm tra này được dùng để phân tích kết quả của VisRAG ở Chương~\ref{chap:experiments}.
+Nếu top-$k$ thiếu trang chứa biểu đồ, lỗi nằm ở bước retrieval. Nếu đã tìm đúng trang nhưng đọc nhầm quý, lỗi nằm ở bước generation. Nhóm dùng cách phân biệt này khi phân tích VisRAG ở Chương~\ref{chap:experiments}.
 
 \subsection{ColPali với Multi-vector Embeddings và Late Interaction}
 \label{subsec:colpali}
 
 \subsubsection{Kiến trúc mô hình và luồng xử lý}
 
-ColPali mở rộng PaliGemma-3B bằng một lớp chiếu đưa đầu ra của mỗi token
-về không gian 128 chiều. Khi lập chỉ mục, mô hình lưu nhiều vector cho
-mỗi trang, trong đó các token ảnh tương ứng với các mảnh ảnh. Khi có
+ColPali mở rộng PaliGemma-3B bằng một projection layer để đưa đầu ra của mỗi token
+về không gian 128 chiều. Ở bước indexing, mô hình lưu nhiều vector cho
+mỗi trang, trong đó mỗi image token tương ứng với một patch. Khi có
 truy vấn, mô hình mã hóa câu hỏi thành một dãy vector trong cùng không
 gian \cite{faysse2025colpali}.
 
 
 Cấu hình tham chiếu dùng ảnh $448\times448$ pixel với lưới
-$32\times32$ patch. Bộ mã hóa SigLIP tạo 1024 token ảnh. Gemma-2B
-xử lý chuỗi token ảnh cùng sáu token của lời nhắc mô tả ảnh, rồi
-lớp chiếu tuyến tính tạo khoảng $1030\times128$ giá trị cho mỗi trang.
-Các token của vùng ảnh có thể được gắn trở lại vị trí lưới. Khi lập
-chỉ mục, hệ thống lưu biểu diễn với mã tài liệu và số trang để truy
+$32\times32$ patch. Encoder SigLIP tạo 1024 image token. Gemma-2B
+xử lý chuỗi image token cùng sáu token của lời nhắc mô tả ảnh, rồi
+projection layer tạo khoảng $1030\times128$ giá trị cho mỗi trang.
+Các token của vùng ảnh có thể được gắn trở lại vị trí lưới. Ở bước indexing, hệ thống lưu biểu diễn với mã tài liệu và số trang để truy
 ngược về ảnh gốc \cite{faysse2025colpali}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/colpali-pipeline.png}
-    \caption[Quy trình truy xuất truyền thống và ColPali]{Lập chỉ mục và truy vấn ở pipeline truyền thống và ColPali. Nguồn: \cite{faysse2025colpali}.}
+    \caption[Quy trình truy xuất truyền thống và ColPali]{Offline indexing và online querying trong pipeline truyền thống và ColPali. Nguồn: \cite{faysse2025colpali}.}
     \label{fig:tv2_colpali_pipeline}
 \end{figure}
 
-Hình~\ref{fig:tv2_colpali_pipeline} tách bước lập chỉ mục khỏi bước
-tìm kiếm. Hệ thống mã hóa ảnh và lập chỉ mục trước khi có câu hỏi.
-Khi nhận truy vấn, ColPali nối thêm năm token \texttt{<unused0>} rồi
-mới mã hóa. Các token này giúp mô hình học cách mở rộng hoặc điều
-chỉnh trọng số của truy vấn. Khi thêm trang mà vẫn dùng cùng mô hình
-và quy tắc kết xuất, chỉ cần mã hóa phần mới. Nếu đổi checkpoint hoặc
-độ phân giải, cần theo dõi phiên bản embedding để giữ chỉ mục nhất
-quán \cite{faysse2025colpali,khattab2020colbert}.
+Hình~\ref{fig:tv2_colpali_pipeline} minh họa cách ColPali tách offline indexing khỏi online querying. Khi indexing, hệ thống mã hóa ảnh từng trang và lưu các vector. Nếu mô hình và cấu hình rendering giữ nguyên, hệ thống chỉ cần mã hóa các trang mới. Khi đổi checkpoint hoặc resolution, cần theo dõi phiên bản embedding để giữ index nhất quán.
 
-\subsubsection{Toán tử Late Interaction (MaxSim) và hàm mất mát}
+Khi nhận câu hỏi, ColPali nối thêm năm token \texttt{<unused0>} vào truy vấn trước khi mã hóa. Các token này phục vụ query expansion hoặc re-weighting \cite{faysse2025colpali,khattab2020colbert}.
 
-Với $\mathbf{q}_i$ là vector của token truy vấn thứ $i$ và $\mathbf{d}_j$
+\subsubsection{Toán tử Late Interaction (MaxSim) và contrastive loss}
+
+Với $\mathbf{q}_i$ là vector của query token thứ $i$ và $\mathbf{d}_j$
 là vector thứ $j$ của trang, ColPali tính điểm theo cơ chế kế thừa từ
 ColBERT \cite{khattab2020colbert,faysse2025colpali}
 \begin{equation}
@@ -96,13 +89,13 @@ ColBERT \cite{khattab2020colbert,faysse2025colpali}
     = \sum_{i=1}^{N_q}\max_{1\le j\le N_d}
         \langle \mathbf{q}_i,\mathbf{d}_j\rangle.
 \end{equation}
-Mỗi token truy vấn đóng góp thông qua token trang khớp nhất. Do đó,
+Mỗi query token đóng góp thông qua document token khớp nhất. Do đó,
 các từ khác nhau trong câu hỏi có thể khớp với các vùng ảnh khác nhau
 trên cùng một trang.
 
 
 \begin{examplebox}{Minh họa cách tính MaxSim}
-Hai token truy vấn có điểm tương đồng với ba vùng của trang A lần lượt
+Hai query token có điểm tương đồng với ba vùng của trang A lần lượt
 là $(0{,}83,0{,}12,0{,}24)$ và $(0{,}28,0{,}66,0{,}34)$.
 Điểm MaxSim của A là $0{,}83+0{,}66=1{,}49$. Trang B có một vùng
 khớp token đầu ở mức $0{,}91$, nhưng token sau đạt tối đa $0{,}30$.
@@ -112,8 +105,8 @@ khớp token đầu ở mức $0{,}91$, nhưng token sau đạt tối đa $0{,}3
 Các token có thể khớp tại những vùng rời nhau. Tên một công ty có
 thể nằm ở phần văn bản trong khi tỷ lệ tăng trưởng trên cùng trang
 thuộc công ty khác. Điểm MaxSim cao giúp ưu tiên kiểm tra trang.
-Bộ đọc còn phải xác minh số liệu thực sự gắn với công ty được hỏi.
-Mỗi cặp truy vấn--trang cần $N_qN_d$ tích vô hướng trên vector $D$
+Generator còn phải xác minh số liệu thực sự gắn với công ty được hỏi.
+Mỗi cặp truy vấn--trang cần $N_qN_d$ dot product trên vector $D$
 chiều nếu chấm trực tiếp. Càng nhiều token hoặc ứng viên, MaxSim
 càng phải tính nhiều. Khi đo trên kho lớn, cần ghi rõ số ứng viên
 được chấm và cách nén vector.
@@ -122,7 +115,7 @@ càng phải tính nhiều. Khi đo trên kho lớn, cần ghi rõ số ứng vi
 Với một batch gồm $B$ cặp $(q_i,d_i)$, ColPali dùng các trang của
 những truy vấn khác làm in-batch negatives. Gọi $s_i^+$ là điểm của
 trang liên quan và $s_i^-$ là điểm của negative được xếp cao nhất.
-Hàm mất mát so sánh hai điểm như sau.
+Contrastive loss so sánh hai điểm như sau.
 \begin{equation}
     \mathcal{L}_{\mathrm{ColPali}} =
     \frac{1}{B}\sum_{i=1}^{B}\log\bigl(1+\exp(s_i^- - s_i^+)\bigr).
@@ -139,8 +132,7 @@ Tập huấn luyện của ColPali chứa 118\,695 cặp truy vấn--trang. Kho�
 PDF. Nhóm tác giả dùng truy vấn tiếng Anh và kiểm tra để cùng một PDF
 nhiều trang không xuất hiện trong cả tập huấn luyện lẫn tập đánh giá. Cấu hình tham chiếu
 huấn luyện 1 epoch với LoRA ($r=32$, $\alpha=32$) ở phần ngôn ngữ,
-cùng lớp chiếu mới khởi tạo. Bộ mã hóa ảnh được mở khóa trong một
-thí nghiệm khác, xem kết quả ở Mục~\ref{subsec:tv2_ablation}
+cùng projection layer mới khởi tạo. Trong một thí nghiệm khác, nhóm tác giả fine-tune cả vision encoder, xem kết quả ở Mục~\ref{subsec:tv2_ablation}
 \cite{faysse2025colpali}.
 
 \subsubsection{Đọc similarity heatmap của truy vấn}
@@ -155,32 +147,31 @@ Kashagan, một mỏ dầu ở Kazakhstan \cite{faysse2025colpali}.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.72\textwidth]{figures/tv2/colpali-heatmap.png}
-    \caption[Bản đồ tương đồng của token hour]{Tương đồng theo mảnh ảnh đối với token \textit{hour}. Nguồn: \cite{faysse2025colpali}.}
+    \caption[Similarity heatmap của token hour]{Similarity heatmap của token \textit{hour}. Nguồn: \cite{faysse2025colpali}.}
     \label{fig:tv2_colpali_heatmap}
 \end{figure}
 
-Các vùng sáng giải thích phần nào lý do trang nhận điểm truy xuất cao. Muốn trả lời giờ có tổng sản lượng lớn nhất, bộ đọc còn cần tìm cột cao nhất, xác định đúng số giờ trên trục và đọc phạm vi của biểu đồ. Heatmap hữu ích để kiểm tra chứng cứ mà retriever ưu tiên. Cần đối chiếu riêng nội dung trả lời do bộ sinh đưa ra.
+Các vùng sáng giải thích phần nào lý do trang nhận điểm truy xuất cao. Để biết tổng sản lượng đạt đỉnh lúc mấy giờ, generator phải xác định khoảng thời gian mà biểu đồ thể hiện, tìm cột cao nhất rồi dóng xuống trục giờ. Heatmap cho thấy retriever chấm điểm cao ở những vùng ảnh nào. Khi đánh giá câu trả lời của generator, nhóm đối chiếu đáp án với nhãn và giá trị trong biểu đồ.
 
 \subsection{VisRAG với Single-vector Embeddings và End-to-End RAG}
 \label{subsec:visrag}
 
-\subsubsection{Bộ truy xuất VisRAG-Ret và Position-weighted Mean Pooling}
+\subsubsection{Retriever VisRAG-Ret và Position-weighted Mean Pooling}
 
 VisRAG-Ret dùng MiniCPM-V 2.0 để mã hóa câu hỏi và ảnh trang. Cho chuỗi
-trạng thái ẩn $\mathbf{h}_1,\ldots,\mathbf{h}_n$, bộ truy xuất gộp chúng
+hidden states $\mathbf{h}_1,\ldots,\mathbf{h}_n$, retriever gộp chúng
 thành một vector với trọng số tăng theo vị trí
 \begin{equation}
     \mathbf{e}=\sum_{i=1}^{n}\frac{i}{\sum_{j=1}^{n}j}\,\mathbf{h}_i.
 \end{equation}
-Các token ở cuối chuỗi có thể tiếp nhận nhiều ngữ cảnh trước đó hơn
-nhờ cơ chế causal attention. Điểm truy xuất là cosine similarity
+Với causal attention, các token cuối chuỗi có nhiều ngữ cảnh hơn. Điểm truy xuất là cosine similarity
 giữa vector truy vấn và vector trang \cite{yu2025visrag}.
 
 
 Với bốn vị trí, trọng số gộp lần lượt là $0{,}1$, $0{,}2$, $0{,}3$
 và $0{,}4$. Hệ thống thu được một vector 2304 chiều cho mỗi trang.
-Khi hai vector đã chuẩn hóa theo chuẩn Euclid, cosine tương đương
-tích vô hướng. Chỉ mục vector có thể dùng Approximate Nearest
+Khi hai vector đã chuẩn hóa theo chuẩn Euclid, cosine tương đương với
+dot product. Vector index có thể dùng Approximate Nearest
 Neighbor (ANN) search. Đổi tham số tìm kiếm có thể giảm độ trễ nhưng cũng
 loại trang liên quan khỏi danh sách ứng viên. Vì thế cần đo tỷ lệ
 giữ lại trang đúng khi đánh giá tốc độ ở quy mô lớn.
@@ -203,17 +194,17 @@ cho sẵn, nhưng từ “hình này” ít giá trị trong tìm kiếm độc 
 Bộ lọc loại các câu phụ thuộc mạnh vào trang cho trước để xây
 dựng cặp phù hợp hơn cho huấn luyện truy xuất \cite{yu2025visrag}.
 
-\subsubsection{Bộ tạo sinh VisRAG-Gen cho ngữ cảnh đa trang}
+\subsubsection{Generator VisRAG-Gen cho ngữ cảnh đa trang}
 VisRAG-Gen khảo sát ba cách sử dụng các trang đã truy xuất. Với VLM
 chỉ nhận một ảnh, hệ thống có thể ghép nhiều trang thành một ảnh
 hoặc tạo câu trả lời riêng cho từng trang rồi chọn theo điểm kết hợp
-độ tin cậy của bộ sinh với mức liên quan của trang. Với VLM hỗ trợ
+độ tin cậy của generator với mức liên quan của trang. Với VLM hỗ trợ
 nhiều ảnh, hệ thống đưa các trang riêng vào cùng một lượt suy luận
 \cite{yu2025visrag}.
 
-Hình~\ref{fig:tv2_visrag_pipeline} minh họa câu hỏi về sự thay đổi độ nhạy tần số từ đáy đến đỉnh ốc tai. Văn bản trích xuất chứa nhiều giá trị Hz rời rạc. Sơ đồ gốc giữ vị trí của từng nhãn số tương ứng cấu trúc giải phẫu, cho phép đọc được xu hướng giảm dần. Ví dụ cho thấy phần lớn ký tự vẫn có thể xuất hiện trong văn bản mà chứng cứ cần cho câu hỏi đã bị mất một phần \cite{yu2025visrag}.
+Hình~\ref{fig:tv2_visrag_pipeline} minh họa câu hỏi về sự thay đổi độ nhạy tần số từ đáy đến đỉnh ốc tai. Văn bản trích xuất chứa nhiều giá trị Hz rời rạc. Trên sơ đồ gốc, mỗi nhãn tần số nằm cạnh vị trí tương ứng trên ốc tai. Đọc các nhãn từ đáy lên đỉnh sẽ thấy tần số giảm dần. Trong bản trích xuất, dù các con số vẫn còn, người đọc khó xác định số nào ứng với vị trí nào \cite{yu2025visrag}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/visrag-pipeline.png}
     \caption[Luồng xử lý của TextRAG và VisRAG]{Luồng xử lý của TextRAG và VisRAG trong ví dụ sơ đồ ốc tai. Nguồn: \cite{yu2025visrag}.}
@@ -246,7 +237,7 @@ vị quy đổi. Đưa cả hai ảnh vào cho phép đối chiếu giá trị v
 vị trước khi tính. Số ảnh tăng cũng làm tăng số token thị giác,
 độ trễ và khả năng có trang nhiễu. Thực nghiệm ở
 Mục~\ref{subsec:tv2_generation} phân tích kết quả theo số trang
-và theo năng lực xử lý ảnh của từng bộ sinh.
+và theo năng lực xử lý ảnh của từng generator.
 
 \subsubsection{Hai loại lỗi quan sát trên bài kiểm thử}
 
@@ -254,7 +245,7 @@ Trong ví dụ Club Jetty ở Bảng 8 của VisRAG, OCR đọc sai tên nhà
 hàng do chữ cách điệu. TextRAG lấy nhầm trang Smokers Express.
 VisRAG trả đúng trang \textit{Explore Kauai}, nơi ô quảng cáo ghi
 nhà hàng đóng cửa thứ Ba. Đây là lỗi truy xuất. Khi cửa hàng cần
-hỏi không xuất hiện trong ngữ cảnh, tăng năng lực bộ sinh khó
+hỏi không xuất hiện trong ngữ cảnh, tăng năng lực generator khó
 khôi phục chứng cứ bị thiếu \cite{yu2025visrag}.
 
 Trong ví dụ LinkedIn ở Bảng 9, cả hai cấu hình đều tìm đúng
@@ -279,7 +270,7 @@ Recall@1 cho câu hỏi này, dù đáp án khác nhau \cite{yu2025visrag}.
 \rowcolor{tblhead}
 \thead{Tiêu chí đối chiếu} & \thead{ColPali} & \thead{VisRAG} \\
 \midrule
-Backbone nền tảng & PaliGemma-3B & MiniCPM-V 2.0 (bộ truy xuất) \\
+Backbone & PaliGemma-3B & MiniCPM-V 2.0 (retriever) \\
 \rowcolor{zebrabg}
 Kiểu biểu diễn \& Dung lượng & 1030 vector 128 chiều, khoảng 257,5\,KB/trang & Một vector 2304 chiều, khoảng 4,5\,KB/trang \\
 Cơ chế so khớp & Tổng MaxSim theo token & Cosine giữa hai vector gộp \\
@@ -287,34 +278,16 @@ Cơ chế so khớp & Tổng MaxSim theo token & Cosine giữa hai vector gộp 
 Khả năng giải thích & Có thể minh họa vùng ảnh khớp với token & Điểm tương đồng ở mức toàn trang \\
 Phạm vi giải quyết & Xếp hạng trang & Xếp hạng trang và tạo câu trả lời \\
 \rowcolor{zebrabg}
-Dữ liệu \& Huấn luyện & Cặp truy vấn--trang, mẫu âm trong batch & Dữ liệu VQA và cặp tổng hợp, mẫu âm trong batch \\
-Điểm yếu / Đánh đổi chính & Chỉ mục lớn, nhiều phép so khớp khi chấm điểm & Gộp tín hiệu toàn trang vào một vector \\
+Dữ liệu \& Huấn luyện & Cặp truy vấn--trang, in-batch negatives & Dữ liệu VQA và cặp tổng hợp, in-batch negatives \\
+Điểm yếu / Đánh đổi chính & Index lớn, nhiều phép so khớp khi chấm điểm & Gộp tín hiệu toàn trang vào một vector \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Dung lượng trong Bảng~\ref{tab:colpali_vs_visrag} là kích thước biểu
-diễn trang tương ứng với cấu hình của từng bài \cite{faysse2025colpali,yu2025visrag}. Biểu diễn
-đa vector giữ tín hiệu ở nhiều vùng của trang. Biểu diễn đơn vector
-cần ít bộ nhớ hơn và chấm điểm bằng cosine similarity.
+Bảng~\ref{tab:colpali_vs_visrag} so sánh dung lượng biểu diễn mỗi trang. ColPali so khớp từng vùng, còn VisRAG-Ret dùng single-vector embedding và cosine similarity \cite{faysse2025colpali,yu2025visrag}.
 
-Với hai byte cho mỗi giá trị, ColPali cần
-$1030\times128\times2=263\,680$ byte mỗi trang, tương đương
-257,5\,KiB. Vector 2304 chiều cần 4608 byte, tức 4,5\,KiB.
-Bảng giữ ký hiệu KB theo hai nghiên cứu. Chênh lệch khoảng
-57,2 lần áp dụng cho biểu diễn chưa nén. Với một triệu trang,
-hai mức này lần lượt xấp xỉ 245,6\,GiB và 4,3\,GiB trước khi
-tính cấu trúc chỉ mục, metadata, ảnh tài liệu và bộ nhớ mô hình.
-Các lựa chọn độ chính xác lưu trữ khác làm thay đổi dự toán
-\cite{faysse2025colpali,yu2025visrag}.
+Với hai byte mỗi giá trị, ColPali lưu $1030\times128\times2=263\,680$ byte mỗi trang (257,5\,KiB). Vector 2304 chiều của VisRAG-Ret cần 4608 byte, tức 4,5\,KiB/trang. Bảng dùng ký hiệu KB theo bài gốc. Ở độ chính xác này, embedding chưa nén chênh nhau 57,2 lần: với một triệu trang, ColPali cần 245,6\,GiB và VisRAG-Ret cần 4,3\,GiB, chưa kể index, metadata, ảnh và mô hình \cite{faysse2025colpali,yu2025visrag}.
 
-Trên kho báo cáo dày chữ, cần kiểm tra khả năng giữ đúng trang
-có bảng và khả năng nén chỉ mục mà không mất vùng chữ nhỏ. Trên
-kho lớn và đa dạng, chỉ mục vector đơn thuận tiện để thử tìm kiếm
-ứng viên. Các kết quả theo từng tập ở Mục~\ref{subsec:tv2_visrag_ret_results}
-cho thấy thứ hạng của hai phương pháp thay đổi giữa DocVQA, SlideVQA,
-InfoVQA và PlotQA. Vì vậy, phép đánh giá nên phản ánh loại câu hỏi
-người dùng thường gặp, như tìm mã định danh, đọc bảng hay giải thích
-biểu đồ.
+Thứ hạng của ColPali và VisRAG-Ret thay đổi giữa DocVQA, SlideVQA, InfoVQA và PlotQA (Mục~\ref{subsec:tv2_visrag_ret_results}). Vì vậy, với kho có nhiều bảng chữ nhỏ, cần kiểm tra xem nén index có làm mất trang chứa ô cần đọc hay không.
 
-Có thể dùng vector đơn chọn $m$ ứng viên rồi dùng MaxSim xếp hạng lại. Khi đó cần lưu thêm vector hoặc mã hóa lại ảnh ứng viên. Recall của top-$m$ là giới hạn của bước xếp hạng lại. Mục~\ref{subsec:tv2_protocol} đề xuất cách đo khi kết hợp hai tầng.
+Có thể dùng single-vector embedding chọn $m$ ứng viên rồi reranking bằng MaxSim. Cách này cần lưu thêm vector hoặc mã hóa lại ảnh. Recall của top-$m$ giới hạn kết quả reranking (Mục~\ref{subsec:tv2_protocol}).
