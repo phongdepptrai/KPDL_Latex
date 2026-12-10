@@ -31,7 +31,7 @@ ViDoRe & ColPali & Ảnh trang & 10 tác vụ truy xuất trang tiếng Anh và 
 6 tập VQA + BEIR & VisRAG & Ảnh trang & Sáu tập VQA dùng cho đánh giá chính. Ba tập BEIR được dùng để kiểm tra truy xuất văn bản kết xuất thành ảnh \cite{yu2025visrag} \\
 10 tập ID + 6 tập OOD & UniversalRAG & Văn bản, bảng, ảnh, video & 7 lựa chọn định tuyến theo phương thức và mức độ chi tiết (10 tập ID chia 3:7; 6 tập OOD chỉ dùng kiểm thử); đánh giá cả truy xuất đơn kho và liên phương thức \cite{yeo2026universalrag} \\
 \rowcolor{zebrabg}
-InfoSeek \& Enc-VQA & CoRe-MMRAG & \dots & \dots \\
+InfoSeek \& Enc-VQA & CoRe-MMRAG & Ảnh và văn bản (KB-VQA) & Hai tập hỏi đáp về các thực thể cụ thể gắn với kho Wikipedia lớn (100K--2M bài kèm ảnh); kiểm tra khả năng tổng quát hóa trên câu hỏi mới, thực thể mới và bộc lộ rõ xung đột PRKI, VTKI \cite{tian2025coremmrag} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -93,6 +93,16 @@ chữ và không tham gia trung bình MRR@10 của sáu tập chính
 Sáu tập OOD chỉ dùng ở bước kiểm thử mà không đưa vào huấn luyện bộ định tuyến, gồm: TruthfulQA (None, 790 câu trắc nghiệm), TriviaQA (Paragraph, 661 câu, kho 661k đoạn), SQuAD~v1.1 (Paragraph, 2\,000 câu, kho 1,19 triệu đoạn Wikipedia), 2WikiMultiHopQA (Document, 2\,000 câu, kho 12k tài liệu dài trung bình 562 token), Visual-RAG (Image, 374 câu hỏi văn bản tìm ảnh, kho 2k ảnh) và CinePile (Clip/Video, 1\,440 câu hỏi trên 144 video dài trung bình 158 giây)~\cite{yeo2026universalrag}.
 
 Khi đọc số liệu thực nghiệm~\cite{yeo2026universalrag}, cần lưu ý hai chi tiết về cách chuẩn bị dữ liệu và tính điểm. Thứ nhất, hai tập LVBench và CinePile vốn là dữ liệu hỏi đáp trên một video cho sẵn chứ không phải bài toán tìm kiếm mở, nên nhóm tác giả đã dùng GPT-4o viết lại câu hỏi sang dạng văn bản độc lập dựa trên tiêu đề và thông tin kênh YouTube. Việc tách nhãn Clip/Video trên VideoRAG, CinePile cũng như bước lọc câu hỏi trên TriviaQA, WebQA đều do GPT-4o thực hiện. Thứ hai, mỗi nhóm tác vụ dùng độ đo riêng: \textit{Top-1 Accuracy} cho câu trắc nghiệm (MMLU, MRAG-Bench, LVBench, TruthfulQA, CinePile), \textit{Exact Match} (EM) và F1 cho câu trả lời ngắn (NQ, HotpotQA, HybridQA, TriviaQA, SQuAD, 2WikiMultiHopQA), độ chính xác theo quy ước gốc cho InfoSeek, và \textit{ROUGE-L} cùng \textit{BERTScore} cho câu trả lời dài tự do (WebQA, VideoRAG-Wiki/Synth, Visual-RAG). Điểm trung bình chung (Avg) được tính bằng cách lấy trung bình trong từng phương thức trước rồi mới lấy trung bình giữa các phương thức để các tập văn bản không chiếm trọng số quá lớn. Ngoài ra, toàn bộ kết quả được lấy từ một lần chạy duy nhất (\textit{single run}).
+
+% TV3: Dataset and evaluation protocol breakdown for CoRe-MMRAG
+\paragraph{Hai bộ dữ liệu hỏi đáp dựa trên tri thức của CoRe-MMRAG.}
+Để kiểm tra khả năng xử lý xung đột giữa tri thức nội tại với tri thức truy xuất (PRKI) và giữa hình ảnh với văn bản (VTKI), CoRe-MMRAG~\cite{tian2025coremmrag} đánh giá trên hai bộ dữ liệu KB-VQA quy mô lớn là \textit{Encyclopedic-VQA} (Enc-VQA) và \textit{InfoSeek}. Mỗi mẫu đầu vào gồm một bức ảnh kèm câu hỏi $(Q^v, Q^t)$ yêu cầu mô hình nhận diện đúng thực thể cụ thể trong ảnh (như một loài chim, mẫu máy bay hay công trình kiến trúc riêng biệt) rồi tra cứu thông tin chi tiết từ kho Wikipedia đi kèm ảnh minh họa:
+\begin{itemize}
+    \item \textit{Encyclopedic-VQA (Enc-VQA)}: Gồm 221\,000 cặp hỏi--đáp riêng biệt xoay quanh 16\,700 thực thể cụ thể; mỗi cặp được ghép với tối đa 5 ảnh khác nhau, tạo thành 1 triệu bộ ba $(Q^v, Q^t, \hat{y}^{\mathrm{gt}})$ (phân chia 1M huấn luyện, 13,6K kiểm định và 5,8K kiểm thử). Kho tri thức ngoài bao gồm 2 triệu bài viết Wikipedia cùng tối đa 5 triệu ảnh. Theo cách làm của EchoSight, bài báo bỏ qua các câu hỏi suy luận hai bước và đánh giá trên 4\,700 mẫu đơn bước thuộc tập kiểm thử, sử dụng độ đo \textit{BEM} cho câu trả lời~\cite{tian2025coremmrag}.
+    \item \textit{InfoSeek}: Gồm 1,3 triệu mẫu hỏi--đáp kèm ảnh $(Q^v, Q^t, \hat{y}^{\mathrm{gt}})$ trải trên khoảng 11\,000 thực thể khác nhau (934K huấn luyện, 73K kiểm định và 348K kiểm thử). Kho tri thức sử dụng tập con đã lọc gồm 100\,000 bài viết Wikipedia và khoảng 350\,000 ảnh. Kết quả được đo trên toàn bộ tập kiểm định (73K mẫu) với hai nhánh là thực thể chưa gặp (\textit{Unseen-E}) và câu hỏi mới (\textit{Unseen-Q}), sử dụng hai độ đo \textit{VQA Accuracy} và \textit{Relaxed Accuracy}~\cite{tian2025coremmrag}.
+\end{itemize}
+
+Ở khâu truy xuất, cả hai bộ dữ liệu đều dùng \textit{Recall}@$k$ với tiêu chí chặt: một bài viết chỉ được tính là đúng khi URL khớp hoàn toàn với bài Wikipedia chuẩn. Khi tinh chỉnh mô hình, nhóm tác giả chỉ lấy mẫu khoảng 30\,000 bộ ba từ tập huấn luyện của mỗi bộ dữ liệu. Điểm cần lưu ý khi đối chiếu kết quả là cùng mang tên \texttt{InfoSeek}, nhưng thiết lập ở CoRe-MMRAG khác hẳn với UniversalRAG cả về quy mô tập kiểm thử (73K mẫu \textit{validation} so với 2\,000 câu lấy từ tập \textit{dev}) lẫn kho tri thức (100K bài Wikipedia so với 20K mục văn bản và ảnh tách rời); điểm khác biệt này sẽ được phân tích kỹ ở Mục~\ref{subsec:comparability}.
 
 % ------------------------------------------------------------------------------
 \section{Hệ thống độ đo đánh giá}
@@ -170,6 +180,45 @@ phần chi phí riêng khi triển khai.
 \label{subsec:comparability}
 
 \draftnote[TV3]{Trả lời trực tiếp yêu cầu bài tập: (1) Chỉ có cặp \textbf{ColPali và VisRAG} đối chiếu trực tiếp được trên phân khúc truy xuất tài liệu trực quan (VisRAG báo cáo trực tiếp In-domain MRR@10 cùng đối chiếu tốc độ và bộ nhớ); (2) Không so sánh ngang hàng bằng 1 con số duy nhất giữa UniversalRAG, CoRe-MMRAG và ColPali/VisRAG do khác bộ dữ liệu, đơn vị truy xuất, backbone và độ đo; (3) Lưu ý điểm giao tập \texttt{InfoSeek} giữa UniversalRAG và CoRe-MMRAG khác thiết lập nên phải phân tích riêng điều kiện thực nghiệm.}
+
+Câu trả lời ngắn gọn là \textbf{không thể so sánh trực tiếp toàn bộ bốn nghiên cứu bằng một con số chung duy nhất}. Dù cùng thuộc hệ sinh thái RAG đa phương thức, bốn bài báo giải quyết các bài toán con khác nhau và sử dụng các thiết lập thực nghiệm lệch nhau đồng thời ở bốn yếu tố: đơn vị truy xuất, bộ dữ liệu chuẩn, mô hình nền (cả bộ truy xuất lẫn mô hình sinh) và độ đo đánh giá. Bảng~\ref{tab:comparability_matrix} tóm tắt các điều kiện này để làm rõ phạm vi đối chiếu hợp lệ trước khi đi vào từng nhóm số liệu ở Mục~\ref{subsec:quantitative_tables}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Ma trận điều kiện thực nghiệm và khả năng so sánh giữa bốn bài báo]{Tổng hợp điều kiện thực nghiệm và phạm vi so sánh trực tiếp của bốn nghiên cứu trọng tâm~\cite{faysse2025colpali,yu2025visrag,yeo2026universalrag,tian2025coremmrag}.}
+\label{tab:comparability_matrix}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}P{2.8cm}P{2.1cm}P{2.1cm}P{2.5cm}P{2.0cm}L@{}}
+\toprule
+\rowcolor{tblhead}
+\thead{Bài báo} & \thead{Đơn vị truy xuất} & \thead{Benchmark chính} & \thead{Retriever / MLLM nền} & \thead{Độ đo chính} & \thead{Khả năng đối chiếu} \\
+\midrule
+ColPali\cite{faysse2025colpali} & Ảnh trang PDF (đa vector) & ViDoRe (10 tác vụ) & PaliGemma (MaxSim) & nDCG@5; độ trễ lập chỉ mục & Đối chiếu trực tiếp với VisRAG ở tầng tìm trang \\
+\rowcolor{zebrabg}
+VisRAG\cite{yu2025visrag} & Ảnh trang PDF (đơn vector) & 6 tập VQA + 3 tập BEIR & MiniCPM-V 2.0/2.6, GPT-4o & MRR@10; Accuracy; nDCG@10 & Huấn luyện lại ColPali trên cùng tập \textit{in-domain} \\
+UniversalRAG\cite{yeo2026universalrag} & 6 kho tách theo phương thức \& độ chi tiết & 10 tập ID + 6 tập OOD & Router riêng + Qwen3-VL-8B & EM, F1, Acc, ROUGE-L, R@k & Không so ngang hàng với 3 bài còn lại \\
+\rowcolor{zebrabg}
+CoRe-MMRAG\cite{tian2025coremmrag} & Cặp ảnh--bài viết Wikipedia & InfoSeek, Enc-VQA & Eva-CLIP-8B + Qwen2-VL-7B & VQA/Relaxed Acc, BEM, R@k & Không so ngang hàng dù giao tập \texttt{InfoSeek} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Phân khúc duy nhất cho phép so sánh trực tiếp: ColPali và VisRAG.}
+Trong bốn công trình, chỉ có cặp \textbf{ColPali} và \textbf{VisRAG} cùng nhắm tới bài toán truy xuất tài liệu trực quan ở cấp trang ảnh. Bài báo VisRAG~\cite{yu2025visrag} đã huấn luyện lại ColPali theo đúng mã nguồn và siêu tham số gốc trên tập dữ liệu \textit{in-domain} của mình để đối chiếu trực tiếp bằng \textit{MRR@10} trên sáu bộ VQA (chi tiết tại Bảng~\ref{tab:tv2_visrag_mrr}). Ngoài chất lượng xếp hạng, hai hệ thống còn có thể đối chiếu tương đối về dung lượng lưu trữ vector (đa vector so với đơn vector) và chi phí lập chỉ mục; tuy nhiên, các con số độ trễ (0,39\,s/trang của ColPali và 0,121\,s/trang của VisRAG-Ret tại Mục~\ref{subsec:tv2_index_results}) vẫn được đo trên tập trang và cấu hình phần cứng khác nhau nên không thể chia tỷ lệ trực tiếp mà không chuẩn hóa lại môi trường đo.
+
+\paragraph{Lý do không thể so sánh ngang hàng giữa UniversalRAG, CoRe-MMRAG và nhóm ColPali/VisRAG.}
+Việc đặt điểm số của UniversalRAG hay CoRe-MMRAG cạnh ColPali/VisRAG là khập khiễng về bản chất bài toán. ColPali và VisRAG tập trung vào việc bỏ qua OCR để truy xuất nguyên trang tài liệu có bố cục phức tạp, đánh giá chủ yếu bằng các độ đo xếp hạng như \textit{nDCG@5} và \textit{MRR@10}. Ngược lại, UniversalRAG giải bài toán định tuyến truy vấn vào đúng kho phương thức và mức độ chi tiết (văn bản, bảng, ảnh, video), báo cáo điểm trung bình tạo sinh gộp nhiều độ đo trên 16 tập dữ liệu~\cite{yeo2026universalrag}. Trong khi đó, CoRe-MMRAG tập trung vào khâu hòa giải xung đột tri thức nội tại--ngoại lai (PRKI) và ảnh--chữ (VTKI) trên bài toán hỏi đáp thực thể dựa trên tri thức (KB-VQA)~\cite{tian2025coremmrag}. Vì khác cả mục tiêu tối ưu lẫn đơn vị ngữ cảnh đầu vào, mỗi nhóm phải được đánh giá trong đúng hệ quy chiếu của bài toán mà nó giải quyết.
+
+\paragraph{Lưu ý riêng tại điểm giao \texttt{InfoSeek} giữa UniversalRAG và CoRe-MMRAG.}
+Dù cả UniversalRAG và CoRe-MMRAG đều báo cáo kết quả trên \texttt{InfoSeek}, việc so sánh trực tiếp mức 23,35\% của UniversalRAG (Bảng~\ref{tab:universalrag_results}) với mức 42,9\% (zero-shot) và 46,5\% (fine-tuned) của CoRe-MMRAG (Bảng~\ref{tab:core_results}) sẽ dẫn đến kết luận sai lệch do bốn khác biệt cốt lõi trong thiết lập thực nghiệm:
+\begin{itemize}
+    \item \textit{Tập mẫu đánh giá}: UniversalRAG chỉ lấy 2\,000 câu hỏi từ tập \textit{dev} của \texttt{InfoSeek} (chia tỷ lệ 3:7 cho huấn luyện bộ định tuyến và kiểm thử)~\cite{yeo2026universalrag}, trong khi CoRe-MMRAG đánh giá trên toàn bộ tập \textit{validation} gồm 73\,000 mẫu, phân tách theo hai nhánh thực thể mới (\textit{Unseen-E}) và câu hỏi mới (\textit{Unseen-Q})~\cite{tian2025coremmrag}.
+    \item \textit{Kho tri thức và tầng truy xuất}: UniversalRAG sử dụng kho 20\,000 đoạn văn và ảnh tách rời trong bối cảnh bộ định tuyến phải chọn giữa 7 nhánh kho khác nhau; ngược lại, CoRe-MMRAG truy xuất cố định trên kho 100\,000 bài viết Wikipedia (kèm khoảng 350\,000 ảnh) theo chuẩn EchoSight bằng bộ mã hóa \textit{Eva-CLIP-8B} và chỉ mục FAISS để lấy top-5 ứng viên (đạt \textit{Recall@5} = 67,1\%)~\cite{tian2025coremmrag}.
+    \item \textit{Mô hình nền và cơ chế tinh chỉnh}: UniversalRAG giữ nguyên bộ sinh \textit{Qwen3-VL-8B-Instruct} và chỉ huấn luyện bộ định tuyến nhẹ bên ngoài; còn CoRe-MMRAG sử dụng \textit{Qwen2-VL-7B} với quy trình suy luận 4 bước và có thêm cấu hình tinh chỉnh LoRA trên khoảng 30\,000 mẫu huấn luyện chuyên biệt cho \texttt{InfoSeek}.
+    \item \textit{Tác động của chất lượng truy xuất ngay trong cùng một benchmark}: Chính tác giả CoRe-MMRAG cũng lưu ý trong bảng kết quả gốc rằng không thể so sánh ngang hàng mức 55,1\% của \textit{LLaVA-mR$^2$AG} với 27,2\% của CoRe-MMRAG trên \texttt{Enc-VQA}, bởi \textit{LLaVA-mR$^2$AG} dùng Google Lens cho \textit{Recall@5} tới 62,5\% trong khi \textit{Eva-CLIP-8B} chỉ đạt 31,3\%~\cite{tian2025coremmrag}. Điều này khẳng định rằng ngay cả trên cùng một tập dữ liệu, kết quả chỉ thực sự so sánh được khi chuẩn hóa đồng thời tập kiểm thử, kho tri thức, bộ truy xuất và mô hình sinh.
+\end{itemize}
 
 \subsection{Tổng hợp kết quả định lượng theo từng nhóm bài toán}
 \label{subsec:quantitative_tables}
@@ -665,21 +714,92 @@ Số liệu ở Bảng~\ref{tab:universalrag_ood_ensemble} cho thấy sự khác
 
 \draftnote[TV3]{Tra cứu trực tiếp bản PDF gốc \textit{CoRe-MMRAG} (\texttt{2025.acl-long.1583}) để điền đầy đủ số liệu chính xác vào Bảng~\ref{tab:core_results}, ghi rõ tên MLLM nền và các baseline giải xung đột liên quan.}
 
+% TV3: Quantitative analysis for CoRe-MMRAG
+\subsubsection{Kết quả định lượng của CoRe-MMRAG trên bài toán KB-VQA}
+\label{subsubsec:core_mmrag_quant}
+
+Để đánh giá công bằng hiệu quả hòa giải xung đột tri thức, nhóm tác giả CoRe-MMRAG~\cite{tian2025coremmrag} cố định cùng bộ truy xuất \textit{Eva-CLIP-8B} (lấy top-5 mục Wikipedia qua FAISS) và cùng MLLM nền \textit{Qwen2-VL-7B} để triển khai lại các kiến trúc đối chứng tiêu biểu: chỉ dùng tri thức tham số (\textit{Qwen2-VL-Param}), cận trên dùng bài Wikipedia chuẩn (\textit{Qwen2-VL-Oracle}), đưa cả 5 mục truy xuất vào một lượt sinh theo kiểu Wiki-LLaVA (\textit{Qwen2-VL-1-Stage}), xếp hạng lại đơn phương thức rồi mới sinh kiểu EchoSight/LLaVA-mR$^2$AG (\textit{Qwen2-VL-2-Stage}), và suy luận chuỗi theo khung STaR (\textit{Qwen2-VL-MMSTaR}). Bảng~\ref{tab:core_results} tổng hợp kết quả trên hai tập chuẩn \texttt{Enc-VQA} (nhánh đơn bước, độ đo BEM) và \texttt{InfoSeek} (nhánh \textit{Unseen-Q}, \textit{Unseen-E} và trung bình \textit{All}) ở cả hai thiết lập \textit{zero-shot} và \textit{fine-tuned} (tinh chỉnh LoRA hạng 8 trên khoảng 30\,000 mẫu huấn luyện mỗi tập), kèm theo kết quả công bố của các SOTA trước đó để đối chiếu bối cảnh.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Kết quả thực nghiệm của CoRe-MMRAG trên Enc-VQA và InfoSeek]{Kết quả thực nghiệm (\%) của CoRe-MMRAG và các phương pháp đối chứng trên \texttt{Enc-VQA} và \texttt{InfoSeek}~\cite{tian2025coremmrag}. Dấu $^{\dagger}$ chỉ các cấu hình được triển khai thống nhất trên cùng nền \textit{Qwen2-VL-7B} và kho Wikipedia.}
+\label{tab:core_results}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}L P{1.85cm} M{1.45cm} M{1.85cm} M{1.15cm} M{1.15cm} M{1.15cm}@{}}
+\toprule
+\rowcolor{tblhead}
+ & & & \thead{Enc-VQA} & \multicolumn{3}{c}{\thead{InfoSeek}} \\
+\rowcolor{tblhead}
+\multirow{-2}{*}{\thead{Phương pháp}} & \multirow{-2}{*}{\thead{LLM nền}} & \multirow{-2}{*}{\thead{KB}} & \scriptsize\textbf{Single-Hop} & \scriptsize\textbf{U-Q} & \scriptsize\textbf{U-E} & \scriptsize\textbf{All} \\
+\midrule
+\multicolumn{7}{l}{\textbf{Thiết lập Zero-shot}} \\
+LLaVA-1.5 & Vicuna-7B & -- & 16,3 & 13,0 & 10,3 & 12,2 \\
+\rowcolor{zebrabg}
+Qwen2-VL-Param (No-RAG) & Qwen2-7B & -- & 12,7 & 23,1 & 21,8 & 22,1 \\
+Qwen2-VL-1-Stage$^{\dagger}$ & Qwen2-7B & Wiki & 17,9 & 40,8 & 40,9 & 40,9 \\
+\rowcolor{zebrabg}
+Qwen2-VL-2-Stage$^{\dagger}$ & Qwen2-7B & Wiki & 17,0 & 34,9 & 35,1 & 35,0 \\
+Qwen2-VL-MMSTaR$^{\dagger}$ & Qwen2-7B & Wiki & 16,9 & 33,4 & 34,0 & 33,9 \\
+\rowcolor{zebrabg}
+\textbf{CoRe-MMRAG (Ours)}$^{\dagger}$ & Qwen2-7B & Wiki & \textbf{20,1} & \textbf{42,3} & \textbf{43,3} & \textbf{42,9} \\
+Qwen2-VL-Oracle (Cận trên) & Qwen2-7B & Wiki & 51,2 & 57,9 & 57,9 & 57,9 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Thiết lập Fine-tuned}} \\
+Wiki-LLaVA & Vicuna-7B & Wiki & 17,7 & 30,1 & 27,8 & 28,9 \\
+\rowcolor{zebrabg}
+RoRA-VLM & Vicuna-7B & Wiki+Web & 20,3 & 27,3 & 25,1 & 26,9 \\
+EchoSight & LLaMA3-8B & Wiki & 19,4 & -- & -- & 27,7 \\
+\rowcolor{zebrabg}
+LLaVA-mR$^2$AG$^{(*)}$ & Vicuna-7B & Wiki & 55,1$^{(*)}$ & 39,1 & 39,7 & 39,4 \\
+Qwen2-VL-1-Stage$^{\dagger}$ & Qwen2-7B & Wiki & 24,3 & 42,3 & 43,4 & 43,0 \\
+\rowcolor{zebrabg}
+Qwen2-VL-2-Stage$^{\dagger}$ & Qwen2-7B & Wiki & 23,1 & 36,8 & 37,6 & 37,3 \\
+Qwen2-VL-MMSTaR$^{\dagger}$ & Qwen2-7B & Wiki & 20,9 & 34,8 & 35,2 & 35,1 \\
+\rowcolor{zebrabg}
+\textbf{CoRe-MMRAG (Ours)}$^{\dagger}$ & Qwen2-7B & Wiki & \textbf{27,2} & \textbf{45,2} & \textbf{46,9} & \textbf{46,5} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{4pt}
+{\footnotesize\raggedright\textit{Ghi chú:} $^{(*)}$ Trên \texttt{Enc-VQA}, LLaVA-mR$^2$AG dùng Google Lens để truy xuất (đạt \textit{Recall@5} = 62,5\%), trong khi các cấu hình dùng \textit{Eva-CLIP-8B} của CoRe-MMRAG đạt \textit{Recall@5} = 31,3\%~\cite{tian2025coremmrag}.\par}
+\end{table}
+
+Số liệu ở Bảng~\ref{tab:core_results} cho thấy ba điểm nổi bật. Thứ nhất, trên cùng mô hình nền \textit{Qwen2-VL-7B}, CoRe-MMRAG đạt kết quả cao nhất ở cả hai chế độ: trong thiết lập \textit{zero-shot}, phương pháp đạt 42,9\% trên \texttt{InfoSeek} và 20,1\% trên \texttt{Enc-VQA}, vượt phương pháp đứng thứ hai (\textit{Qwen2-VL-1-Stage}) lần lượt 2,0 và 2,2 điểm phần trăm; sau khi tinh chỉnh, điểm số tiếp tục tăng lên 46,5\% (+3,6 điểm) trên \texttt{InfoSeek} và 27,2\% (+7,1 điểm) trên \texttt{Enc-VQA}, nới rộng khoảng cách với \textit{1-Stage} lên 3,5 và 2,9 điểm. Thứ hai, kiến trúc \textit{2-Stage} lại cho kết quả thấp hơn đáng kể so với \textit{1-Stage} (35,0\% so với 40,9\% ở \textit{zero-shot}; 37,3\% so với 43,0\% ở \textit{fine-tuned} trên \texttt{InfoSeek}), phản ánh rõ hệ quả của xung đột ảnh--chữ (VTKI): khi xếp hạng lại chỉ dựa trên một phương thức, lỗi chọn nhầm tài liệu sẽ lan truyền trực tiếp sang bước tạo sinh. Thứ ba, khoảng cách lớn giữa kết quả trên \texttt{Enc-VQA} (27,2\%) và cận trên \textit{Oracle} (51,2\%) bắt nguồn trực tiếp từ nút thắt ở tầng truy xuất ban đầu: theo phép đo của bài báo, \textit{Eva-CLIP-8B} chỉ đạt \textit{Recall@1} = 13,3\% và \textit{Recall@5} = 31,3\% trên kho 2 triệu bài Wikipedia của \texttt{Enc-VQA}, thấp hơn nhiều so với mức \textit{Recall@1} = 45,6\% và \textit{Recall@5} = 67,1\% trên kho 100\,000 bài của \texttt{InfoSeek}~\cite{tian2025coremmrag}.
+
+\paragraph{Phân tách hiệu quả hòa giải PRKI/VTKI và thí nghiệm cắt bỏ thành phần.}
+Để kiểm chứng riêng từng cơ chế giải xung đột thay vì chỉ nhìn vào điểm tổng, Hình~\ref{fig:tv3_core_prki_vtki} đối chiếu khả năng bảo toàn tri thức tham số (PRKI) và độ chính xác nhận diện tài liệu gốc (VTKI) trên \texttt{InfoSeek}. Ở bài toán VTKI (biểu đồ dưới), khi đánh giá riêng lẻ ở chế độ \textit{zero-shot}, mô hình chỉ nhận diện đúng 46,7\% bài Wikipedia gốc bằng văn bản và 45,6\% bằng hình ảnh; việc kết hợp đồng thời hai phương thức trong CoRe-MMRAG nâng tỷ lệ này lên 50,1\%, và tiếp tục lên 57,3\% sau khi tinh chỉnh với mục tiêu $\mathcal{L}_{\mathrm{VTKI}}$. Ở bài toán PRKI (biểu đồ trên), một phát hiện quan trọng là khi tinh chỉnh \textit{1-Stage} chỉ bằng $\mathcal{L}_{\mathrm{SFT}}$, khả năng giữ lại câu trả lời đúng từ tri thức tham số bị sụt mạnh từ 23,8\% xuống còn 17,6\% do mô hình bị quá lệ thuộc vào ngữ cảnh truy xuất; trong khi đó, CoRe-MMRAG giữ được mức 19,3\% nhờ có mục tiêu $\mathcal{L}_{\mathrm{PRKI}}$, đồng thời đạt độ chính xác tổng cao nhất (46,5\%)~\cite{tian2025coremmrag}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/tv3/core-mmrag-prki-vtki.png}
+    \caption[Hiệu quả hòa giải PRKI và VTKI của CoRe-MMRAG]{Đánh giá riêng hiệu quả hòa giải xung đột của CoRe-MMRAG trên \texttt{InfoSeek}: (trên) khả năng cân bằng tri thức tham số và tri thức truy xuất (PRKI); (dưới) độ chính xác nhận diện đúng tài liệu gốc khi kết hợp ảnh và chữ (VTKI). Nguồn: Hình 3 của~\cite{tian2025coremmrag}.}
+    \label{fig:tv3_core_prki_vtki}
+\end{figure}
+
+Hai thí nghiệm phân tích độ nhạy trên tập kiểm định \texttt{InfoSeek} bổ sung thêm bằng chứng về cơ chế hoạt động của mô hình~\cite{tian2025coremmrag}:
+\begin{itemize}
+    \item \textit{Ảnh hưởng của số mục truy xuất (Top-$m$)}: Khi số mục đưa vào không vượt quá ngưỡng đánh giá ($m \le k$), việc tăng $m$ giúp mở rộng độ phủ chứng cứ rõ rệt — chẳng hạn ở nhóm \textit{Recall@5}, tăng $m$ từ 2 lên 5 giúp CoRe-MMRAG tăng từ 26,4\% lên 35,2\% (so với 25,1\% lên 33,8\% của \textit{1-Stage}). Ngược lại, khi $m > k$, việc thêm mục thừa đưa nhiễu vào ngữ cảnh khiến điểm giảm nhẹ (ở nhóm \textit{Recall@2}, tăng $m$ từ 2 lên 5 làm CoRe-MMRAG giảm từ 48,9\% xuống 47,6\%, còn \textit{1-Stage} giảm từ 46,0\% xuống 44,7\%), và nhánh câu hỏi mới (\textit{Unseen-Q}) nhạy cảm với nhiễu hơn nhánh thực thể mới (\textit{Unseen-E}).
+    \item \textit{Đóng góp của ba hàm mất mát huấn luyện}: Bảng~\ref{tab:core_ablation} cho thấy việc loại bỏ bất kỳ thành phần nào trong ba mục tiêu đều làm giảm hiệu năng trên cả hai nhánh \textit{Unseen-Q} và \textit{Unseen-E}. Trong đó, bỏ $\mathcal{L}_{\mathrm{SFT}}$ gây sụt giảm mạnh nhất ($-1{,}9$ điểm, xuống 44,6\%), nhưng thiếu $\mathcal{L}_{\mathrm{VTKI}}$ ($-1{,}2$ điểm) hoặc $\mathcal{L}_{\mathrm{PRKI}}$ ($-1{,}0$ điểm) cũng làm giảm rõ rệt độ chính xác, xác nhận vai trò bổ trợ nhau của cả ba mục tiêu trong quá trình huấn luyện.
+\end{itemize}
+
 \begin{table}[H]
 \centering
 \small
-\caption[Kết quả thực nghiệm của CoRe-MMRAG trên các benchmark KB-VQA]{Kết quả thực nghiệm của CoRe-MMRAG trên các benchmark KB-VQA.}
-\label{tab:core_results}
-\renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\textwidth}{@{}P{4.2cm}M{2.2cm}M{2.6cm}L@{}}
+\caption[Thí nghiệm cắt bỏ hàm mất mát của CoRe-MMRAG trên InfoSeek]{Ảnh hưởng của từng mục tiêu huấn luyện đối với độ chính xác (\%) của CoRe-MMRAG trên tập kiểm định \texttt{InfoSeek} (với top-5 mục truy xuất)~\cite{tian2025coremmrag}.}
+\label{tab:core_ablation}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}L M{2.2cm} M{2.2cm} M{2.0cm} M{2.3cm}@{}}
 \toprule
 \rowcolor{tblhead}
-\thead{Phương pháp đối chứng} & \thead{InfoSeek} & \thead{Enc-VQA} & \thead{Ghi chú thiết lập} \\
+\thead{Cấu hình huấn luyện} & \thead{Unseen-Q} & \thead{Unseen-E} & \thead{All} & \thead{Chênh lệch} \\
 \midrule
-MLLM nền (No-RAG) & \dots & \dots & \dots \\
+\textbf{CoRe-MMRAG (Đầy đủ)} & \textbf{45,2} & \textbf{46,9} & \textbf{46,5} & $0{,}0$ \\
 \rowcolor{zebrabg}
-Standard Multimodal RAG & \dots & \dots & \dots \\
-CoRe-MMRAG & \dots & \dots & \dots \\
+Bỏ $\mathcal{L}_{\mathrm{PRKI}}$ & 44,1 & 46,0 & 45,5 & $-1{,}0$ \\
+Bỏ $\mathcal{L}_{\mathrm{VTKI}}$ & 44,2 & 45,6 & 45,3 & $-1{,}2$ \\
+\rowcolor{zebrabg}
+Bỏ $\mathcal{L}_{\mathrm{SFT}}$ & 43,3 & 45,0 & 44,6 & $-1{,}9$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -886,4 +1006,17 @@ Khi đối chiếu các tuyên bố của tác giả~\cite{yeo2026universalrag} 
     \item \textit{Độ chính xác định tuyến giảm mạnh trên tập OOD và phụ thuộc nhiều vào GPT-4o}: Khi sang 6 tập OOD, độ chính xác của các bộ định tuyến có huấn luyện giảm khoảng 25 điểm phần trăm (Bảng~\ref{tab:universalrag_ood_ensemble}: Qwen3-VL-2B giảm từ 95,81\% xuống 71,29\%; InternVL3.5-1B giảm từ 93,16\% xuống 67,85\%). Nguyên nhân chính là hiện chưa có tập dữ liệu nào do con người gán nhãn phương thức và mức độ chi tiết cho từng câu hỏi~\cite{yeo2026universalrag}. Nhãn huấn luyện được lấy tự động theo nguồn dữ liệu đích của từng tập, còn ở nhiều tập kiểm thử (LVBench, CinePile, WebQA, TriviaQA, VideoRAG), câu hỏi hoặc nhãn mức độ chi tiết đều do GPT-4o viết lại, lọc bớt hoặc phân loại tự động. Cách chuẩn bị dữ liệu như vậy có thể làm câu hỏi mang văn phong gần với mô hình ngôn ngữ lớn, gián tiếp có lợi cho bộ định tuyến dùng prompt.
     \item \textit{Chia quá nhiều mức chi tiết không phải lúc nào cũng tăng điểm và dễ nhầm ở vùng giáp ranh}: Trên HotpotQA với GPT-5, khi tăng số mức chi tiết $\#\mathrm{Gn}$ từ 2 lên 3 thì điểm EM giảm nhẹ từ 24,35 xuống 24,20 rồi mới tăng lại ở $\#\mathrm{Gn}=4$~\cite{yeo2026universalrag}. Nguyên nhân là khi chia nhỏ thêm các mức \textit{Passage} và \textit{Section}, ranh giới định nghĩa giữa các mức gần nhau trở nên khó phân biệt hơn. Các ca phân tích lỗi trong bài báo cũng cho thấy bộ định tuyến dễ nhầm ở các câu hỏi giáp ranh (chọn \textit{No} thay vì \textit{Paragraph} cho câu hỏi về nguồn gốc từ vựng, nhầm \textit{Clip} sang \textit{Image} hoặc \textit{Video}, và thiếu nhánh \textit{Image} khi câu hỏi cần \textit{Paragraph+Image}), bên cạnh việc phụ thuộc vào ngưỡng xác suất cố định 0,8 ở bước suy luận đa nhãn.
     \item \textit{Chi phí xây dựng hệ thống đa chỉ mục và giới hạn của thiết kế thí nghiệm}: Để vận hành UniversalRAG, hệ thống phải lập và bảo trì đồng thời 6 chỉ mục riêng, nạp 3 bộ mã hóa khác nhau (Qwen3-Embedding-4B, VLM2Vec-V2 và biểu diễn vector đặc theo từng hàng của bảng), đồng thời chạy nhiều bước tiền xử lý ngoại tuyến như cắt cảnh video bằng PySceneDetect, lấy mẫu 32 khung hình và sinh mô tả ảnh, lời thoại video để tính điểm kết hợp theo tỷ lệ 0,8/0,2~\cite{yeo2026universalrag}. Phần chi phí lưu trữ và tiền xử lý này không nằm trong phép đo thời gian truy vấn ở Hình~\ref{fig:tv1_universalrag_analysis}b. Ngoài ra, mọi con số thực nghiệm chỉ chạy một lần duy nhất nên không có độ lệch chuẩn để đánh giá mức dao động, và trong bản gốc tồn tại một điểm không khớp nhỏ về điểm trung bình ID của UniversalRAG (GPT-5) giữa bảng kết quả chính (39,26) và bảng tổng hợp OOD (41,68, trùng với điểm của T5Gemma~2 270M). Từ đó có thể thấy UniversalRAG phù hợp nhất khi kho dữ liệu thực sự lớn, trải trên nhiều phương thức và có dùng kết hợp bộ định tuyến (\textit{Ensemble}) để tránh sụt giảm khi gặp câu hỏi mới.
+\end{enumerate}
+
+% TV3: Critical verification of CoRe-MMRAG's claims and limitations
+\subsection{Kiểm chứng lập luận và đánh giá phản biện đối với CoRe-MMRAG}
+\label{subsec:tv3_core_mmrag_critique}
+
+Khi đối chiếu các tuyên bố của nhóm tác giả~\cite{tian2025coremmrag} với số liệu tại Mục~\ref{subsubsec:core_mmrag_quant}, có thể khẳng định thực nghiệm đã chứng minh được hai luận điểm cốt lõi trong cùng điều kiện mô hình nền \textit{Qwen2-VL-7B}: (i) cơ chế đánh giá tương đồng liên hợp giúp giảm rõ rệt xung đột ảnh--chữ (VTKI), nâng tỷ lệ nhận diện đúng bài Wikipedia gốc từ 46,7\% (chỉ chữ) và 45,6\% (chỉ ảnh) lên 50,1\% ở chế độ \textit{zero-shot} và 57,3\% sau khi tinh chỉnh (Hình~\ref{fig:tv3_core_prki_vtki}); và (ii) cả ba mục tiêu huấn luyện $\mathcal{L}_{\mathrm{PRKI}}$, $\mathcal{L}_{\mathrm{VTKI}}$ và $\mathcal{L}_{\mathrm{SFT}}$ đều đóng góp thực chất vào hiệu năng cuối cùng (Bảng~\ref{tab:core_ablation}), giúp CoRe-MMRAG vượt cấu hình \textit{Qwen2-VL-1-Stage} thêm 3,5 điểm phần trăm trên \texttt{InfoSeek} và 2,9 điểm trên \texttt{Enc-VQA} ở thiết lập \textit{fine-tuned} (Bảng~\ref{tab:core_results}). Tuy nhiên, nếu xét chặt chẽ dưới góc độ triển khai và khái quát hóa, bốn hạn chế và đánh đổi sau cần được lưu ý:
+
+\begin{enumerate}
+    \item \textit{Đánh đổi độ trễ suy luận 4 bước và chi phí tính toán nhưng thiếu phép đo thực tế}: Để hòa giải xung đột, CoRe-MMRAG buộc mô hình thực hiện lần lượt bốn giai đoạn suy luận và đồng thời xử lý ảnh truy vấn cùng 5 ảnh tham chiếu và 5 bài viết Wikipedia trong cửa sổ ngữ cảnh dài (tận dụng ngưỡng 32\,000 token của \textit{Qwen2-VL-7B})~\cite{tian2025coremmrag}. Chi phí huấn luyện LoRA cho 30\,000 mẫu cũng tiêu tốn khoảng 10 giờ trên 8 GPU H100. Dù vậy, bài báo không báo cáo thời gian suy luận trung bình mỗi truy vấn hay lượng token sinh thêm so với \textit{Qwen2-VL-1-Stage}, khiến mức tăng 2,0--3,5 điểm phần trăm chưa được đặt lên bàn cân chi phí--hiệu năng khi triển khai thực tế.
+    \item \textit{Giới hạn bởi năng lực đọc ảnh của MLLM nền và thiếu đối chứng đa backbone}: Ngay cả ở thiết lập \textit{Oracle} (cung cấp sẵn đúng bài Wikipedia chứa đáp án), \textit{Qwen2-VL-7B} cũng chỉ đạt 51,2\% trên \texttt{Enc-VQA} và 57,9\% trên \texttt{InfoSeek} (Bảng~\ref{tab:core_results}). Điều này cho thấy gần một nửa số câu trả lời sai bắt nguồn từ giới hạn đọc hiểu ảnh, nhận diện thực thể tinh và suy luận của chính MLLM nền chứ không riêng gì xung đột tri thức. Hơn nữa, toàn bộ thực nghiệm chính chỉ kiểm chứng trên một MLLM duy nhất (\textit{Qwen2-VL-7B}), và ngay cả khi có mục tiêu $\mathcal{L}_{\mathrm{PRKI}}$, khả năng bảo toàn tri thức tham số vẫn giảm từ 23,8\% xuống 19,3\% (Hình~\ref{fig:tv3_core_prki_vtki}) --- tức cơ chế này mới giúp giảm nhẹ mức suy thoái so với \textit{1-Stage} (17,6\%) chứ chưa triệt tiêu hoàn toàn PRKI.
+    \item \textit{Hiệu ứng trần từ tầng truy xuất ban đầu}: Như chính tác giả thừa nhận trong phần hạn chế~\cite{tian2025coremmrag}, hiệu quả của toàn hệ thống phụ thuộc nặng vào bộ truy xuất \textit{Eva-CLIP-8B}, vốn chỉ đạt \textit{Recall@1} = 45,6\% trên \texttt{InfoSeek} và 13,3\% trên \texttt{Enc-VQA} (\textit{Recall@5} = 31,3\%). Khi bài viết đúng không xuất hiện trong top-5 ứng viên, quy trình hòa giải 4 bước không có chứng cứ ngoại lai để khai thác; điều này thể hiện rõ qua việc \textit{LLaVA-mR$^2$AG} dùng Google Lens (\textit{Recall@5} = 62,5\%) đạt tới 55,1\% trên \texttt{Enc-VQA} dù dùng mô hình ngôn ngữ nền cũ hơn là Vicuna-7B.
+    \item \textit{Phạm vi kiểm chứng hẹp và lưu ý khi đọc mức tăng công bố}: Thí nghiệm chỉ dừng lại trên hai tập KB-VQA gắn với kho Wikipedia (trong đó đã loại bỏ các câu hỏi suy luận hai bước của \texttt{Enc-VQA}), chưa kiểm tra tính tổng quát trên tài liệu nhiều trang, bảng biểu hay miền dữ liệu doanh nghiệp ngoài Wikipedia. Bên cạnh đó, mức cải thiện ``5,6\% trên InfoSeek và 9,3\% trên Enc-VQA'' nêu ở phần tóm tắt cần được hiểu theo ngữ cảnh tỷ lệ tăng tương đối so với nền đối chứng trong bài, thay vì nhầm sang chênh lệch điểm tuyệt đối so với \textit{Qwen2-VL-1-Stage} cùng backbone (+3,5 và +2,9 điểm phần trăm ở chế độ tinh chỉnh).
 \end{enumerate}

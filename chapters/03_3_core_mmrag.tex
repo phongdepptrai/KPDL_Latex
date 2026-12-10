@@ -6,19 +6,139 @@
 \section{Tầng Post-Retrieval: Hòa giải xung đột tri thức đa nguồn -- CoRe-MMRAG}
 \label{sec:method_coremmrag}
 
-\draftnote[TV3]{QUAN TRỌNG: Ghi chú trong Google Docs về bài 5 còn sơ lược và thiếu số liệu. TV3 cần đọc trực tiếp bản PDF gốc \textit{CoRe-MMRAG} (\texttt{2025.acl-long.1583}, \texttt{\textbackslash cite\{tian2025coremmrag\}}) để viết đầy đủ mục này với độ dài 3--3.5 trang.}
+\draftnote[TV3]{TV3 cần đọc trực tiếp bản PDF gốc \textit{CoRe-MMRAG} (\texttt{2025.acl-long.1583}, \texttt{\textbackslash cite\{tian2025coremmrag\}}) để viết đầy đủ mục này với độ dài 3--3.5 trang.}
+
+Sau khi bộ định tuyến xác định đúng kho dữ liệu và tầng truy xuất trả về danh sách các mục ứng viên tiềm năng, thách thức chuyển sang tầng sau truy xuất (\textit{Post-Retrieval}): mô hình tạo sinh phải tổng hợp đáp án từ nhiều nguồn tín hiệu không đồng nhất và tiềm ẩn nhiễu. Nếu chỉ nối trực tiếp toàn bộ ngữ cảnh tìm được vào prompt đầu vào, mô hình ngôn ngữ đa phương thức (MLLM) rất dễ bị dẫn lệch bởi các tài liệu có hình thức tương tự nhưng sai thực thể, hoặc rơi vào trạng thái mâu thuẫn với chính kiến thức đã học. Công trình \textit{CoRe-MMRAG} của Tian và cộng sự~\cite{tian2025coremmrag} giải quyết bài toán này thông qua việc hình thức hóa hai dạng bất nhất tri thức cốt lõi và thiết kế quy trình đối soát đa nguồn có cấu trúc.
 
 \subsection{Hình thức hóa xung đột tri thức trong Multimodal RAG: PRKI và VTKI}
 \label{subsec:core_conflicts}
 
 \draftnote[TV3]{Định nghĩa và phân biệt rõ 2 dạng xung đột cốt lõi của bài báo: (1) PRKI (\textit{Parametric-Retrieved Knowledge Inconsistency} -- mâu thuẫn giữa tri thức tham số nội tại và dữ liệu truy xuất ngoài); (2) VTKI (\textit{Visual-Textual Knowledge Inconsistency} -- mâu thuẫn giữa tín hiệu thị giác trong ảnh và văn bản truy xuất). Kèm 1 ví dụ minh họa cụ thể từ bài gốc.}
 
+\paragraph{Thiết lập bài toán và hạn chế của quy trình truy xuất--xếp hạng truyền thống.}
+Nhóm tác giả~\cite{tian2025coremmrag} đặt bài toán trong bối cảnh hỏi đáp thị giác dựa trên tri thức ngoài (\textit{Knowledge-based VQA -- KB-VQA}). Cho một truy vấn đầu vào $Q = (Q^v, Q^t) \in \mathbf{Q}$ gồm ảnh truy vấn $Q^v$ và câu hỏi văn bản $Q^t$, hệ thống được hỗ trợ bởi kho tri thức ngoài $\mathbf{K}$, trong đó mỗi mục tri thức $\mathbf{K}_i = (V_i, T_i)$ bao gồm một hình ảnh minh họa $V_i$ gắn với bài viết văn bản tương ứng $T_i$ (chẳng hạn một mục bài viết trên Wikipedia). Một quy trình MMRAG ba bước thông thường xử lý $Q$ theo trình tự: (1) dùng bộ mã hóa thị giác đóng băng như CLIP~\cite{radford2021clip} ánh xạ $Q^v$ và $\{V_i\}_{i=1}^{|\mathbf{K}|}$ vào không gian biểu diễn chung để lấy ra top-$k$ mục có độ tương đồng cosine $\mathrm{sim}(Q^v, V_i)$ cao nhất, tạo thành tập ứng viên $\mathbf{P} = \{(V_i, T_i)\}_{i=1}^k$; (2) dùng mô hình đa phương thức $\mathcal{M}$ xếp hạng lại (\textit{rerank}) tập ứng viên dựa trên mức độ liên quan ngữ nghĩa giữa $Q$ và các bài viết $\{T_i\}_{i=1}^k$; và (3) đưa mục đứng đầu cùng truy vấn $Q$ vào $\mathcal{M}$ để sinh câu trả lời cuối cùng.
+
+Trong chuỗi xử lý trên, việc kết hợp thụ động tri thức tham số nội tại của $\mathcal{M}$ với tập dữ liệu đa phương thức $\mathbf{P}$ làm phát sinh hai dạng xung đột tri thức căn bản (Hình~\ref{fig:tv3_core_inconsistency}):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/tv3/core-mmrag-inconsistency.png}
+    \caption[Hai dạng xung đột tri thức PRKI và VTKI trong Multimodal RAG]{Hai dạng xung đột tri thức trong Multimodal RAG: (trên) PRKI -- bất đồng giữa câu trả lời từ tri thức nội tại và ngữ cảnh truy xuất ngoài; (dưới) VTKI -- lệch kết quả đánh giá độ liên quan giữa kênh văn bản và kênh hình ảnh. Nguồn: Hình 1 của~\cite{tian2025coremmrag}.}
+    \label{fig:tv3_core_inconsistency}
+\end{figure}
+
+\paragraph{Mâu thuẫn giữa tri thức nội tại và ngữ cảnh truy xuất (PRKI).}
+Dạng xung đột thứ nhất, \textit{Parametric-Retrieved Knowledge Inconsistency} (PRKI), bắt nguồn từ sự bất đồng giữa kiến thức lưu trong bộ trọng số đóng băng của MLLM sau tiền huấn luyện và thông tin thu được từ nguồn ngoài. Gọi $\mathcal{M}(Q)$ là câu trả lời được sinh thuần túy từ tri thức nội tại và $\mathcal{M}(Q, \mathbf{P})$ là câu trả lời khi mô hình được cung cấp thêm tập ngữ cảnh truy xuất $\mathbf{P}$. Xung đột PRKI xảy ra khi hai đầu ra này không trùng khớp~\cite{tian2025coremmrag}:
+\begin{equation}
+    \mathcal{M}(Q) \neq \mathcal{M}(Q, \mathbf{P}).
+    \label{eq:core_prki}
+\end{equation}
+Sự bất đồng ở phương trình~\eqref{eq:core_prki} mang tính hai chiều. Một mặt, tri thức nội tại của $\mathcal{M}$ có thể đã lỗi thời hoặc thiếu thông tin chi tiết về các thực thể hiếm, nên cần bằng chứng đúng trong $\mathbf{P}$ để hiệu chỉnh. Mặt khác, dữ liệu truy xuất thực tế thường không hoàn hảo, chứa đoạn văn nhiễu hoặc viết về một thực thể khác có ngoại hình tương tự; nếu thiếu cơ chế kiểm chứng độ tin cậy, ngữ cảnh nhiễu trong $\mathbf{P}$ sẽ lấn át và ghi đè lên cả câu trả lời vốn đã chính xác từ tri thức nội tại của mô hình.
+
+\paragraph{Mâu thuẫn giữa kênh thị giác và kênh văn bản truy xuất (VTKI).}
+Dạng xung đột thứ hai, \textit{Visual-Textual Knowledge Inconsistency} (VTKI), phát sinh ngay bên trong tập ứng viên đa phương thức $\mathbf{P} = \{(V_i, T_i)\}_{i=1}^k$. Do hình ảnh thường phản ánh đặc trưng diện mạo cụ thể còn văn bản lại mô tả khái niệm ngữ nghĩa hoặc thuộc tính trừu tượng, hai phương thức trong cùng một mục $\mathbf{K}_i$ không phải lúc nào cũng căn chỉnh đồng nhất với truy vấn $Q$. Đặt $\mathbf{T} = \{T_i\}_{i=1}^k$ và $\mathbf{V} = \{V_i\}_{i=1}^k$; gọi $\operatorname*{argmax} r^{\mathcal{M}}(Q, \cdot)$ là phép chọn chỉ số mục ứng viên có độ liên quan cao nhất theo đánh giá của mô hình $\mathcal{M}$ trên từng phương thức riêng lẻ. Hiện tượng VTKI xuất hiện khi hai kênh phương thức cho kết quả xếp hạng mâu thuẫn nhau~\cite{tian2025coremmrag}:
+\begin{equation}
+    \operatorname*{argmax} r^{\mathcal{M}}(Q, \mathbf{T}) \neq \operatorname*{argmax} r^{\mathcal{M}}(Q, \mathbf{V}).
+    \label{eq:core_vtki}
+\end{equation}
+Điểm đáng chú ý là VTKI và PRKI có mối liên hệ nhân quả trực tiếp trong quy trình xử lý: VTKI gây tác hại rõ nhất ở khâu xếp hạng lại, khi các phương pháp chỉ dựa vào một phương thức (như chỉ so khớp văn bản hoặc chỉ so khớp ảnh) dễ chọn nhầm mục ứng viên không liên quan. Sai số chọn lọc này lan truyền thẳng sang bước tạo sinh, đưa bằng chứng giả vào ngữ cảnh và trực tiếp kích hoạt xung đột PRKI làm sai lệch đáp án cuối cùng~\cite{tian2025coremmrag}.
+
+\begin{examplebox}{Ví dụ minh họa PRKI và VTKI từ bài báo gốc~\cite{tian2025coremmrag}}
+\begin{itemize}
+    \item \textbf{Trường hợp PRKI (hai chiều tác động):} Trên Hình~\ref{fig:tv3_core_inconsistency} (trang~1--2 của~\cite{tian2025coremmrag}), với câu hỏi về ngày bay đầu tiên của chiếc máy bay trong ảnh (\textit{``What is the date this aircraft took the first flight?''}), tri thức nội tại vốn trả lời đúng \texttt{December 20, 1957}, nhưng khi đưa tài liệu truy xuất nhiễu vào thì đáp án bị ghi đè thành \texttt{August 29, 1970}. Ngược lại, ở ví dụ về máy bay \textit{DC-10} (Hình~\ref{fig:tv3_core_pipeline}), tri thức nội tại lại nhớ nhầm ngày bay đầu thành \texttt{February 9, 1970}, đòi hỏi phải dùng tài liệu Wikipedia truy xuất đúng để hiệu chỉnh về \texttt{August 29, 1970}.
+    \item \textbf{Trường hợp VTKI:} Ở nửa dưới Hình~\ref{fig:tv3_core_inconsistency}, khi hỏi nhà phát triển mẫu máy bay (\textit{``What is developer of this plane?''}), đánh giá theo văn bản chọn ứng viên~C là phù hợp nhưng đánh giá thuần theo ảnh lại nghiêng về ứng viên~B. Tương tự ở Hình~\ref{fig:tv3_core_pipeline}, danh sách truy xuất chứa các mẫu máy bay ba động cơ có ngoại hình rất dễ nhầm lẫn (như \textit{Tupolev Tu-154} ở mục~A và \textit{DC-10} ở mục~C); chỉ khi kết hợp đồng thời chi tiết thị giác với đặc điểm văn bản (\textit{máy bay thân rộng ba động cơ}), mô hình mới phân biệt và chọn đúng mục~C.
+\end{itemize}
+\end{examplebox}
+
 \subsection{Cơ chế hoạt động 4 giai đoạn của CoRe-MMRAG}
 \label{subsec:core_pipeline}
 
 \draftnote[TV3]{Vẽ/chèn sơ đồ pipeline và giải thích chi tiết từng bước trong quy trình 4 giai đoạn: (1) Parametric Knowledge Generation; (2) Visual-Textual Knowledge Integration (đánh giá tương đồng liên hợp để lọc nhiễu VTKI); (3) External Response Generation; (4) Cross-Source Integration \& Reconciliation (hòa giải PRKI). Bổ sung công thức tương ứng từ PDF gốc.}
 
+Để xử lý đồng thời hai dạng xung đột PRKI và VTKI đã hình thức hóa ở Mục~\ref{subsec:core_conflicts}, CoRe-MMRAG~\cite{tian2025coremmrag} không đưa thẳng toàn bộ danh sách tài liệu truy xuất vào một lượt sinh câu trả lời duy nhất. Thay vào đó, với truy vấn $Q = (Q^v, Q^t)$ và tập top-$k$ ứng viên $\mathbf{P} = \{(V_i, T_i)\}_{i=1}^k$, mô hình đa phương thức $\mathcal{M}$ được dẫn dắt thực hiện bốn giai đoạn nối tiếp theo cơ chế đầu--cuối (\textit{end-to-end}) như minh họa trên Hình~\ref{fig:tv3_core_pipeline}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/tv3/core-mmrag-pipeline.png}
+    \caption[Sơ đồ quy trình 4 giai đoạn của khung CoRe-MMRAG]{Tổng quan quy trình 4 giai đoạn của CoRe-MMRAG: (1) sinh câu trả lời tham chiếu từ tri thức nội tại; (2) tích hợp thị giác--văn bản để chọn mục truy xuất phù hợp nhất; (3) sinh câu trả lời dựa trên bằng chứng ngoài đã chọn; và (4) đối soát, hòa giải giữa hai nguồn để đưa ra đáp án cuối cùng. Nguồn: Hình~2 của~\cite{tian2025coremmrag}.}
+    \label{fig:tv3_core_pipeline}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Giai đoạn 1 -- Tạo sinh từ tri thức tham số nội tại (\textit{Parametric Knowledge Generation}):} Mặc dù tập ngữ cảnh ngoài $\mathbf{P}$ đã có sẵn trong đầu vào, hệ thống yêu cầu mô hình tạm thời bỏ qua dữ liệu truy xuất để sinh câu trả lời nội tại $y^{\mathrm{int}}$ chỉ dựa trên truy vấn $Q$~\cite{tian2025coremmrag}:
+    \begin{equation}
+        y^{\mathrm{int}} = \mathcal{M}(Q).
+        \label{eq:core_step1}
+    \end{equation}
+    Bước này thiết lập một mốc tham chiếu nội tại độc lập trước khi mô hình tiếp xúc với ngữ cảnh ngoài, giúp ngăn hiện tượng tài liệu truy xuất âm thầm lấn át trọng số nội tại ngay từ đầu và tạo cơ sở tường minh để phát hiện xung đột PRKI ở Giai đoạn~4. Chẳng hạn trên Hình~\ref{fig:tv3_core_pipeline}, mô hình nhận diện được mẫu máy bay \textit{DC-10} từ ảnh truy vấn nhưng nhớ nhầm ngày bay đầu tiên thành \texttt{February 9, 1970}.
+
+    \item \textbf{Giai đoạn 2 -- Tích hợp tri thức thị giác--văn bản (\textit{Visual-Textual Knowledge Integration}):} Tiếp theo, mô hình đánh giá mức độ liên quan giữa truy vấn $Q$ và các mục ứng viên trong $\mathbf{P}$. Nếu chấm điểm tách biệt từng kênh, chỉ số mục tối ưu theo hình ảnh $I^v = \operatorname*{argmax}_{i \in \{1,\dots,k\}} r^{\mathcal{M}}(Q, \{V_i\}_{i=1}^k)$ và theo văn bản $I^t = \operatorname*{argmax}_{j \in \{1,\dots,k\}} r^{\mathcal{M}}(Q, \{T_j\}_{j=1}^k)$ rất dễ bất đồng ($I^t \neq I^v$, tức biểu hiện cụ thể của VTKI ở phương trình~\eqref{eq:core_vtki}). Để khắc phục, CoRe-MMRAG áp dụng cơ chế đánh giá tương đồng liên hợp (\textit{joint similarity assessment}), xét đồng thời cả hai phương thức của từng ứng viên~\cite{tian2025coremmrag}:
+    \begin{equation}
+        I^{tv} = \operatorname*{argmax}_{i \in \{1,\dots,k\}} r^{\mathcal{M}}\!\left(Q, \{V_i, T_i\}_{i=1}^k\right),
+        \label{eq:core_step2}
+    \end{equation}
+    trong đó $I^{tv}$ là chỉ số của mục ứng viên phù hợp nhất trên không gian đa phương thức hợp nhất. Bằng cách kết hợp đồng thời các khái niệm ngữ nghĩa trừu tượng từ văn bản $T_i$ với đặc trưng diện mạo chi tiết từ ảnh $V_i$, phép xếp hạng ở phương trình~\eqref{eq:core_step2} loại bỏ thiên lệch đơn phương thức và chặn nhiễu VTKI ngay trước khâu tạo sinh. Trên Hình~\ref{fig:tv3_core_pipeline}, mô hình phân biệt được ứng viên~C (\textit{DC-10}) với các máy bay có ngoại hình tương tự như mục~A (\textit{Tupolev Tu-154}) nhờ khớp cả hình ảnh lẫn mô tả văn bản \textit{``máy bay thân rộng có ba động cơ''}.
+
+    \item \textbf{Giai đoạn 3 -- Tạo sinh câu trả lời từ nguồn ngoài (\textit{External Knowledge / Response Generation}):} Sau khi lọc được mục ứng viên đáng tin cậy nhất $\mathbf{P}_{I^{tv}} = (V_{I^{tv}}, T_{I^{tv}})$, mô hình được yêu cầu sinh câu trả lời ngoại lai $y^{\mathrm{ext}}$ bám trực tiếp vào cặp bằng chứng thị giác--văn bản này~\cite{tian2025coremmrag}:
+    \begin{equation}
+        y^{\mathrm{ext}} = \mathcal{M}\!\left(Q, (V_{I^{tv}}, T_{I^{tv}})\right).
+        \label{eq:core_step3}
+    \end{equation}
+    Việc cô lập quá trình tạo sinh trên một mục $\mathbf{P}_{I^{tv}}$ duy nhất đã qua sàng lọc giúp câu trả lời $y^{\mathrm{ext}}$ không bị phân tán bởi $k-1$ tài liệu nhiễu còn lại trong danh sách truy xuất ban đầu (trên Hình~\ref{fig:tv3_core_pipeline}, mô hình trích xuất được mốc ngày bay \texttt{August 29, 1970} dựa trên nội dung mục~C).
+
+    \item \textbf{Giai đoạn 4 -- Tích hợp và hòa giải đa nguồn (\textit{Parametric-Retrieved Knowledge Integration}):} Ở bước cuối cùng, khi đặt cạnh nhau câu trả lời nội tại $y^{\mathrm{int}}$ từ phương trình~\eqref{eq:core_step1} và câu trả lời ngoại lai $y^{\mathrm{ext}}$ từ phương trình~\eqref{eq:core_step3}, xung đột PRKI ($y^{\mathrm{int}} \neq y^{\mathrm{ext}}$) sẽ lộ diện rõ ràng nếu hai nguồn bất đồng. Mô hình được nhắc đối chiếu độ tin cậy giữa hai phương án cùng cặp bằng chứng gốc $(V_{I^{tv}}, T_{I^{tv}})$ để quyết định đáp án cuối cùng $y^*$~\cite{tian2025coremmrag}:
+    \begin{equation}
+        y^* = \mathcal{M}\!\left(Q, y^{\mathrm{int}}, y^{\mathrm{ext}}, (V_{I^{tv}}, T_{I^{tv}})\right).
+        \label{eq:core_step4}
+    \end{equation}
+    Cơ chế đối soát hai chiều tại phương trình~\eqref{eq:core_step4} giúp mô hình linh hoạt xử lý cả hai kịch bản PRKI: nếu bằng chứng $(V_{I^{tv}}, T_{I^{tv}})$ khớp xác thực với thực thể trong $Q$ (như mục~C của \textit{DC-10} trên Hình~\ref{fig:tv3_core_pipeline}), mô hình ưu tiên $y^{\mathrm{ext}}$ (\texttt{August 29, 1970}) để hiệu chỉnh lỗi nhớ nhầm của tham số nội tại; ngược lại, nếu ngay cả ứng viên tốt nhất $\mathbf{P}_{I^{tv}}$ vẫn là nhiễu không liên quan đến câu hỏi, mô hình có căn cứ bác bỏ $y^{\mathrm{ext}}$ và bảo toàn đáp án nội tại $y^{\mathrm{int}}$.
+\end{enumerate}
+
 \subsection{Mô hình huấn luyện chuyên biệt và đánh đổi suy luận}
 \label{subsec:core_training}
 
 \draftnote[TV3]{Trình bày chiến lược huấn luyện phân biệt nguồn tri thức và căn chỉnh đa phương thức từ bài gốc; phân tích 2 đánh đổi: (1) tăng chi phí suy luận và độ trễ (Inference Overhead) do chạy chuỗi nhiều bước; (2) hiệu năng bị chặn trần bởi năng lực nhận thức chi tiết ảnh của MLLM nền.}
+
+\paragraph{Chiến lược huấn luyện đa phương thức nhận biết xung đột.}
+Mặc dù quy trình bốn giai đoạn ở Mục~\ref{subsec:core_pipeline} có thể vận hành trực tiếp ở chế độ \textit{zero-shot} thông qua kỹ thuật thiết kế prompt, các MLLM đa dụng chưa được tối ưu hóa chuyên biệt để phân xử khi hai nguồn tri thức mâu thuẫn nhau. Lấy cảm hứng từ cơ chế tự huấn luyện (\textit{self-training}) của khung STaR, Tian và cộng sự~\cite{tian2025coremmrag} khai thác chính các đầu ra tự sinh của mô hình dưới những điều kiện tri thức khác nhau để tạo dữ liệu tương phản, sau đó tinh chỉnh mô hình bằng LoRA (hạng $r = 8$ trên toàn bộ các tầng với khoảng $30\,000$ mẫu truy vấn mỗi tập chuẩn) thông qua ba mục tiêu bổ trợ nhau:
+
+\begin{itemize}
+    \item \textbf{Chọn lọc nguồn tri thức tham số -- truy xuất ($\mathcal{L}_{\mathrm{PRKI}}$):} Hệ thống cho mô hình sinh độc lập câu trả lời nội tại $\hat{y}^{\mathrm{int}} = \mathcal{M}(Q)$ và câu trả lời có ngữ cảnh ngoài $\hat{y}^{\mathrm{ext}} = \mathcal{M}(Q, \mathbf{P})$. Từ những câu hỏi phát sinh xung đột ($\hat{y}^{\mathrm{int}} \neq \hat{y}^{\mathrm{ext}}$), nhóm tác giả chỉ lọc các mẫu mà duy nhất một trong hai nguồn khớp với đáp án chuẩn $\hat{y}^{\mathrm{gt}}$, tạo thành tập ưu tiên nội tại $\mathbf{D}^{\mathrm{int}} = \{(Q_j, \mathbf{P}_j) \mid \hat{y}_j^{\mathrm{int}} = \hat{y}_j^{\mathrm{gt}}\}$ và tập ưu tiên truy xuất $\mathbf{D}^{\mathrm{ext}} = \{(Q_i, \mathbf{P}_i) \mid \hat{y}_i^{\mathrm{ext}} = \hat{y}_i^{\mathrm{gt}}\}$. Mô hình được tối ưu hóa theo hàm mất mát~\cite{tian2025coremmrag}:
+    \begin{equation}
+        \mathcal{L}_{\mathrm{PRKI}} = -\left[
+            \sum_{(Q_j, \mathbf{P}_j) \sim \mathbf{D}^{\mathrm{int}}} \log \mathcal{M}\!\left(\hat{y}^{\mathrm{int}} \mid Q_j, \mathbf{P}_j\right)
+            + \sum_{(Q_i, \mathbf{P}_i) \sim \mathbf{D}^{\mathrm{ext}}} \log \mathcal{M}\!\left(\hat{y}^{\mathrm{ext}} \mid Q_i, \mathbf{P}_i\right)
+        \right],
+        \label{eq:core_loss_prki}
+    \end{equation}
+    qua đó rèn cho $\mathcal{M}$ khả năng phân biệt độ tin cậy của nguồn thông tin thay vì mặc định tin tuyệt đối vào tài liệu truy xuất.
+
+    \item \textbf{Chọn lọc tri thức thị giác -- văn bản ($\mathcal{L}_{\mathrm{VTKI}}$):} Tương tự, mô hình dự đoán riêng rẽ chỉ số ứng viên phù hợp nhất theo kênh hình ảnh $\hat{I}^v = \operatorname*{argmax} r^{\mathcal{M}}(Q, \mathbf{V})$ và kênh văn bản $\hat{I}^t = \operatorname*{argmax} r^{\mathcal{M}}(Q, \mathbf{T})$. Các mẫu lệch thứ hạng ($\hat{I}^v \neq \hat{I}^t$) được đối chiếu với chỉ số mục gốc $I^{\mathrm{gt}}$ để tách thành hai tập $\mathbf{D}^v = \{(Q_m, \mathbf{P}_m) \mid \hat{I}_m^v = I_m^{\mathrm{gt}}\}$ và $\mathbf{D}^t = \{(Q_n, \mathbf{P}_n) \mid \hat{I}_n^t = I_n^{\mathrm{gt}}\}$, rồi tinh chỉnh bằng hàm mục tiêu~\cite{tian2025coremmrag}:
+    \begin{equation}
+    \begin{aligned}
+        \mathcal{L}_{\mathrm{VTKI}} = -\Bigg[
+            &\sum_{(Q_m, \mathbf{P}_m) \sim \mathbf{D}^v} \log \operatorname*{arg\,max}_{j \in \{1,\dots,k\}} r^{\mathcal{M}}\!\left(\hat{I}^v \mid Q_m, \mathbf{P}_m^j\right) \\
+            &+ \sum_{(Q_n, \mathbf{P}_n) \sim \mathbf{D}^t} \log \operatorname*{arg\,max}_{i \in \{1,\dots,k\}} r^{\mathcal{M}}\!\left(\hat{I}^t \mid Q_n, \mathbf{P}_n^i\right)
+        \Bigg],
+    \end{aligned}
+    \label{eq:core_loss_vtki}
+    \end{equation}
+    nhằm tối đa hóa độ tin cậy khi chọn đúng chỉ số mục gốc từ phương thức đáng tin cậy hơn và giảm thiểu thiên lệch đơn phương thức gây ra VTKI.
+
+    \item \textbf{Tạo sinh câu trả lời thống nhất ($\mathcal{L}_{\mathrm{SFT}}$):} Trên cùng hai tập $\mathbf{D}^v$ và $\mathbf{D}^t$, mô hình tiếp tục được tinh chỉnh có giám sát với cặp bằng chứng chuẩn tương ứng ($\mathbf{P}_m^{I^v}$ hoặc $\mathbf{P}_n^{I^t}$) để củng cố năng lực trích xuất và phát biểu chính xác đáp án cuối cùng $\hat{y}^{\mathrm{gt}}$~\cite{tian2025coremmrag}:
+    \begin{equation}
+        \mathcal{L}_{\mathrm{SFT}} = -\left[
+            \sum_{(Q_m, \mathbf{P}_m) \sim \mathbf{D}^v} \log \mathcal{M}\!\left(\hat{y}^{\mathrm{gt}} \mid Q_m, \mathbf{P}_m^{I^v}\right)
+            + \sum_{(Q_n, \mathbf{P}_n) \sim \mathbf{D}^t} \log \mathcal{M}\!\left(\hat{y}^{\mathrm{gt}} \mid Q_n, \mathbf{P}_n^{I^t}\right)
+        \right].
+        \label{eq:core_loss_sft}
+    \end{equation}
+\end{itemize}
+
+\paragraph{Các đánh đổi suy luận và giới hạn kiến trúc.}
+Bên cạnh khả năng giảm thiểu xung đột tri thức rõ rệt, thiết kế của CoRe-MMRAG tồn tại hai đánh đổi kỹ thuật cần đặt trong bức tranh tổng thể của hệ thống:
+\begin{itemize}
+    \item \textbf{Chi phí tính toán và độ trễ suy luận chuỗi nhiều bước (\textit{Inference Overhead}):} Khác với kiến trúc một giai đoạn (\textit{1-Stage}) chỉ giải mã một lượt duy nhất, bốn bước của CoRe-MMRAG có sự phụ thuộc nhân quả tuần tự ($y^{\mathrm{int}}$ và $I^{tv}$ phải hoàn tất trước khi sinh $y^{\mathrm{ext}}$ và đối soát ra $y^*$), khiến quá trình tạo sinh trên một truy vấn không thể song song hóa. Hơn nữa, để chấm điểm tương đồng liên hợp trên $k = 5$ mục ứng viên đa phương thức, mô hình phải nạp đồng thời ảnh truy vấn $Q^v$ cùng 5 ảnh tham chiếu $V_i$ và 5 bài viết $T_i$ vào một cửa sổ ngữ cảnh dài (đòi hỏi sức chứa tới $32\,000$ token của \textit{Qwen2-VL-7B}). Thiết kế này tiêu tốn dung lượng bộ nhớ GPU lớn để lưu trữ chuỗi token thị giác khi suy luận, đồng thời kéo theo chi phí huấn luyện đa mục tiêu đáng kể (khoảng 10 giờ trên 8 GPU H100~\cite{tian2025coremmrag}).
+
+    \item \textbf{Hiệu năng bị chặn trần bởi năng lực nhận thức chi tiết ảnh của MLLM nền:} Toàn bộ khung CoRe-MMRAG giao phó cả ba nhiệm vụ --- gọi tri thức nội tại, xếp hạng liên phương thức và phân xử xung đột --- cho một MLLM nền duy nhất $\mathcal{M}$. Vì vậy, chất lượng hòa giải phụ thuộc chặt vào năng lực nhận diện chi tiết ảnh và phân biệt các thực thể có ngoại hình gần giống nhau (\textit{fine-grained visual recognition}) của chính $\mathcal{M}$. Nếu mô hình nền không nhận diện hoặc phân biệt được các đặc trưng ngoại hình tinh vi của thực thể hiếm trong ảnh $Q^v$ và $V_i$ (thể hiện qua việc ngay cả cấu hình cận trên \textit{Oracle} được cấp sẵn bài Wikipedia chuẩn vẫn trả lời sai hơn 40\% số truy vấn, xem phân tích số liệu tại Chương~\ref{chap:experiments}), hoặc khi bộ truy xuất thị giác ban đầu bỏ lọt hoàn toàn thực thể đích khỏi tập ứng viên $\mathbf{P}$, cơ chế đối soát hậu truy xuất không thể tự vượt qua ngưỡng trần nhận thức của mô hình nền~\cite{tian2025coremmrag}.
+\end{itemize}

@@ -13,28 +13,83 @@
 
 \draftnote[TV3]{Hoàn thiện Bảng~\ref{tab:four_methods_summary} đối chiếu UniversalRAG, ColPali, VisRAG và CoRe-MMRAG theo các trục: Tầng xử lý, Bài toán giải quyết, Chi phí/Độ phức tạp (thời gian, bộ nhớ) và Điều kiện thất bại.}
 
+Các phương pháp được phân tích ở Mục~\ref{sec:method_universalrag}--\ref{sec:method_coremmrag} không cạnh tranh trực tiếp trên cùng một bài toán đơn lẻ mà giải quyết những nút thắt khác nhau dọc theo vòng đời của một truy vấn Multimodal RAG. Để làm rõ ranh giới phạm vi, cấu trúc chi phí và các điểm dễ tổn thương trước khi đề xuất kiến trúc kết hợp ở Mục~\ref{subsec:unified_architecture}, Bảng~\ref{tab:four_methods_summary} đối chiếu đồng thời cả bốn công trình trên bốn trục tiêu chí cốt lõi.
+
 \begin{table}[H]
 \centering
-\small
-\caption[So sánh tổng hợp 4 phương pháp trọng tâm]{So sánh tổng hợp 4 phương pháp trọng tâm theo tầng xử lý, phạm vi và độ phức tạp.}
+\footnotesize
+\caption[So sánh tổng hợp 4 phương pháp trọng tâm]{So sánh tổng hợp 4 phương pháp trọng tâm theo tầng xử lý, phạm vi bài toán, chi phí/độ phức tạp và điều kiện thất bại~\cite{yeo2026universalrag,faysse2025colpali,yu2025visrag,tian2025coremmrag}.}
 \label{tab:four_methods_summary}
-\renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\textwidth}{@{}P{3.0cm}P{2.3cm}L L P{2.7cm}@{}}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}P{2.5cm}P{2.2cm}L L P{3.0cm}@{}}
 \toprule
 \rowcolor{tblhead}
 \thead{Phương pháp} & \thead{Tầng xử lý} & \thead{Bài toán giải quyết} & \thead{Chi phí / Độ phức tạp} & \thead{Điều kiện thất bại} \\
 \midrule
-UniversalRAG & \dots & \dots & \dots & \dots \\
+UniversalRAG~\cite{yeo2026universalrag} &
+Pre-Retrieval (Định tuyến kho) &
+Khắc phục \textit{Modality Gap} trên kho gộp và \textit{Fixed Granularity} qua bộ định tuyến đa nhãn chọn trong 7 cấu hình (\texttt{None}, văn bản, bảng, ảnh, video theo 2 mức chi tiết). &
+Phát sinh độ trễ cố định $C$ ở bộ định tuyến (nhỏ như T5Gemma~2 270M hoặc LLM prompt); giảm thời gian tìm kiếm từ $T(kN)$ xuống $T(N)$ (hiệu quả khi $N > 10^7\text{--}10^8$); tốn chi phí vận hành 6 chỉ mục riêng song song. &
+Định tuyến sai phương thức, lệch mức chi tiết hoặc thiếu nhánh liên phương thức khiến tầng sau không tiếp cận được chứng cứ; nhãn huấn luyện gán tự động có nhiễu; bộ định tuyến có huấn luyện giảm mạnh trên miền OOD. \\
 \rowcolor{zebrabg}
-ColPali & \dots & \dots & \dots & \dots \\
-VisRAG & \dots & \dots & \dots & \dots \\
+ColPali~\cite{faysse2025colpali} &
+In-Corpus Retrieval (Đa vector) &
+Truy xuất trang tài liệu giàu bảng, biểu đồ và bố cục phức tạp trực tiếp từ ảnh trang (\textit{Page-as-Image}), loại bỏ chuỗi OCR và phân tích bố cục. &
+Lưu $1\,030$ vector 128 chiều ($\approx 257{,}5\,\text{KB}$/trang, tức $\sim 245{,}6\,\text{GiB}$/1 triệu trang chưa nén); chấm điểm MaxSim tốn $N_q N_d$ tích vô hướng trên mỗi cặp truy vấn--trang. &
+Chỉ xếp hạng trang (chưa kèm bộ sinh); chữ nhỏ dễ mất chi tiết ở độ phân giải $448\times 448$; token truy vấn có thể khớp ở hai vùng rời nhau trên cùng trang; chỉ mục phình lớn ở quy mô triệu trang. \\
+VisRAG~\cite{yu2025visrag} &
+In-Corpus Retrieval \& Generation (Đơn vector) &
+Truy xuất (VisRAG-Ret) và tạo sinh câu trả lời đầu--cuối (VisRAG-Gen) trực tiếp trên ảnh trang tài liệu mà không cần trích xuất văn bản qua OCR. &
+Nén mỗi trang thành 1 vector 2\,304 chiều ($\approx 4{,}5\,\text{KB}$/trang, nhẹ hơn ColPali $\sim 57$ lần), dễ lập chỉ mục ANN; chi phí dồn sang VisRAG-Gen khi đọc nhiều ảnh trang (tăng token thị giác và độ trễ). &
+Gộp toàn trang vào một vector duy nhất dễ làm mờ chi tiết cục bộ; ghép nhiều trang làm thu nhỏ chữ; cơ chế \textit{Weighted Selection} suy giảm khi câu hỏi cần tổng hợp chứng cứ từ nhiều trang. \\
 \rowcolor{zebrabg}
-CoRe-MMRAG & \dots & \dots & \dots & \dots \\
+CoRe-MMRAG~\cite{tian2025coremmrag} &
+Post-Retrieval (Xếp hạng lại \& Hòa giải) &
+Giải quyết xung đột PRKI (tri thức tham số vs.\ dữ liệu truy xuất) và VTKI (lệch kênh ảnh--chữ khi xếp hạng lại) trong KB-VQA bằng quy trình 4 giai đoạn. &
+Suy luận tuần tự 4 bước không thể song song hóa; nạp đồng thời ảnh truy vấn và top-5 cặp ảnh--bài Wikipedia vào ngữ cảnh dài (tới $32\,000$ token trên Qwen2-VL-7B); huấn luyện LoRA ($r=8$, $30\,000$ mẫu) tốn $\sim 10$ giờ trên 8 GPU H100; bài gốc chưa đo độ trễ suy luận thực tế. &
+Bị chặn trần bởi bộ truy xuất ban đầu (Eva-CLIP-8B chỉ đạt Recall@1 là $45{,}6\%$ trên InfoSeek và $13{,}3\%$ trên Enc-VQA); phụ thuộc năng lực nhận diện chi tiết ảnh của MLLM nền (cận trên Oracle vẫn sai hơn $40\%$); mới kiểm chứng trên KB-VQA Wikipedia. \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Từ ma trận đối chiếu ở Bảng~\ref{tab:four_methods_summary}, ba đặc trưng kiến trúc nổi bật cần được lưu ý khi thiết kế hệ thống Multimodal RAG thực tế:
+
+\begin{itemize}
+    \item \textbf{Tính bổ trợ theo chuỗi tầng thay vì thay thế lẫn nhau:} Bốn phương pháp phủ kín ba chặng xử lý nối tiếp: UniversalRAG khoanh vùng đúng kho dữ liệu và mức độ chi tiết ở đầu vào; ColPali cùng VisRAG đảm nhận truy xuất (và đọc hiểu) trực tiếp tài liệu dạng ảnh trang mà không phụ thuộc OCR; còn CoRe-MMRAG đóng vai trò bộ lọc kiểm chứng ở đầu ra nhằm chống nhiễu truy xuất và bảo vệ tri thức tham số đúng của MLLM. Cặp đối chứng trực tiếp duy nhất nằm trong cùng một tầng là ColPali (ưu tiên độ mịn theo từng mảnh ảnh) và VisRAG (ưu tiên độ gọn chỉ mục và tạo sinh đầu--cuối).
+
+    \item \textbf{Sự dịch chuyển chi phí giữa lưu trữ ngoại tuyến, quản lý chỉ mục và suy luận trực tuyến:} Không có phương pháp nào tối ưu đồng thời cả bộ nhớ lẫn độ trễ. ColPali trả giá bằng dung lượng lưu trữ chỉ mục lớn gấp $\sim 57$ lần VisRAG để đổi lấy khả năng khớp cục bộ theo token và giải thích qua bản đồ nhiệt; VisRAG giảm mạnh bộ nhớ chỉ mục nhưng đẩy áp lực sang số lượng token thị giác ở bước tạo sinh đa trang. Ở hai đầu còn lại, UniversalRAG chấp nhận chi phí vận hành nhiều chỉ mục độc lập và độ trễ định tuyến $C$ để cắt giảm không gian tìm kiếm ở quy mô lớn, trong khi CoRe-MMRAG dồn phần lớn gánh nặng tính toán vào thời gian suy luận trực tuyến (chuỗi 4 bước tuần tự trên cửa sổ ngữ cảnh dài tới $32\,000$ token).
+
+    \item \textbf{Tính lan truyền sai số theo chuỗi tầng xử lý:} Một điểm chung quan trọng ở cột cuối của Bảng~\ref{tab:four_methods_summary} là sai số ở tầng trước tạo ra ngưỡng trần cứng mà tầng sau khó tự khắc phục. Nếu bộ định tuyến của UniversalRAG chọn sai kho, tầng truy xuất sẽ không thấy tài liệu đích; tương tự, nếu bộ truy xuất ban đầu (như Eva-CLIP-8B trong CoRe-MMRAG) bỏ lọt thực thể khỏi tập top-$k$, quy trình hòa giải 4 bước ở tầng Post-Retrieval chỉ có thể cố gắng bảo toàn tri thức nội tại chứ không thể khôi phục thông tin thiếu hụt. Điều này cho thấy việc kết hợp cả bốn phương pháp đòi hỏi cơ chế kiểm soát sai số liên tầng chặt chẽ, vốn sẽ được phân tích tiếp ở Mục~\ref{subsec:unified_architecture}.
+\end{itemize}
 
 \subsection{Kiến trúc tích hợp đề xuất và các điểm nghẽn khi kết hợp}
 \label{subsec:unified_architecture}
 
 \draftnote[TV3]{Đề xuất kịch bản ghép nối cả 4 phương pháp thành một pipeline tham chiếu thống nhất (UniversalRAG định tuyến $\rightarrow$ ColPali/VisRAG xử lý kho tài liệu trực quan $\rightarrow$ CoRe-MMRAG hòa giải xung đột PRKI/VTKI $\rightarrow$ tạo sinh câu trả lời). Có thể đặt nhận định cốt lõi vào môi trường \texttt{keybox}. Phân tích 3 điểm nghẽn thực tế khi tích hợp: cộng dồn độ trễ, lan truyền sai số xuyên tầng (cascading errors) và chi phí đồng bộ nhiều mô hình nền khác nhau.}
+
+Từ tính bổ trợ giữa các tầng xử lý đã tổng hợp ở Bảng~\ref{tab:four_methods_summary} và luồng tổng quan tại Hình~\ref{fig:pipeline_overview}, bốn công trình trọng tâm có thể được ghép nối thành một pipeline Multimodal RAG tham chiếu đầu--cuối gồm bốn chặng nối tiếp nhau:
+
+\begin{enumerate}
+    \item \textbf{Định tuyến kho dữ liệu và mức độ chi tiết (UniversalRAG):} Ở đầu vào, bộ định tuyến đa nhãn của UniversalRAG~\cite{yeo2026universalrag} phân tích truy vấn để quyết định bỏ qua truy xuất (\texttt{None}) nếu câu hỏi chỉ cần tri thức phổ thông, hoặc kích hoạt tập con các kho chuyên biệt (văn bản theo đoạn/tài liệu, bảng, ảnh, video theo clip/toàn bộ). Trong hệ thống tích hợp, không gian nhãn định tuyến được mở rộng thêm nhánh \textit{tài liệu trực quan} (\texttt{Visual-Doc}) dành riêng cho các tệp PDF chứa bảng biểu, đồ thị và bố cục phức tạp.
+
+    \item \textbf{Truy xuất tài liệu trực quan hai cấp (VisRAG + ColPali):} Khi nhánh tài liệu trực quan được kích hoạt, hệ thống tận dụng chiến lược lọc--xếp hạng hai tầng đã gợi mở ở Mục~\ref{subsec:colpali_vs_visrag}: bộ truy xuất đơn vector \textit{VisRAG-Ret}~\cite{yu2025visrag} ($\approx 4{,}5\,\text{KB}$/trang) thực hiện tìm kiếm láng giềng gần đúng (ANN) tốc độ cao để lọc nhanh top-$m$ trang ứng viên; sau đó, \textit{ColPali}~\cite{faysse2025colpali} chấm điểm tương tác trễ MaxSim trên tập nhỏ $m$ trang này nhằm giữ độ mịn cục bộ theo từng mảnh ảnh và chọn ra top-$k$ trang có chứng cứ sát nhất. Với các nhánh dữ liệu còn lại, hệ thống tiếp tục dùng các bộ truy xuất chuyên biệt tương ứng của UniversalRAG.
+
+    \item \textbf{Xếp hạng lại liên phương thức và hòa giải xung đột (CoRe-MMRAG):} Tập top-$k$ mục ứng viên đa phương thức thu được (gồm ảnh trang tài liệu hoặc ảnh thực thể kèm văn bản/siêu dữ liệu liên quan) không được nối thẳng vào prompt tạo sinh, mà đi qua quy trình bốn giai đoạn của CoRe-MMRAG~\cite{tian2025coremmrag}. Mô hình đồng thời lập mốc tham chiếu từ tri thức nội tại $y^{\mathrm{int}}$, chấm điểm tương đồng liên hợp ảnh--chữ để loại nhiễu VTKI, sinh đáp án ngoại lai $y^{\mathrm{ext}}$ từ bằng chứng đã lọc, rồi đối soát giải quyết xung đột PRKI.
+
+    \item \textbf{Tạo sinh câu trả lời có dẫn chứng:} Dựa trên quyết định hòa giải cuối cùng, mô hình đa phương thức (kế thừa khả năng đọc ảnh trực tiếp của \textit{VisRAG-Gen} đối với tài liệu PDF hoặc MLLM nền của CoRe-MMRAG đối với KB-VQA) xuất đáp án $y^*$ kèm chỉ mục trang/tài liệu tham chiếu phục vụ kiểm chứng.
+\end{enumerate}
+
+\begin{keybox}{Nguyên tắc thiết kế khi ghép nối đa tầng}
+Không nên kích hoạt cứng toàn bộ bốn phương pháp cho mọi truy vấn. Một kiến trúc thực tiễn cần vận hành theo cơ chế \textit{kích hoạt có điều kiện} (\textit{conditional execution}): dùng bộ định tuyến UniversalRAG để bỏ qua truy xuất khi không cần thiết, chỉ dùng tầng xếp hạng lại MaxSim của ColPali cho các kho tài liệu giàu bảng/biểu đồ, và chỉ gọi chuỗi hòa giải bốn bước của CoRe-MMRAG khi điểm tin cậy truy xuất thấp hoặc phát hiện mâu thuẫn giữa các nguồn chứng cứ.
+\end{keybox}
+
+Mặc dù mạch kiến trúc trên tận dụng được thế mạnh của từng công trình về mặt lý thuyết, việc triển khai đồng thời cả bốn phương pháp trong thực tế đối mặt với ba điểm nghẽn lớn:
+
+\begin{itemize}
+    \item \textbf{Cộng dồn độ trễ suy luận (\textit{Latency Accumulation}):} Tổng thời gian phản hồi trên mỗi truy vấn là phép cộng dồn của độ trễ cố định $C$ ở bộ định tuyến UniversalRAG, thời gian truy xuất hai cấp (tìm ANN của VisRAG cộng với $N_q N_d$ phép tích vô hướng MaxSim của ColPali), và đặc biệt là chuỗi bốn bước suy luận tuần tự không thể song song hóa của CoRe-MMRAG trên cửa sổ ngữ cảnh dài tới $32\,000$ token~\cite{tian2025coremmrag}. Đáng lưu ý là bài báo gốc của CoRe-MMRAG chưa báo cáo thời gian suy luận thực tế trên mỗi truy vấn, nên khi ghép thêm vào sau các tầng định tuyến và xếp hạng lại, rủi ro vượt ngưỡng độ trễ của các ứng dụng hỏi đáp tương tác là rất cao.
+
+    \item \textbf{Lan truyền sai số xuyên tầng (\textit{Cascading Errors}):} Trong chuỗi xử lý nối tiếp, lỗi ở tầng trên thu hẹp trực tiếp không gian nghiệm của tầng dưới. Nếu bộ định tuyến UniversalRAG chọn nhầm kho hoặc bỏ sót một nhánh trong câu hỏi liên phương thức~\cite{yeo2026universalrag}, tầng truy xuất phía sau sẽ không thể tiếp cận chứng cứ đúng. Tương tự, như phân tích giới hạn ở Mục~6 của CoRe-MMRAG~\cite{tian2025coremmrag}, chất lượng truy xuất ban đầu tạo ra ngưỡng trần cứng cho toàn hệ thống (Eva-CLIP-8B chỉ đạt Recall@1 là $45{,}6\%$ trên \texttt{InfoSeek} và $13{,}3\%$ trên \texttt{Enc-VQA}); một khi thực thể đích bị bỏ lọt khỏi tập top-$k$, bước hòa giải PRKI/VTKI không thể tự bù đắp dữ liệu thiếu. Hơn nữa, CoRe-MMRAG được huấn luyện trên kho Wikipedia dạng ảnh--bài viết, nên khi nối trực tiếp sau ColPali/VisRAG trên miền tài liệu PDF doanh nghiệp sẽ phát sinh độ lệch miền (\textit{domain gap}) nếu không tinh chỉnh lại.
+
+    \item \textbf{Chi phí đồng bộ nhiều mô hình nền và hạ tầng chỉ mục không đồng nhất:} Bốn phương pháp dựa trên các họ mô hình nền và cấu trúc lưu trữ hoàn toàn khác nhau: UniversalRAG cần bộ định tuyến (T5Gemma~2/Qwen3-VL) cùng nhiều bộ mã hóa và 6 chỉ mục tách biệt~\cite{yeo2026universalrag}; ColPali dùng PaliGemma-3B với chỉ mục đa vector nặng khoảng $257{,}5\,\text{KB}$/trang~\cite{faysse2025colpali}; VisRAG dùng MiniCPM-V 2.0/2.6 với chỉ mục đơn vector $4{,}5\,\text{KB}$/trang~\cite{yu2025visrag}; còn CoRe-MMRAG sử dụng Eva-CLIP-8B cùng Qwen2-VL-7B được tinh chỉnh LoRA ba mục tiêu (tốn khoảng 10 giờ trên 8 GPU H100 cho $30\,000$ mẫu)~\cite{tian2025coremmrag}. Việc nạp song song nhiều mô hình lớn không chỉ tiêu tốn dung lượng bộ nhớ GPU (VRAM) đáng kể mà còn làm phức tạp hóa bài toán đồng bộ phiên bản chỉ mục và chi phí tinh chỉnh lại toàn chuỗi mỗi khi nâng cấp một thành phần nền.
+\end{itemize}
