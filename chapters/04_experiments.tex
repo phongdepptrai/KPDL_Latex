@@ -26,12 +26,12 @@
 \rowcolor{tblhead}
 \thead{Nhóm / Benchmark} & \thead{Bài báo} & \thead{Phương thức} & \thead{Đặc điểm nổi bật \& Thách thức} \\
 \midrule
-ViDoRe & ColPali & Ảnh trang & 10 tác vụ truy xuất trang tiếng Anh và tiếng Pháp \cite{faysse2025colpali} \\
+ViDoRe & ColPali & Ảnh trang & 10 tác vụ truy xuất trang tiếng Anh và tiếng Pháp~\cite{faysse2025colpali} \\
 \rowcolor{zebrabg}
-6 tập VQA + BEIR & VisRAG & Ảnh trang & Sáu tập VQA dùng cho đánh giá chính. Ba tập BEIR được dùng để kiểm tra truy xuất văn bản kết xuất thành ảnh \cite{yu2025visrag} \\
-10 tập ID + 6 tập OOD & UniversalRAG & Văn bản, bảng, ảnh, video & 7 lựa chọn định tuyến theo phương thức và mức độ chi tiết (10 tập ID chia 3:7; 6 tập OOD chỉ dùng kiểm thử); đánh giá cả truy xuất đơn kho và liên phương thức \cite{yeo2026universalrag} \\
+6 tập VQA + BEIR & VisRAG & Ảnh trang & Sáu tập VQA dùng cho đánh giá chính. Ba tập BEIR được dùng để kiểm tra truy xuất văn bản kết xuất thành ảnh~\cite{yu2025visrag} \\
+10 tập ID + 6 tập OOD & UniversalRAG & Văn bản, bảng, ảnh, video & 7 lựa chọn định tuyến theo phương thức và mức độ chi tiết (10 tập ID chia 3:7; 6 tập OOD chỉ dùng kiểm thử); đánh giá cả truy xuất đơn kho và liên phương thức~\cite{yeo2026universalrag} \\
 \rowcolor{zebrabg}
-InfoSeek \& Enc-VQA & CoRe-MMRAG & Ảnh và văn bản (KB-VQA) & Hai tập hỏi đáp về các thực thể cụ thể gắn với kho Wikipedia lớn (100K--2M bài kèm ảnh); kiểm tra khả năng tổng quát hóa trên câu hỏi mới, thực thể mới và bộc lộ rõ xung đột PRKI, VTKI \cite{tian2025coremmrag} \\
+InfoSeek \& Enc-VQA & CoRe-MMRAG & Ảnh và văn bản (KB-VQA) & Hai tập hỏi đáp về các thực thể cụ thể gắn với kho Wikipedia lớn (100K--2M bài kèm ảnh); kiểm tra khả năng tổng quát hóa trên câu hỏi mới, thực thể mới và bộc lộ rõ xung đột PRKI, VTKI~\cite{tian2025coremmrag} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -47,7 +47,7 @@ TAT-DQA có 1600 và TabFQuAD có 210. Nhóm thực tiễn gồm AI, Energy,
 Government, Healthcare và Shift Project. Mỗi tác vụ trong nhóm
 này có 100 truy vấn với 1000 trang ứng viên về cùng chủ đề. Nhiều
 trang có từ vựng gần nhau, nên mô hình cần phân biệt dựa trên nội
-dung cụ thể chứ không chỉ nhận ra chủ đề \cite{faysse2025colpali}.
+dung cụ thể chứ không chỉ nhận ra chủ đề~\cite{faysse2025colpali}.
 
 TabFQuAD và Shift Project là hai tác vụ tiếng Pháp trong ViDoRe.
 Việc có một tập bảng và một tập báo cáo thực tế giúp xem mô hình
@@ -146,7 +146,7 @@ vấn. Chỉ số này thưởng việc đưa nhiều trang liên quan lên vị
 cao. ViDoRe dùng nDCG@5 làm kết quả chính, còn Bảng 2 của VisRAG
 dùng MRR@10. Vì hai bảng khác cả tập kiểm thử, hàm chiết khấu
 và ngưỡng $K$, các giá trị trung bình phải được đọc trong
-từng thiết lập \cite{faysse2025colpali,yu2025visrag}.
+từng thiết lập~\cite{faysse2025colpali,yu2025visrag}.
 
 \paragraph{Độ đo tạo sinh.}
 Exact Match (EM) so câu trả lời với đáp án chuẩn sau bước
@@ -234,7 +234,7 @@ tác vụ để thấy mức cải thiện phân bố ra sao.
 \begin{table}[htbp]
 \centering
 \small
-\caption[ColPali và BGE-M3 + OCR trên ViDoRe]{Điểm nDCG@5 trên ViDoRe. Nguồn: Bảng 2 của \cite{faysse2025colpali}. Chênh lệch tính theo điểm tuyệt đối.}
+\caption[ColPali và BGE-M3 + OCR trên ViDoRe]{Điểm nDCG@5 trên ViDoRe. Nguồn: Bảng 2 của~\cite{faysse2025colpali}. Chênh lệch tính theo điểm tuyệt đối.}
 \label{tab:tv2_vidore}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L M{3.4cm} M{2.3cm} M{2.4cm}@{}}
@@ -269,7 +269,7 @@ infographic và quan hệ hàng--cột. Shift có cùng điểm 73,2
 đã đạt 91,1 ở Healthcare, nên khoảng tăng còn lại ít hơn một
 số tác vụ thị giác. Các kết quả này ủng hộ giả thuyết rằng
 giữ ảnh trang hữu ích khi chứng cứ phụ thuộc bố cục, đồng thời
-cho thấy mức lợi ích phụ thuộc kiểu tài liệu \cite{faysse2025colpali}.
+cho thấy mức lợi ích phụ thuộc kiểu tài liệu~\cite{faysse2025colpali}.
 
 Đối chứng BiPali trong cùng bảng đạt 58,8 điểm trung bình.
 BiPali cũng dùng PaliGemma nhưng gộp biểu diễn trang thành một
@@ -280,7 +280,7 @@ hóa, dữ liệu huấn luyện và phép chấm. Do đó mức chênh 15,2 đi
 không thể quy hết cho riêng OCR hoặc MaxSim. Ở một đối chứng
 khác, Unstructured + Captioning + BGE-M3 đạt 67,0 điểm. Việc
 thêm mô tả ảnh cho baseline giúp phân tích giới hạn của việc
-chuyển thông tin thị giác sang văn bản \cite{faysse2025colpali}.
+chuyển thông tin thị giác sang văn bản~\cite{faysse2025colpali}.
 
 \subsubsection{So sánh trực tiếp trên sáu tập VisRAG}
 \label{subsec:tv2_visrag_ret_results}
@@ -291,12 +291,12 @@ trên dữ liệu VisRAG bằng mã và siêu tham số từ công trình
 gốc. Đây là đối chứng trực tiếp dành cho tầng tìm trang trong
 slide 9 và 14. Kết quả ColPali ở đây thuộc phiên bản đã
 huấn luyện lại. Điểm ViDoRe trong bảng trước thuộc điều kiện
-đánh giá của bài ColPali \cite{yu2025visrag}.
+đánh giá của bài ColPali~\cite{yu2025visrag}.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[MRR@10 của ColPali và VisRAG-Ret]{MRR@10 theo Bảng 2(c) của \cite{yu2025visrag}. Cột cuối lấy VisRAG-Ret trừ ColPali.}
+\caption[MRR@10 của ColPali và VisRAG-Ret]{MRR@10 theo Bảng 2(c) của~\cite{yu2025visrag}. Cột cuối lấy VisRAG-Ret trừ ColPali.}
 \label{tab:tv2_visrag_mrr}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L M{2.4cm} M{2.6cm} M{2.6cm}@{}}
@@ -337,7 +337,7 @@ bằng dữ liệu tổng hợp, nên đối chiếu ColPali với VisRAG nên
 giữ trong phạm vi cột \textit{in-domain}. Trung bình hai mô
 hình cách nhau 1,37 \textit{điểm}, không phải 1,37\% cải
 thiện tương đối. Tỷ lệ tương đối tính theo nền 76,54 vào
-khoảng 1,79\% \cite{yu2025visrag}.
+khoảng 1,79\%~\cite{yu2025visrag}.
 
 \paragraph{Truy xuất ngoài tập hỏi đáp trực quan.}
 Phụ lục I của VisRAG thử bộ truy xuất trên ba tập văn bản
@@ -351,7 +351,7 @@ phụ lục, khác với ngưỡng nDCG@5 trong ViDoRe.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Truy xuất văn bản kết xuất thành ảnh trên BEIR]{Điểm nDCG@10 trên ba tập của BEIR. Nguồn: Bảng 13 của \cite{yu2025visrag}.}
+\caption[Truy xuất văn bản kết xuất thành ảnh trên BEIR]{Điểm nDCG@10 trên ba tập của BEIR. Nguồn: Bảng 13 của~\cite{yu2025visrag}.}
 \label{tab:tv2_beir}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L M{2.9cm} M{2.9cm} M{2.6cm}@{}}
@@ -390,12 +390,12 @@ tổng thời gian. ColPali dùng 0,39 giây mỗi trang, tương
 ứng tỷ lệ khoảng 18,5 lần ở thiết lập được báo cáo.
 Cấu hình SigLIP lập chỉ mục trong 0,12 giây mỗi trang.
 Mức thời gian này cần đọc cùng chất lượng truy xuất và
-loại truy vấn mục tiêu \cite{faysse2025colpali}.
+loại truy vấn mục tiêu~\cite{faysse2025colpali}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/colpali-indexing.png}
-    \caption[Độ trễ lập chỉ mục trong bài ColPali]{Độ trễ lập chỉ mục ngoại tuyến theo từng công đoạn. Nguồn: Hình 2 của \cite{faysse2025colpali}, dùng ở slide 3.}
+    \caption[Độ trễ lập chỉ mục trong bài ColPali]{Độ trễ lập chỉ mục ngoại tuyến theo từng công đoạn. Nguồn: Hình 2 của~\cite{faysse2025colpali}, dùng ở slide 3.}
     \label{fig:tv2_index_cost}
 \end{figure}
 
@@ -407,7 +407,7 @@ cấu hình có đủ công đoạn đã nêu. Với truy vấn trực tuyến,
 ColPali báo cáo mã hóa khoảng 30\,ms và BGE-M3 khoảng
 22\,ms trong thiết lập của bài. Nếu cần thời gian trả lời
 của cả pipeline, phải cộng chi phí tìm kiếm và tạo sinh
-thực tế \cite{faysse2025colpali}.
+thực tế~\cite{faysse2025colpali}.
 
 Phụ lục H của VisRAG cung cấp một phép đo khác. Trên PlotQA,
 MiniCPM (OCR) mất 312\,ms cho lập chỉ mục mỗi trang, gồm
@@ -437,7 +437,7 @@ lệch lớn ngay trong phần truy vấn đã có trang đúng.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/visrag-sankey.png}
-    \caption[Truy xuất và tạo sinh trên InfographicsVQA]{Luồng kết quả của TextRAG và VisRAG trên InfographicsVQA. Nguồn: Hình 3 của \cite{yu2025visrag}, dùng ở slide 15. Phân tích dùng số lượng ghi trên các nhánh.}
+    \caption[Truy xuất và tạo sinh trên InfographicsVQA]{Luồng kết quả của TextRAG và VisRAG trên InfographicsVQA. Nguồn: Hình 3 của~\cite{yu2025visrag}, dùng ở slide 15. Phân tích dùng số lượng ghi trên các nhánh.}
     \label{fig:tv2_visrag_sankey}
 \end{figure}
 
@@ -463,7 +463,7 @@ giữ VisRAG-Ret cố định rồi thay đổi bộ sinh hoặc số trang
 \begin{table}[htbp]
 \centering
 \small
-\caption[Accuracy theo kiểu bộ sinh và số trang]{Accuracy trung bình trên sáu tập khi giữ VisRAG-Ret cố định. Nguồn: Bảng 3 của \cite{yu2025visrag}.}
+\caption[Accuracy theo kiểu bộ sinh và số trang]{Accuracy trung bình trên sáu tập khi giữ VisRAG-Ret cố định. Nguồn: Bảng 3 của~\cite{yu2025visrag}.}
 \label{tab:tv2_gen}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L M{2.0cm} M{2.0cm} M{2.0cm} M{2.1cm}@{}}
@@ -492,7 +492,7 @@ cần mở rộng ngữ cảnh. Điểm số của từng tập giúp xác đị
 đưa các trang đúng cho bộ sinh. Khoảng cách giữa Oracle
 và top-3 phản ánh phần tiềm năng khi cải thiện tập trang
 đầu vào trong cùng điều kiện, cùng giới hạn đọc của
-mô hình \cite{yu2025visrag}.
+mô hình~\cite{yu2025visrag}.
 
 \subsubsection{Ablation và nén biểu diễn đa vector}
 \label{subsec:tv2_ablation}
@@ -500,7 +500,7 @@ mô hình \cite{yu2025visrag}.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Biến thể mô hình ColPali trên ViDoRe]{Một số đối chứng trong Bảng 7 của \cite{faysse2025colpali}. Chênh lệch tính so với điểm tham chiếu 81,3.}
+\caption[Biến thể mô hình ColPali trên ViDoRe]{Một số đối chứng trong Bảng 7 của~\cite{faysse2025colpali}. Chênh lệch tính so với điểm tham chiếu 81,3.}
 \label{tab:tv2_ablation}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L M{2.4cm} M{2.8cm}@{}}
@@ -531,7 +531,7 @@ So sánh này cho tín hiệu về chuyển miền khi huấn luyện
 trên tập dữ liệu khác hẳn. Biến thể bỏ token mở rộng
 giảm 1,7 điểm theo trung bình Bảng 7, vì vậy nên đọc
 giá trị từng tác vụ trực tiếp từ bảng khi phân tích
-theo ngôn ngữ \cite{faysse2025colpali}.
+theo ngôn ngữ~\cite{faysse2025colpali}.
 
 Một lựa chọn khác là giữ ảnh lúc mã hóa rồi nén các
 vector ở bước tạo chỉ mục. Trong Hình 3 của ColPali,
@@ -630,7 +630,7 @@ UniversalRAG (GPT-5, \textit{training-free}) & 68,22 & 16,33 & 23,72 & 31,41 \\
 \end{tabularx}
 \end{table}
 
-Trong Bảng~\ref{tab:universalrag_routing_recall}, ba phương pháp UniRAG, $\mathrm{PE}_{\mathrm{core}}$ và VLM2Vec-V2 chỉ đạt đúng 25,00\% \textit{Modality Acc}, tức tương đương với việc luôn trả về một phương thức cố định duy nhất. Biểu đồ trên Hình~\ref{fig:tv1_universalrag_analysis}a (thống kê trên 200 câu hỏi mẫu mỗi tập) giải thích trực tiếp con số này: VLM2Vec-V2 lấy 100\% văn bản, GME lấy tới 85\% văn bản (chỉ có 12\% ảnh và 3\% video), trong khi UniversalRAG chia đều giữa không truy xuất (23\%), văn bản (30\%), ảnh (24\%) và video (23%), rất gần phân bố chuẩn 25\% của Oracle. Nhờ tìm đúng kho dữ liệu ngay từ đầu, UniversalRAG (Qwen3-VL-2B) nâng \textit{Recall}@5 lên 44,82\%, cao gấp đôi phương pháp tốt nhất trong nhóm dùng chung không gian vector là GME (22,16\%).
+Trong Bảng~\ref{tab:universalrag_routing_recall}, ba phương pháp UniRAG, $\mathrm{PE}_{\mathrm{core}}$ và VLM2Vec-V2 chỉ đạt đúng 25,00\% \textit{Modality Acc}, tức tương đương với việc luôn trả về một phương thức cố định duy nhất. Biểu đồ trên Hình~\ref{fig:tv1_universalrag_analysis}a (thống kê trên 200 câu hỏi mẫu mỗi tập) giải thích trực tiếp con số này: VLM2Vec-V2 lấy 100\% văn bản, GME lấy tới 85\% văn bản (chỉ có 12\% ảnh và 3\% video), trong khi UniversalRAG chia đều giữa không truy xuất (23\%), văn bản (30\%), ảnh (24\%) và video (23\%), rất gần phân bố chuẩn 25\% của Oracle. Nhờ tìm đúng kho dữ liệu ngay từ đầu, UniversalRAG (Qwen3-VL-2B) nâng \textit{Recall}@5 lên 44,82\%, cao gấp đôi phương pháp tốt nhất trong nhóm dùng chung không gian vector là GME (22,16\%).
 
 Hai thí nghiệm đánh giá từng thành phần tiếp theo làm rõ tác dụng của truy xuất liên phương thức và chọn mức độ chi tiết~\cite{yeo2026universalrag}:
 \begin{itemize}
@@ -814,7 +814,7 @@ Kết quả ViDoRe cho thấy ColPali tăng từ 58,8 điểm nDCG@5 của BiPal
 lên 81,3 điểm trong bảng đối chứng của bài gốc. Kết quả này hỗ trợ
 việc giữ tương tác ở mức token trong thiết lập ViDoRe. Mức tăng thuộc
 về chất lượng xếp hạng trang. Độ chính xác câu trả lời cần được đánh giá
-riêng ở tầng tạo sinh \cite{faysse2025colpali,yu2025visrag}.
+riêng ở tầng tạo sinh~\cite{faysse2025colpali,yu2025visrag}.
 
 \paragraph{Độ mạnh của kết luận và cách kiểm tra tiếp.}
 Ba quan sát liên quan đến giả thuyết ở slide 16. Thứ nhất,
@@ -827,7 +827,7 @@ lệch tìm đúng trang. Các quan sát này bổ sung cho nhau.
 Chúng cho phép nói rằng biểu diễn ảnh giải quyết được
 những trường hợp mất bố cục trong các thí nghiệm đã nêu.
 Hiệu quả còn tùy loại truy vấn, backbone, dữ liệu huấn
-luyện và giới hạn tài nguyên \cite{faysse2025colpali,yu2025visrag}.
+luyện và giới hạn tài nguyên~\cite{faysse2025colpali,yu2025visrag}.
 
 Đối với ColPali, nên đọc cả phân bố kết quả theo trang
 dày chữ và theo yếu tố thị giác khi thử nén. Nếu giảm số
@@ -916,7 +916,7 @@ dùng trang gán nhãn làm ngữ cảnh Oracle giúp đo giới hạn của b�
 sinh khi đã có chứng cứ. Với truy vấn một trang, có thể bổ sung
 đối chứng cấp văn bản OCR và cấp ảnh của chính trang đó để tách
 tác động của định dạng ngữ cảnh. Đây là cách mở rộng bài học từ
-Sankey và các ví dụ ở VisRAG \cite{yu2025visrag}.
+Sankey và các ví dụ ở VisRAG~\cite{yu2025visrag}.
 
 Để thấy nguyên nhân sai, có thể phân kết quả theo trang và câu
 trả lời. Nếu trang đúng vắng mặt, kiểm tra bước tìm kiếm. Nếu

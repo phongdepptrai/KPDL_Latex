@@ -13,7 +13,7 @@ Bài khảo sát \textit{Ask in Any Modality} đặt Multimodal RAG trong
 một khung gồm các lựa chọn về truy xuất, kết hợp thông tin, tăng cường
 ngữ cảnh, tạo sinh và huấn luyện. Khung này giúp xác định công đoạn mà
 mỗi nghiên cứu cải thiện và điều kiện để chuyển kết quả của nghiên
-cứu vào một hệ thống khác \cite{abootorabi2025ask}. Ba thông điệp ở
+cứu vào một hệ thống khác~\cite{abootorabi2025ask}. Ba thông điệp ở
 slide kết luận của nhóm tập trung vào đường đi của chứng cứ từ kho
 dữ liệu đến câu trả lời.
 
@@ -50,7 +50,7 @@ theo phương thức và độ chi tiết. Kết quả gần Oracle trong thiế
 lập được trình bày ở slide 15 cho thấy tiềm năng của việc chọn
 kho trước khi so khớp. Điểm Oracle chỉ là mốc tham chiếu trong
 thiết lập đó. Ở miền mới, sai số định tuyến có thể loại chứng cứ
-trước khi bộ truy xuất có cơ hội xếp hạng \cite{yeo2026universalrag}.
+trước khi bộ truy xuất có cơ hội xếp hạng~\cite{yeo2026universalrag}.
 
 \paragraph{Đối soát khi chứng cứ không nhất quán.}
 Khi bộ sinh có câu trả lời từ tri thức tham số và đồng thời đọc
@@ -62,7 +62,7 @@ trong slide đặt ra cả việc nhận đúng thực thể từ ảnh lẫn vi
 xác nhận mốc thời gian từ nguồn ngoài. Giá trị của cơ chế đối
 soát phụ thuộc vào độ bao phủ và chất lượng của chứng cứ được
 truy xuất. Nếu cả tập trang đều bỏ sót chứng cứ cần thiết, nên
-ghi nhận thiếu căn cứ để trả lời \cite{tian2025coremmrag}.
+ghi nhận thiếu căn cứ để trả lời~\cite{tian2025coremmrag}.
 
 Khi ghép các ý trên thành một pipeline, có thể theo dõi lỗi theo
 thứ tự. Tầng định tuyến chọn kho, tầng truy xuất chọn chứng cứ
@@ -86,7 +86,7 @@ mức bộ nhớ của cấu hình tham chiếu. Đây là bằng chứng về k
 năng thích ứng của cơ chế late interaction khi bộ mã hóa thị
 giác--ngôn ngữ mạnh hơn. Số mảnh ảnh và backbone thay đổi cùng
 lúc, nên muốn giải thích riêng phần cải thiện do backbone cần
-thêm đối chứng \cite{faysse2025colpali}.
+thêm đối chứng~\cite{faysse2025colpali}.
 
 Một hệ quả của xu hướng này là nên đánh giá backbone qua kiểu
 chứng cứ và điều kiện sử dụng. OCR nội tại của VLM có thể giúp
@@ -104,7 +104,7 @@ vào chứng cứ còn câu trả lời có thể ở dạng văn bản. Khái n
 pipeline thị giác trong slide đề cập đường đi của dữ liệu tài
 liệu. Cách này giữ được quan hệ giữa nội dung và bố cục tới khi
 bộ sinh đọc trang. Các cơ chế đọc nhiều ảnh mở rộng phép đối
-chiếu từ một trang sang nhiều trang \cite{yu2025visrag}.
+chiếu từ một trang sang nhiều trang~\cite{yu2025visrag}.
 
 Một thiết kế ứng dụng có thể giữ mã tài liệu, số trang và ảnh
 cùng với biểu diễn dùng để tìm kiếm. Khi phát hiện một kết quả
@@ -125,7 +125,7 @@ các vùng nền và giảm chi phí xếp hạng. Nút thắt nằm ở các v�
 nhỏ nhưng chứa đủ chứng cứ, chẳng hạn một ô ghi tỷ lệ trong bảng.
 Kết quả token pooling của ColPali cho thấy điểm trung bình giữ
 được 97,8\% ở hệ số 3, nhưng các trang dày chữ trong Shift nhạy
-hơn với nén \cite{faysse2025colpali}.
+hơn với nén~\cite{faysse2025colpali}.
 
 Một thí nghiệm tiếp theo có thể chia tập truy vấn theo chứng cứ
 cần đọc và thay đổi hệ số gộp theo từng mức. Với mỗi mức, ghi
@@ -152,7 +152,7 @@ top-1 đến top-3, cùng sự khác biệt theo bộ dữ liệu. Một thí
 nghiệm có thể cố định trang đúng và thay đổi số trang nhiễu,
 thứ tự trang, độ phân giải và vị trí xuất hiện của chứng cứ.
 Kết quả cần ghi cả thời gian sinh, độ chính xác câu trả lời
-và tỷ lệ chỉ đúng các trang dùng để suy luận \cite{yu2025visrag}.
+và tỷ lệ chỉ đúng các trang dùng để suy luận~\cite{yu2025visrag}.
 
 \subsubsection{Định vị chứng cứ theo thời gian trong video dài}
 

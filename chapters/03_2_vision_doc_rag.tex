@@ -12,7 +12,7 @@ chứng cứ. Hai phương pháp sau cùng dùng ảnh trang làm đơn vị tru
 xuất nhưng phân bổ tài nguyên khác nhau. ColPali dành nhiều vector
 cho các vùng ảnh để chấm điểm ở mức token. VisRAG-Ret dùng một vector
 để lưu mỗi trang, đồng thời VisRAG-Gen đánh giá cách bộ sinh đọc các
-ảnh đã lấy ra \cite{faysse2025colpali,yu2025visrag}. Phân biệt hai
+ảnh đã lấy ra~\cite{faysse2025colpali,yu2025visrag}. Phân biệt hai
 tầng là cần thiết vì khả năng xếp hạng và khả năng đọc ảnh được đo
 bằng những đầu ra khác nhau.
 
@@ -24,7 +24,7 @@ giải góp phần xác định ý nghĩa của từng giá trị. Khi OCR và b
 tích bố cục tách các thành phần này, chỉ mục có thể giữ đúng từ khóa
 nhưng mất quan hệ giữa chúng. ColPali và VisRAG mã hóa trực tiếp ảnh
 của từng trang và dùng trang làm đơn vị truy xuất. Cách này giữ bố cục
-trong đầu vào của bộ mã hóa \cite{faysse2025colpali,yu2025visrag}.
+trong đầu vào của bộ mã hóa~\cite{faysse2025colpali,yu2025visrag}.
 
 \subsubsection{Chứng cứ thị giác trong báo cáo PDF}
 
@@ -69,7 +69,7 @@ ColPali mở rộng PaliGemma-3B bằng một lớp chiếu đưa đầu ra củ
 về không gian 128 chiều. Khi lập chỉ mục, mô hình lưu nhiều vector cho
 mỗi trang, trong đó các token ảnh tương ứng với các mảnh ảnh. Khi có
 truy vấn, mô hình mã hóa câu hỏi thành một dãy vector trong cùng không
-gian \cite{faysse2025colpali}.
+gian~\cite{faysse2025colpali}.
 
 
 Cấu hình tham chiếu dùng ảnh $448\times448$ pixel với lưới
@@ -78,12 +78,12 @@ xử lý chuỗi token ảnh cùng sáu token của lời nhắc mô tả ảnh,
 lớp chiếu tuyến tính tạo khoảng $1030\times128$ giá trị cho mỗi trang.
 Các token của vùng ảnh có thể được gắn trở lại vị trí lưới. Khi lập
 chỉ mục, hệ thống lưu biểu diễn với mã tài liệu và số trang để truy
-ngược về ảnh gốc \cite{faysse2025colpali}.
+ngược về ảnh gốc~\cite{faysse2025colpali}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/colpali-pipeline.png}
-    \caption[Quy trình truy xuất truyền thống và ColPali]{Lập chỉ mục và truy vấn ở pipeline truyền thống và ColPali. Nguồn: Hình 1 của \cite{faysse2025colpali}, dùng ở slide 7.}
+    \caption[Quy trình truy xuất truyền thống và ColPali]{Lập chỉ mục và truy vấn ở pipeline truyền thống và ColPali. Nguồn: Hình 1 của~\cite{faysse2025colpali}, dùng ở slide 7.}
     \label{fig:tv2_colpali_pipeline}
 \end{figure}
 
@@ -101,7 +101,7 @@ phiên bản biểu diễn để duy trì tính tương thích của chỉ mục
 
 Với $\mathbf{q}_i$ là vector của token truy vấn thứ $i$ và $\mathbf{d}_j$
 là vector thứ $j$ của trang, ColPali tính điểm theo cơ chế kế thừa từ
-ColBERT \cite{khattab2020colbert,faysse2025colpali}
+ColBERT~\cite{khattab2020colbert,faysse2025colpali}
 \begin{equation}
     \mathrm{LI}(q,d)
     = \sum_{i=1}^{N_q}\max_{1\le j\le N_d}
@@ -160,12 +160,12 @@ thể được đặt trở lại lưới ảnh. Hình~\ref{fig:tv2_colpali_heat
 cho thấy token \textit{hour} có điểm tương đồng nổi bật tại chữ
 \textit{Hourly} và vùng trục hoành ghi giờ. Với ví dụ khác trong
 phụ lục ColPali, từ khóa Kazakhstan còn kích hoạt vùng ghi
-Kashagan, một mỏ dầu ở Kazakhstan \cite{faysse2025colpali}.
+Kashagan, một mỏ dầu ở Kazakhstan~\cite{faysse2025colpali}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.72\textwidth]{figures/tv2/colpali-heatmap.png}
-    \caption[Bản đồ tương đồng của token hour]{Tương đồng theo mảnh ảnh đối với token \textit{hour}. Nguồn: phần bên phải Hình 3 trong \cite{faysse2025colpali}, dùng ở slide 7.}
+    \caption[Bản đồ tương đồng của token hour]{Tương đồng theo mảnh ảnh đối với token \textit{hour}. Nguồn: phần bên phải Hình 3 trong~\cite{faysse2025colpali}, dùng ở slide 7.}
     \label{fig:tv2_colpali_heatmap}
 \end{figure}
 
@@ -188,7 +188,7 @@ thành một vector với trọng số tăng theo vị trí
 \end{equation}
 Các token ở cuối chuỗi có thể tiếp nhận nhiều ngữ cảnh trước đó hơn
 dưới cơ chế chú ý nhân quả. Điểm truy xuất là độ tương đồng cosine
-giữa vector truy vấn và vector trang \cite{yu2025visrag}.
+giữa vector truy vấn và vector trang~\cite{yu2025visrag}.
 
 
 Với bốn vị trí, trọng số gộp lần lượt là $0{,}1$, $0{,}2$, $0{,}3$
@@ -215,7 +215,7 @@ trình, bài báo và tài liệu hướng dẫn. Một câu như “màu đư�
 thứ hai trong hình này là gì?” có thể được trả lời khi trang đã
 cho sẵn, nhưng từ “hình này” ít giá trị trong tìm kiếm độc lập.
 Bộ lọc loại các câu phụ thuộc mạnh vào trang cho trước để xây
-dựng cặp phù hợp hơn cho huấn luyện truy xuất \cite{yu2025visrag}.
+dựng cặp phù hợp hơn cho huấn luyện truy xuất~\cite{yu2025visrag}.
 
 \subsubsection{Bộ tạo sinh VisRAG-Gen cho ngữ cảnh đa trang}
 VisRAG-Gen khảo sát ba cách sử dụng các trang đã truy xuất. Với VLM
@@ -230,12 +230,12 @@ nhạy tần số từ đáy đến đỉnh ốc tai. Văn bản trích xuất c
 giá trị Hz rời rạc. Sơ đồ gốc giữ vị trí của từng nhãn số tương
 ứng cấu trúc giải phẫu, cho phép đọc được xu hướng giảm dần. Ví dụ
 cho thấy phần lớn ký tự vẫn có thể xuất hiện trong văn bản mà
-chứng cứ cần cho câu hỏi đã bị mất một phần \cite{yu2025visrag}.
+chứng cứ cần cho câu hỏi đã bị mất một phần~\cite{yu2025visrag}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/visrag-pipeline.png}
-    \caption[Luồng xử lý của TextRAG và VisRAG]{Luồng xử lý của TextRAG và VisRAG trong ví dụ sơ đồ ốc tai. Nguồn: Hình 2 của \cite{yu2025visrag}, dùng ở slide 8.}
+    \caption[Luồng xử lý của TextRAG và VisRAG]{Luồng xử lý của TextRAG và VisRAG trong ví dụ sơ đồ ốc tai. Nguồn: Hình 2 của~\cite{yu2025visrag}, dùng ở slide 8.}
     \label{fig:tv2_visrag_pipeline}
 \end{figure}
 
@@ -260,7 +260,7 @@ tin cậy tạo sinh, được tính bằng nghịch đảo perplexity trong bà
 gốc. Mỗi câu trả lời ứng viên chỉ dùng một trang. Cấu hình này có
 thể chọn được trang hữu ích khi thông tin nằm gọn trên một ảnh.
 Nếu câu hỏi cần lấy số liệu từ hai trang, hai câu trả lời riêng
-có thể đều thiếu một phần chứng cứ \cite{yu2025visrag}.
+có thể đều thiếu một phần chứng cứ~\cite{yu2025visrag}.
 
 \paragraph{Đọc nhiều ảnh.}
 MiniCPM-V 2.6 và GPT-4o có thể nhận từng ảnh trong cùng một lượt.
@@ -278,14 +278,14 @@ hàng do chữ cách điệu. TextRAG lấy nhầm trang Smokers Express.
 VisRAG trả đúng trang \textit{Explore Kauai}, nơi ô quảng cáo ghi
 nhà hàng đóng cửa thứ Ba. Đây là lỗi truy xuất. Khi cửa hàng cần
 hỏi không xuất hiện trong ngữ cảnh, tăng năng lực bộ sinh khó
-khôi phục chứng cứ bị thiếu \cite{yu2025visrag}.
+khôi phục chứng cứ bị thiếu~\cite{yu2025visrag}.
 
 Trong ví dụ LinkedIn ở Bảng 9, cả hai cấu hình đều tìm đúng
 infographic. TextRAG trả 49\%, tỷ lệ của Bắc Mỹ, dù truy vấn hỏi
 về châu Âu. VisRAG đọc đúng 53\% từ vị trí của nhãn châu Âu.
 Ví dụ này định vị lỗi ở bước biểu diễn ngữ cảnh hoặc đọc chứng cứ.
 Nó giải thích vì sao Recall@1 giống nhau ở một truy vấn vẫn có
-thể đi cùng kết quả tạo sinh khác nhau \cite{yu2025visrag}.
+thể đi cùng kết quả tạo sinh khác nhau~\cite{yu2025visrag}.
 
 \subsection{So sánh đối chứng chuyên sâu: ColPali và VisRAG}
 \label{subsec:colpali_vs_visrag}
@@ -317,7 +317,7 @@ Dữ liệu \& Huấn luyện & Cặp truy vấn--trang, mẫu âm trong batch &
 \end{table}
 
 Dung lượng trong Bảng~\ref{tab:colpali_vs_visrag} là kích thước biểu
-diễn trang tương ứng với cấu hình của từng bài \cite{faysse2025colpali,yu2025visrag}. Biểu diễn
+diễn trang tương ứng với cấu hình của từng bài~\cite{faysse2025colpali,yu2025visrag}. Biểu diễn
 đa vector giữ tín hiệu ở nhiều vùng của trang. Biểu diễn đơn vector
 giảm bộ nhớ cần để lưu dữ liệu và đơn giản hóa khâu so khớp.
 
