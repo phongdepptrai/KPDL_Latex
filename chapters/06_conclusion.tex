@@ -9,13 +9,13 @@
 \section{Tổng kết các phát hiện chính của báo cáo}
 \label{sec:conc_summary}
 
-Bài khảo sát \textit{Ask in Any Modality} phân loại các phương pháp
+Bài khảo sát Ask in Any Modality phân loại các phương pháp
 Multimodal RAG theo cách truy xuất, kết hợp thông tin, tăng cường ngữ
 cảnh, tạo sinh và huấn luyện~\cite{abootorabi2025ask}. Dựa trên cách phân loại này, nhóm xác định công đoạn mà mỗi công trình tập trung cải thiện. ColPali và VisRAG thay đổi
 cách biểu diễn trang, UniversalRAG chọn kho cần tìm, còn CoRe-MMRAG kiểm
 tra sự nhất quán của thông tin thu được.
 
-\paragraph{Page-as-Image và bố cục của tài liệu.}
+\subsection{Page-as-Image và bố cục của tài liệu}
 Khi câu hỏi dựa vào hình khoa học hoặc infographic, bộ truy xuất cần giữ
 được những chi tiết gắn với vị trí trên trang. Trên ViDoRe, ColPali đạt
 81,3 nDCG@5 trung bình so với 66,1 của BGE-M3 + OCR. Sau bước tìm trang,
@@ -34,13 +34,13 @@ từng vùng có đáng với chi phí lưu trữ và độ trễ hay không. N�
 hạn số trang có thể lưu trong chỉ mục, biểu diễn đơn vector cho phép mở rộng
 kho hoặc dành thêm tài nguyên cho bước đọc trang~\cite{faysse2025colpali,yu2025visrag}.
 
-\paragraph{Định tuyến theo phương thức và mức độ chi tiết.}
+\subsection{Định tuyến theo phương thức và mức độ chi tiết}
 Với kho chứa văn bản, bảng, ảnh và video, UniversalRAG chọn loại dữ liệu
 và mức chi tiết phù hợp trước khi xếp hạng. Câu hỏi về một sự kiện ngắn
 có thể dẫn đến kho clip, còn câu hỏi về bố cục của báo cáo có thể cần cả
 tài liệu. Trong thí nghiệm của nhóm tác giả, UniversalRAG tự chọn kho và đạt kết quả gần mức Oracle, tức là trường hợp hệ thống được chỉ sẵn kho phù hợp. Khi chuyển sang miền dữ liệu mới, nếu UniversalRAG chọn nhầm kho, bộ truy xuất sẽ bỏ sót nguồn chứa câu trả lời ngay từ đầu~\cite{yeo2026universalrag}.
 
-\paragraph{Xử lý xung đột tri thức (Knowledge Inconsistency).}
+\subsection{Xử lý xung đột tri thức (Knowledge Inconsistency)}
 Thông tin lấy từ kho có thể khác với điều mô hình đã học. Ngay trong
 cùng tập kết quả, ảnh và văn bản cũng có thể chỉ đến hai thực thể khác
 nhau. CoRe-MMRAG xử lý hai dạng xung đột này, PRKI và VTKI, bằng cách
@@ -54,7 +54,7 @@ Một tỷ lệ sai có thể bắt nguồn từ việc chọn nhầm kho, lấy
 \section{Các xu hướng nghiên cứu chủ đạo}
 \label{sec:conc_trends}
 
-\paragraph{Mô hình nền VLM (Backbone VLM).}
+\subsection{Mô hình nền VLM (Backbone VLM)}
 Trên ViDoRe, ColQwen2 dùng Qwen2-VL đạt 86,6 nDCG@5, tăng 5,3 điểm so
 với mức 81,3 của ColPali tham chiếu theo Bảng 7. ColQwen2 dùng chiến
 lược huấn luyện tương tự và giới hạn số patch ở 768 để giữ mức bộ nhớ
@@ -64,7 +64,7 @@ chưa tách được phần cải thiện do riêng backbone~\cite{faysse2025col
 
 Khả năng đọc chữ nội tại của VLM có thể giúp bộ truy xuất tìm trang theo tên biểu đồ dù mô hình sinh chưa đọc rõ các số trên trục. Với chữ nhỏ, bản quét mờ hoặc tài liệu ở ngôn ngữ khác, cần kiểm tra xem ảnh ở độ phân giải đang dùng có đủ rõ để nối từng giá trị với trục và chú giải hay không.
 
-\paragraph{RAG trong không gian thị giác từ truy xuất đến tạo sinh.}
+\subsection{RAG trong không gian thị giác từ truy xuất đến tạo sinh}
 VisRAG giữ ảnh từ bước lập chỉ mục đến lúc cấp ngữ cảnh cho mô hình sinh.
 Câu trả lời vẫn có thể ở dạng văn bản. Lợi ích của cách làm này là mô hình sinh nhìn được nhãn, hàng, cột và vị trí các thành phần trong bố cục gốc.
 VLM đa ảnh còn cho phép đối chiếu nội dung từ nhiều trang trong cùng một lượt xử lý~\cite{yu2025visrag}.
@@ -105,7 +105,7 @@ mà mô hình đã dùng để suy luận~\cite{yu2025visrag}.
 
 \subsection{Định vị đoạn chứng cứ theo thời gian trên video dài}
 
-Định vị theo thời gian (\textit{Temporal Grounding}) xác định đoạn video chứa thông tin cần để trả lời.
+Định vị theo thời gian (Temporal Grounding) xác định đoạn video chứa thông tin cần để trả lời.
 Clip ngắn giúp khoanh vùng sự kiện nhưng dễ bỏ mất diễn biến ngay trước
 hoặc sau mốc đó. Cửa sổ dài giữ thêm bối cảnh và tốn nhiều tài nguyên hơn
 khi chấm điểm hoặc đưa vào mô hình. UniversalRAG minh họa cách chọn giữa

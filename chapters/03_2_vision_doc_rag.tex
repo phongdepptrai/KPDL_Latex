@@ -38,8 +38,8 @@ cho biết số nào thuộc quý nào. Khi đó hệ thống dễ lấy nhầm 
 sánh. Với bảng, đọc đúng một con số vẫn chưa đủ. Nó phải đi cùng
 đúng hàng, cột và đơn vị.
 
-Một cấu hình TextRAG có thể kết hợp phân tích bố cục (\textit{layout parsing}), OCR và sinh mô tả ảnh (\textit{image captioning}).
-Sau đó, hệ thống chia văn bản thành các đoạn (\textit{chunk}) để lập chỉ mục. Một cách xếp hạng
+Một cấu hình TextRAG có thể kết hợp phân tích bố cục (layout parsing), OCR và sinh mô tả ảnh (image captioning).
+Sau đó, hệ thống chia văn bản thành các đoạn (chunk) để lập chỉ mục. Một cách xếp hạng
 trang là lấy điểm của đoạn khớp nhất trong trang đó. ColPali tính
 MaxSim ở mức token truy vấn, như trình bày ở
 Mục~\ref{subsec:colpali}~\cite{faysse2025colpali}.
@@ -53,7 +53,7 @@ Nếu top-$k$ thiếu trang chứa biểu đồ, lỗi nằm ở bước truy xu
 
 \subsubsection{Kiến trúc mô hình và luồng xử lý}
 
-ColPali mở rộng PaliGemma-3B bằng một lớp chiếu (\textit{projection layer}) để đưa đầu ra của mỗi token
+ColPali mở rộng PaliGemma-3B bằng một lớp chiếu (projection layer) để đưa đầu ra của mỗi token
 về không gian 128 chiều. Ở bước lập chỉ mục, mô hình lưu nhiều vector cho
 mỗi trang, trong đó mỗi token ảnh tương ứng với một patch. Khi có
 truy vấn, mô hình mã hóa câu hỏi thành một dãy vector trong cùng không
@@ -110,9 +110,9 @@ chiều nếu chấm trực tiếp. Càng nhiều token hoặc ứng viên, MaxS
 càng phải tính nhiều. Khi đo trên kho lớn, cần ghi rõ số ứng viên
 được chấm và cách nén vector.
 
-\paragraph{Mẫu âm khó (Hard negatives) trong ColPali.}
+\subsubsection{Mẫu âm khó (Hard negatives) trong ColPali}
 Với một batch gồm $B$ cặp $(q_i,d_i)$, ColPali dùng các trang của
-những truy vấn khác làm \textit{in-batch negatives}. Gọi $s_i^+$ là điểm của
+những truy vấn khác làm in-batch negatives. Gọi $s_i^+$ là điểm của
 trang liên quan và $s_i^-$ là điểm của mẫu âm được xếp cao nhất.
 Hàm mất mát tương phản so sánh hai điểm như sau:
 \begin{equation}
@@ -137,15 +137,15 @@ cùng lớp chiếu mới khởi tạo. Trong một thí nghiệm khác, nhóm t
 
 Các điểm $\langle\mathbf{q}_i,\mathbf{d}_j\rangle$ của một token có
 thể được đặt trở lại lưới ảnh. Hình~\ref{fig:tv2_colpali_heatmap}
-cho thấy token \textit{hour} có điểm tương đồng nổi bật tại chữ
-\textit{Hourly} và vùng trục hoành ghi giờ. Với ví dụ khác trong
+cho thấy token hour có điểm tương đồng nổi bật tại chữ
+Hourly và vùng trục hoành ghi giờ. Với ví dụ khác trong
 phụ lục ColPali, từ khóa Kazakhstan còn kích hoạt vùng ghi
 Kashagan, một mỏ dầu ở Kazakhstan~\cite{faysse2025colpali}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.72\textwidth]{figures/tv2/colpali-heatmap.png}
-    \caption[Bản đồ nhiệt tương đồng của token hour]{Bản đồ nhiệt tương đồng (\textit{similarity heatmap}) của token \textit{hour}. Nguồn:~\cite{faysse2025colpali}.}
+    \caption[Bản đồ nhiệt tương đồng của token hour]{Bản đồ nhiệt tương đồng (similarity heatmap) của token hour. Nguồn:~\cite{faysse2025colpali}.}
     \label{fig:tv2_colpali_heatmap}
 \end{figure}
 
@@ -162,7 +162,7 @@ thành một vector với trọng số tăng theo vị trí
 \begin{equation}
     \mathbf{e}=\sum_{i=1}^{n}\frac{i}{\sum_{j=1}^{n}j}\,\mathbf{h}_i.
 \end{equation}
-Với cơ chế \textit{causal attention}, các token cuối chuỗi có nhiều ngữ cảnh hơn. Điểm truy xuất là độ tương đồng cosine
+Với cơ chế causal attention, các token cuối chuỗi có nhiều ngữ cảnh hơn. Điểm truy xuất là độ tương đồng cosine
 giữa vector truy vấn và vector trang~\cite{yu2025visrag}.
 
 
@@ -173,7 +173,7 @@ tích vô hướng. Chỉ mục vector có thể dùng tìm kiếm láng giềng
 loại trang liên quan khỏi danh sách ứng viên. Vì thế cần đo tỷ lệ
 giữ lại trang đúng khi đánh giá tốc độ ở quy mô lớn.
 
-Với truy vấn $q_i$, tập $D_i^-$ gồm các \textit{in-batch negatives},
+Với truy vấn $q_i$, tập $D_i^-$ gồm các in-batch negatives,
 còn $d_i^+$ là trang liên quan. Hàm InfoNCE có dạng
 \begin{equation}
     \ell_i=-\log
@@ -207,11 +207,10 @@ Hình~\ref{fig:tv2_visrag_pipeline} minh họa câu hỏi về sự thay đổi 
     \label{fig:tv2_visrag_pipeline}
 \end{figure}
 
-\paragraph{Page Concatenation.}
-Các trang được ghép ngang thành một ảnh. MiniCPM-V~2.0 đọc ảnh ghép trong một lượt. Nếu ảnh ghép phải thu nhỏ, chữ nhỏ và các ô ở sát nhau khó phân biệt hơn. Cấu hình ghép còn đặt các trang liền kề dù chúng có thể nằm ở những phần khác nhau của tài liệu.
+\begin{itemize}
+\item Page Concatenation: Các trang được ghép ngang thành một ảnh. MiniCPM-V~2.0 đọc ảnh ghép trong một lượt. Nếu ảnh ghép phải thu nhỏ, chữ nhỏ và các ô ở sát nhau khó phân biệt hơn. Cấu hình ghép còn đặt các trang liền kề dù chúng có thể nằm ở những phần khác nhau của tài liệu.
 
-\paragraph{Weighted Selection.}
-Mô hình tạo câu trả lời $a_d$ từ từng trang, sau đó chọn
+\item Weighted Selection: Mô hình tạo câu trả lời $a_d$ từ từng trang, sau đó chọn
 theo điểm
 \begin{equation}
     S(a_d,q,d)=g(a_d\mid q,d)
@@ -226,20 +225,20 @@ thể chọn được trang hữu ích khi thông tin nằm gọn trên một �
 Nếu câu hỏi cần lấy số liệu từ hai trang, hai câu trả lời riêng
 có thể đều thiếu một phần chứng cứ~\cite{yu2025visrag}.
 
-\paragraph{Multi-image VLM.}
-MiniCPM-V 2.6 và GPT-4o có thể nhận từng ảnh trong cùng một lượt.
+\item Multi-image VLM: MiniCPM-V 2.6 và GPT-4o có thể nhận từng ảnh trong cùng một lượt.
 Ví dụ, một trang chứa bảng doanh thu và trang kế tiếp ghi đơn
 vị quy đổi. Đưa cả hai ảnh vào cho phép đối chiếu giá trị với đơn
 vị trước khi tính. Số ảnh tăng cũng làm tăng số token thị giác,
 độ trễ và khả năng có trang nhiễu. Thực nghiệm ở
 Mục~\ref{subsec:tv2_generation} phân tích kết quả theo số trang
 và theo năng lực xử lý ảnh của từng mô hình sinh.
+\end{itemize}
 
 \subsubsection{Hai loại lỗi quan sát trên bài kiểm thử}
 
 Trong ví dụ Club Jetty ở Bảng 8 của VisRAG, OCR đọc sai tên nhà
 hàng do chữ cách điệu. TextRAG lấy nhầm trang Smokers Express.
-VisRAG trả đúng trang \textit{Explore Kauai}, nơi ô quảng cáo ghi
+VisRAG trả đúng trang Explore Kauai, nơi ô quảng cáo ghi
 nhà hàng đóng cửa thứ Ba. Đây là lỗi truy xuất. Khi cửa hàng cần
 hỏi không xuất hiện trong ngữ cảnh, tăng năng lực mô hình sinh khó
 khôi phục chứng cứ bị thiếu~\cite{yu2025visrag}.
@@ -263,18 +262,14 @@ Recall@1 cho câu hỏi này, dù đáp án khác nhau~\cite{yu2025visrag}.
 \renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\textwidth}{@{}P{3.4cm}L L@{}}
 \toprule
-\rowcolor{tblhead}
 \thead{Tiêu chí đối chiếu} & \thead{ColPali} & \thead{VisRAG} \\
 \midrule
 Mô hình nền (Backbone) & PaliGemma-3B & MiniCPM-V 2.0 (bộ truy xuất) \\
-\rowcolor{zebrabg}
 Kiểu biểu diễn \& Dung lượng & 1030 vector 128 chiều, khoảng 257,5\,KB/trang & Một vector 2304 chiều, khoảng 4,5\,KB/trang \\
 Cơ chế so khớp & Tổng MaxSim theo token & Cosine giữa hai vector gộp \\
-\rowcolor{zebrabg}
 Khả năng giải thích & Có thể minh họa vùng ảnh khớp với token & Điểm tương đồng ở mức toàn trang \\
 Phạm vi giải quyết & Xếp hạng trang & Xếp hạng trang và tạo câu trả lời \\
-\rowcolor{zebrabg}
-Dữ liệu \& Huấn luyện & Cặp truy vấn--trang, \textit{in-batch negatives} & Dữ liệu VQA và cặp tổng hợp, \textit{in-batch negatives} \\
+Dữ liệu \& Huấn luyện & Cặp truy vấn--trang, in-batch negatives & Dữ liệu VQA và cặp tổng hợp, in-batch negatives \\
 Điểm yếu / Đánh đổi chính & Chỉ mục lớn, nhiều phép so khớp khi chấm điểm & Gộp tín hiệu toàn trang vào một vector \\
 \bottomrule
 \end{tabularx}
