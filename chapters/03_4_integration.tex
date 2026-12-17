@@ -22,7 +22,7 @@ Các phương pháp được phân tích ở Mục~\ref{sec:method_universalrag}
 \label{tab:four_methods_summary}
 \setlength{\tabcolsep}{4.5pt}
 \renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{@{}P{2.5cm}P{2.2cm}L L P{3.0cm}@{}}
+\begin{tabularx}{\textwidth}{@{}P{2.75cm}P{2.15cm}L L P{2.9cm}@{}}
 \toprule
 \rowcolor{tblhead}
 \thead{Phương pháp} & \thead{Tầng xử lý} & \thead{Bài toán giải quyết} & \thead{Chi phí / Độ phức tạp} & \thead{Điều kiện thất bại} \\
@@ -73,9 +73,9 @@ Từ tính bổ trợ giữa các tầng xử lý đã tổng hợp ở Bảng~\
 \begin{enumerate}
     \item \textbf{Định tuyến kho dữ liệu và mức độ chi tiết (UniversalRAG):} Ở đầu vào, bộ định tuyến đa nhãn của UniversalRAG~\cite{yeo2026universalrag} phân tích truy vấn để quyết định bỏ qua truy xuất (\texttt{None}) nếu câu hỏi chỉ cần tri thức phổ thông, hoặc kích hoạt tập con các kho chuyên biệt (văn bản theo đoạn/tài liệu, bảng, ảnh, video theo clip/toàn bộ). Trong hệ thống tích hợp, không gian nhãn định tuyến được mở rộng thêm nhánh \textit{tài liệu trực quan} (\texttt{Visual-Doc}) dành riêng cho các tệp PDF chứa bảng biểu, đồ thị và bố cục phức tạp.
 
-    \item \textbf{Truy xuất tài liệu trực quan hai cấp (VisRAG + ColPali):} Khi nhánh tài liệu trực quan được kích hoạt, hệ thống tận dụng chiến lược lọc--xếp hạng hai tầng đã gợi mở ở Mục~\ref{subsec:colpali_vs_visrag}: bộ truy xuất đơn vector \textit{VisRAG-Ret}~\cite{yu2025visrag} ($\approx 4{,}5\,\text{KB}$/trang) thực hiện tìm kiếm láng giềng gần đúng (ANN) tốc độ cao để lọc nhanh top-$m$ trang ứng viên; sau đó, \textit{ColPali}~\cite{faysse2025colpali} chấm điểm tương tác trễ MaxSim trên tập nhỏ $m$ trang này nhằm giữ độ mịn cục bộ theo từng mảnh ảnh và chọn ra top-$k$ trang có chứng cứ sát nhất. Với các nhánh dữ liệu còn lại, hệ thống tiếp tục dùng các bộ truy xuất chuyên biệt tương ứng của UniversalRAG.
+    \item \textbf{Truy xuất tài liệu trực quan hai cấp (VisRAG + ColPali):} Khi nhánh tài liệu trực quan được kích hoạt, hệ thống tận dụng chiến lược lọc--xếp hạng hai tầng đã gợi mở ở Mục~\ref{subsec:colpali_vs_visrag}: bộ truy xuất đơn vector \textit{VisRAG-Ret}~\cite{yu2025visrag} ($\approx 4{,}5\,\text{KB}$/trang) thực hiện tìm kiếm láng giềng gần đúng (ANN) tốc độ cao để lọc nhanh top-$m$ trang ứng viên; sau đó, \textit{ColPali}~\cite{faysse2025colpali} chấm điểm tương tác muộn MaxSim trên tập nhỏ $m$ trang này nhằm giữ độ mịn cục bộ theo từng mảnh ảnh và chọn ra top-$k$ trang có chứng cứ sát nhất. Với các nhánh dữ liệu còn lại, hệ thống tiếp tục dùng các bộ truy xuất chuyên biệt tương ứng của UniversalRAG.
 
-    \item \textbf{Xếp hạng lại liên phương thức và hòa giải xung đột (CoRe-MMRAG):} Tập top-$k$ mục ứng viên đa phương thức thu được (gồm ảnh trang tài liệu hoặc ảnh thực thể kèm văn bản/siêu dữ liệu liên quan) không được nối thẳng vào prompt tạo sinh, mà đi qua quy trình bốn giai đoạn của CoRe-MMRAG~\cite{tian2025coremmrag}. Mô hình đồng thời lập mốc tham chiếu từ tri thức nội tại $y^{\mathrm{int}}$, chấm điểm tương đồng liên hợp ảnh--chữ để loại nhiễu VTKI, sinh đáp án ngoại lai $y^{\mathrm{ext}}$ từ bằng chứng đã lọc, rồi đối soát giải quyết xung đột PRKI.
+    \item \textbf{Xếp hạng lại liên phương thức và hòa giải xung đột (CoRe-MMRAG):} Tập top-$k$ mục ứng viên đa phương thức thu được (gồm ảnh trang tài liệu hoặc ảnh thực thể kèm văn bản/siêu dữ liệu liên quan) không được nối thẳng vào prompt tạo sinh, mà đi qua quy trình bốn giai đoạn của CoRe-MMRAG~\cite{tian2025coremmrag}. Mô hình đồng thời lập mốc tham chiếu từ tri thức nội tại $y^{\mathrm{int}}$, chấm điểm tương đồng liên hợp ảnh--chữ để loại nhiễu VTKI, sinh đáp án từ nguồn ngoài $y^{\mathrm{ext}}$ dựa trên bằng chứng đã lọc, rồi đối soát giải quyết xung đột PRKI.
 
     \item \textbf{Tạo sinh câu trả lời có dẫn chứng:} Dựa trên quyết định hòa giải cuối cùng, mô hình đa phương thức (kế thừa khả năng đọc ảnh trực tiếp của \textit{VisRAG-Gen} đối với tài liệu PDF hoặc MLLM nền của CoRe-MMRAG đối với KB-VQA) xuất đáp án $y^*$ kèm chỉ mục trang/tài liệu tham chiếu phục vụ kiểm chứng.
 \end{enumerate}
