@@ -1,44 +1,152 @@
 % ==============================================================================
-% Chapter 5: Optional Mini-Reproduction & Error Analysis (Clean Skeleton)
-% Note: Comment out \input{chapters/05_reproduction} in main.tex if omitted
+% Chapter 5: Empirical Verification and Qualitative Error Analysis
 % ==============================================================================
 
 \chapter{Thực nghiệm kiểm chứng và phân tích lỗi}
 \label{chap:reproduction}
 
-\draftnote[Chung]{Chương 5 là phần TÙY CHỌN để lấy điểm cộng (``không bắt buộc, nhưng chạy lại được và có đánh giá về tốc độ, kết quả, phân tích lỗi là điểm cộng''). Nếu nhóm không chạy code thực tế, hãy comment dòng nạp tệp \texttt{chapters/05\_reproduction} trong \texttt{main.tex} và tăng chiều sâu phân tích ví dụ định tính từ phụ lục bài báo ở Chương 3--4.}
+Như đã phân tích ở Mục~\ref{subsec:comparability}, các con số tốc độ lập chỉ mục và độ trễ truy vấn công bố trong bài báo gốc của ColPali~\cite{faysse2025colpali} và VisRAG~\cite{yu2025visrag} được đo trên các tập trang và cấu hình phần cứng khác nhau, nên không thể chia tỷ lệ trực tiếp nếu chưa chuẩn hóa môi trường đo. Nhằm kiểm chứng độc lập các nhận định kỹ thuật đã nêu ở Chương~\ref{chap:methods} và hiện thực hóa quy trình đánh giá theo loại chứng cứ đề xuất tại Mục~\ref{subsec:tv2_protocol}, nhóm triển khai thực nghiệm tái hiện và đối sánh trực tiếp năm cấu hình truy xuất tài liệu thuộc hai nhánh TextRAG và Vision-space RAG trên cùng một hạ tầng phần cứng và cùng một kho trang PDF đa phương thức.
 
 % ------------------------------------------------------------------------------
 \section{Thiết lập môi trường và tập dữ liệu kiểm thử}
 \label{sec:repro_setup}
 
-\draftnote[TV2 + TV1]{Mô tả phần cứng (ví dụ GPU Google Colab T4/L4), phiên bản mã nguồn mở (ví dụ \texttt{colpali-engine}, \texttt{OpenBMB/visrag}), và tập mẫu 20--50 trang PDF đa phương thức dùng để đối chứng TextRAG (OCR + BGE-M3/BM25) với Vision-space RAG.}
+\subsection{Môi trường phần cứng và giao thức đo đạc}
+\label{subsec:repro_hardware}
+
+Toàn bộ thí nghiệm được vận hành trên máy chủ Linux sử dụng hệ điều hành Ubuntu với Python~3.10.12, PyTorch~2.14 (CUDA~13.0) và cấu hình phần cứng cố định cho từng phép đo:
+\begin{itemize}
+    \item Phần cứng tính toán: Mỗi mô hình mã hóa bằng mạng nơ-ron chạy độc lập trên đúng một thẻ GPU NVIDIA GeForce RTX~3090 (24\,GiB VRAM) ở trạng thái không tải nền. Khâu nhận dạng ký tự quang học ngoại tuyến chạy trên CPU Intel Xeon với giới hạn cố định 4 luồng xử lý nhằm phản ánh điều kiện triển khai tiêu chuẩn và tránh nhiễu tranh chấp luồng của bộ thực thi ONNX.
+    \item Giao thức đo thời gian và bộ nhớ: Để khớp với thiết lập đo độ trễ đơn trang tại Phụ lục~H của VisRAG~\cite{yu2025visrag}, cả bước lập chỉ mục trang lẫn bước truy vấn trực tuyến đều được đo ở kích thước lô bằng~1 (\texttt{batch\_size = 1}). Trước khi bấm giờ, mỗi mô hình GPU thực hiện 3 lượt suy luận làm nóng (warmup), gọi đồng bộ hóa \texttt{torch.cuda.synchronize()} ở đầu và cuối mỗi lượt đo, đồng thời ghi nhận mức tiêu thụ VRAM đỉnh thực tế qua bộ đếm của CUDA. Dung lượng chỉ mục mỗi trang được tính trực tiếp từ kích thước byte của biểu diễn chưa nén lưu ở định dạng 16-bit (\texttt{bfloat16} hoặc \texttt{float16}, 2\,byte cho mỗi thành phần số thực).
+\end{itemize}
+
+\subsection{Tập dữ liệu 300 trang đa miền và năm cấu hình đối chứng}
+\label{subsec:repro_corpus_models}
+
+Để kiểm tra đồng thời sự thay đổi hiệu năng theo đặc trưng thị giác của tài liệu như đề xuất ở Bảng~\ref{tab:tv2_protocol_types}, nhóm trích xuất tất định (deterministic) một kho dữ liệu gộp gồm 300 trang ảnh tài liệu duy nhất đi kèm 300 câu hỏi kiểm thử từ ba tác vụ có tính chất trái ngược nhau trong bộ chuẩn ViDoRe~\cite{faysse2025colpali} trên HuggingFace:
+\begin{enumerate}
+    \item \texttt{InfoVQA} (100 trang, từ tập \texttt{vidore/infovqa\_test\_subsampled}): Các trang infographic sử dụng phông chữ trang trí, biểu tượng đồ họa và bố cục chia khối phi tuyến.
+    \item \texttt{ArXivQA} (100 trang, từ tập \texttt{vidore/arxivqa\_test\_subsampled}): Đồ thị đường cong, biểu đồ cột, sơ đồ cơ chế và hình minh họa trích từ bài báo khoa học.
+    \item \texttt{DocVQA} (100 trang, từ tập \texttt{vidore/docvqa\_test\_subsampled}): Văn bản hành chính, thư tín, báo cáo tài chính nhiều bảng số liệu và bản quét đen trắng mật độ chữ cao.
+\end{enumerate}
+
+Các trang trùng lặp trong từng tập gốc được khử trùng bằng tên tệp gốc kết hợp mã băm điểm ảnh SHA-1 trước khi gộp thành một chỉ mục chung 300 trang. Khi đánh giá, mỗi câu hỏi phải tìm đúng trang chứa chứng cứ của mình trên toàn bộ 300 trang ứng viên (thay vì chỉ tìm trong phạm vi 100 trang cùng nguồn), qua đó kiểm tra cả khả năng phân biệt nhiễu chéo giữa các kiểu tài liệu. Năm cấu hình được đặt lên cùng bàn cân gồm:
+\begin{itemize}
+    \item \texttt{PP-OCRv4 + BM25}: Trích xuất văn bản từ ảnh trang bằng bộ nhận dạng \texttt{PP-OCRv4} (\texttt{rapidocr-onnxruntime}), sau đó tách từ chữ thường--chữ số và lập chỉ mục đảo bằng thuật toán \texttt{BM25Okapi} (\texttt{rank-bm25}).
+    \item \texttt{PP-OCRv4 + BGE-M3}: Sử dụng chính đầu ra văn bản của \texttt{PP-OCRv4} ở trên, mã hóa thành đơn vector đặc 1024 chiều (\texttt{float16}) bằng mô hình \texttt{BAAI/bge-m3} và xếp hạng theo tích vô hướng sau chuẩn hóa $L_2$.
+    \item \texttt{VisRAG-Ret}: Mã hóa trực tiếp ảnh trang bằng mô hình \texttt{openbmb/VisRAG-Ret}~\cite{yu2025visrag} (nền MiniCPM-V~2.0, \texttt{bfloat16}), áp dụng gộp trung bình có trọng số tăng theo vị trí như trình bày tại Mục~\ref{subsec:visrag} để thu được một vector 2304 chiều mỗi trang; truy vấn được ghép tiền tố chỉ dẫn chuẩn của tác giả trước khi tính tương đồng cosine.
+    \item \texttt{ColPali (Đầy đủ)}: Mã hóa trực tiếp ảnh trang ở khung $448 \times 448$ pixel bằng checkpoint công khai \texttt{vidore/colpali-v1.3}~\cite{faysse2025colpali} (nền PaliGemma-3B, \texttt{bfloat16}), lưu toàn bộ $1031$ vector 128 chiều cho mỗi trang (gồm $32 \times 32 = 1024$ token mảnh ảnh và $7$ token khung lời nhắc) và chấm điểm tương tác muộn MaxSim chính xác như tại Mục~\ref{subsec:colpali}.
+    \item \texttt{ColPali (Token Pooling $\times 3$)}: Áp dụng gom cụm phân cấp theo phương pháp liên kết Ward trên các vector token đã chuẩn hóa $L_2$ của từng trang với hệ số nén~3, rút gọn từ $1031$ xuống còn đúng $343$ vector tâm cụm 128 chiều mỗi trang trước khi chấm điểm MaxSim.
+\end{itemize}
 
 % ------------------------------------------------------------------------------
 \section{Đánh giá thực tế về tốc độ, bộ nhớ và độ chính xác}
 \label{sec:repro_metrics}
 
-\draftnote[TV2]{Ghi lại kết quả đo thực tế vào Bảng~\ref{tab:repro_benchmark} và nhận xét mức độ nhất quán với kết quả công bố trong bài báo gốc.}
+Bảng~\ref{tab:repro_benchmark} tổng hợp toàn bộ số đo về thời gian lập chỉ mục ngoại tuyến, độ trễ truy vấn trực tuyến, chi phí lưu trữ và bốn độ đo chất lượng truy xuất trên kho 300 trang; Bảng~\ref{tab:repro_by_domain} tách riêng kết quả theo từng nhóm tài liệu, còn Hình~\ref{fig:repro_tradeoff} biểu diễn trực quan cấu trúc thời gian lập chỉ mục và độ chênh lệch \texttt{nDCG@5}.
 
 \begin{table}[H]
 \centering
 \small
-\caption[Kết quả đo thực nghiệm đối chứng trên tập kiểm thử nội bộ]{Kết quả đo thực nghiệm đối chứng trên tập kiểm thử nội bộ của nhóm.}
+\caption[Kết quả thực nghiệm tái hiện 5 cấu hình truy xuất trên kho 300 trang ViDoRe]{Kết quả đo thực nghiệm 5 cấu hình truy xuất trên kho gộp 300 trang \texttt{ViDoRe} (1 GPU RTX~3090 24\,GiB, 4 luồng CPU cho OCR, \texttt{batch\_size = 1}). Cột Indexing ghi giá trị trung bình (kèm trung vị trong ngoặc đơn).}
 \label{tab:repro_benchmark}
-\renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\textwidth}{@{}L M{1.95cm} M{1.7cm} M{2.05cm} M{2.0cm}@{}}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}L r r r r r r r@{}}
 \toprule
-\thead{Pipeline thử nghiệm} & \thead{Indexing\newline (s/trang)} & \thead{Query\newline (ms)} & \thead{Dung lượng\newline chỉ mục} & \thead{Recall\newline @1 / @5} \\
+\thead{Cấu hình truy xuất} &
+\begin{tabular}[t]{@{}r@{}}\textbf{Indexing}\\\textbf{(s/tr)}\end{tabular} &
+\begin{tabular}[t]{@{}r@{}}\textbf{Query}\\\textbf{(ms)}\end{tabular} &
+\begin{tabular}[t]{@{}r@{}}\textbf{Chỉ mục}\\\textbf{(KiB/tr)}\end{tabular} &
+\begin{tabular}[t]{@{}r@{}}\textbf{VRAM}\\\textbf{(GiB)}\end{tabular} &
+\begin{tabular}[t]{@{}r@{}}\textbf{R@1}\\\textbf{(\%)}\end{tabular} &
+\begin{tabular}[t]{@{}r@{}}\textbf{MRR@10}\\\textbf{(\%)}\end{tabular} &
+\begin{tabular}[t]{@{}r@{}}\textbf{nDCG@5}\\\textbf{(\%)}\end{tabular} \\
 \midrule
-TextRAG (OCR + \dots) & \dots & \dots & \dots & \dots \\
-ColPali / ColQwen2 & \dots & \dots & \dots & \dots \\
-VisRAG-Ret & \dots & \dots & \dots & \dots \\
+PP-OCRv4 + BM25 & 2,08 (1,78) & \textbf{0,61} & 2,28 & -- & 45,33 & 52,03 & 54,18 \\
+PP-OCRv4 + BGE-M3 & 2,10 (1,79) & 15,81 & \textbf{2,00} & 1,10 & 54,67 & 60,03 & 61,64 \\
+\midrule
+VisRAG-Ret (1$\times$2304) & 0,54 (0,55) & 96,99 & 4,50 & 6,88 & 70,33 & 76,16 & 77,50 \\
+ColPali Đầy đủ (1031$\times$128) & \textbf{0,28} (\textbf{0,25}) & 72,03 & 257,75 & 6,14 & \textbf{76,67} & \textbf{81,38} & \textbf{82,55} \\
+ColPali Pool $\times 3$ (343$\times$128) & 0,37 (0,34) & 71,65 & 85,75 & 6,14 & 76,33 & 80,86 & 81,76 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\begin{table}[H]
+\centering
+\small
+\caption[Phân rã chất lượng truy xuất theo ba miền tài liệu trong thực nghiệm tái hiện]{Phân rã chất lượng truy xuất (\texttt{Recall@1} và \texttt{nDCG@5}, \%) của 5 cấu hình trên từng miền tài liệu khi tìm kiếm trên toàn bộ kho gộp 300 trang.}
+\label{tab:repro_by_domain}
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}L r r r r r r r r@{}}
+\toprule
+\multirow{2}{*}{\textbf{Cấu hình}} & \multicolumn{2}{c}{\textbf{InfoVQA (100)}} & \multicolumn{2}{c}{\textbf{ArXivQA (100)}} & \multicolumn{2}{c}{\textbf{DocVQA (100)}} & \multicolumn{2}{c}{\textbf{Tổng hợp (300)}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+ & \textbf{R@1} & \textbf{nDCG@5} & \textbf{R@1} & \textbf{nDCG@5} & \textbf{R@1} & \textbf{nDCG@5} & \textbf{R@1} & \textbf{nDCG@5} \\
+\midrule
+PP-OCRv4 + BM25 & 54,0 & 65,24 & 42,0 & 46,54 & 40,0 & 50,76 & 45,33 & 54,18 \\
+PP-OCRv4 + BGE-M3 & 77,0 & 84,49 & 55,0 & 61,34 & 32,0 & 39,10 & 54,67 & 61,64 \\
+\midrule
+VisRAG-Ret & \textbf{86,0} & \textbf{91,58} & \textbf{85,0} & \textbf{88,28} & 40,0 & 52,64 & 70,33 & 77,50 \\
+ColPali Đầy đủ & 85,0 & 89,92 & 84,0 & 88,24 & 61,0 & \textbf{69,49} & \textbf{76,67} & \textbf{82,55} \\
+ColPali Pool $\times 3$ & 83,0 & 89,18 & 84,0 & 87,92 & \textbf{62,0} & 68,18 & 76,33 & 81,76 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/repro_tradeoff.pdf}
+\caption[Thời gian lập chỉ mục ngoại tuyến và điểm nDCG@5 theo nhóm tài liệu trên RTX 3090]{Kết quả đo thực nghiệm trên RTX~3090: (a) phân rã thời gian lập chỉ mục ngoại tuyến mỗi trang theo từng công đoạn; và (b) đối chiếu điểm \texttt{nDCG@5} trên ba miền tài liệu trực quan cùng mức tổng hợp 300 trang.}
+\label{fig:repro_tradeoff}
+\end{figure}
+
+Từ các số liệu thực đo tại Bảng~\ref{tab:repro_benchmark} và Bảng~\ref{tab:repro_by_domain}, có thể rút ra bốn nhận xét kỹ thuật quan trọng khi đối chiếu với công bố của các bài báo gốc:
+\begin{enumerate}
+    \item Kiểm chứng nút thắt tốc độ OCR và khác biệt tiền xử lý ảnh giữa ColPali với VisRAG-Ret: Trên 300 trang kiểm thử, riêng công đoạn nhận dạng ký tự \texttt{PP-OCRv4} tiêu tốn trung bình 2,079\,s/trang (trung vị 1,779\,s, phân vị thứ 95 lên tới 4,304\,s/trang trên các trang infographic dày chữ, rất sát mốc 2,67\,s/trang của riêng bước OCR trong bài báo ColPali~\cite{faysse2025colpali}). Trong cấu hình \texttt{PP-OCRv4 + BGE-M3}, bước mã hóa văn bản trên GPU chỉ mất 0,017\,s/trang, nghĩa là khâu OCR chiếm tới 99,2\% tổng thời gian lập chỉ mục (2,096\,s/trang). Việc bỏ hoàn toàn OCR giúp \texttt{ColPali} (0,285\,s/trang) tăng tốc lập chỉ mục gấp 7,35 lần và \texttt{VisRAG-Ret} (0,539\,s/trang) nhanh gấp 3,89 lần so với \texttt{TextRAG}, dù cả hai đều chưa gộp chi phí sinh mô tả hình vẽ bằng VLM. Một phát hiện đáng chú ý khi đo trên cùng một thẻ RTX~3090 ở \texttt{batch\_size = 1} là \texttt{VisRAG-Ret} mã hóa trang chậm gần gấp đôi \texttt{ColPali} (0,539\,s so với 0,285\,s): nguyên nhân là kiến trúc MiniCPM-V~2.0 của \texttt{VisRAG-Ret} tự động cắt ảnh trang độ phân giải cao thành lưới nhiều mảnh con (tối đa \texttt{max\_slice\_nums = 9} mảnh $448 \times 448$) để giữ độ nét, trong khi \texttt{ColPali} luôn đưa ảnh trang về đúng một khung $448 \times 448$ duy nhất.
+
+    \item Tái hiện hiện tượng mô hình vector đặc thua khớp từ khóa BM25 khi văn bản OCR bị nhiễu: Trên hai tập \texttt{InfoVQA} và \texttt{ArXivQA}, \texttt{BGE-M3} vượt xa \texttt{BM25} lần lượt $+19{,}25$ và $+14{,}80$ điểm \texttt{nDCG@5} nhờ khả năng đối khớp ngữ nghĩa vượt qua khác biệt từ vựng. Trái lại, trên tập \texttt{DocVQA} gồm nhiều bản quét mờ, biểu mẫu nhiều cột và chữ đánh máy cũ bị đứt nét, \texttt{PP-OCRv4 + BGE-M3} chỉ đạt 39,10\% \texttt{nDCG@5} (\texttt{Recall@1} đạt 32,0\%), tụt xuống thấp hơn cả \texttt{PP-OCRv4 + BM25} (50,76\% \texttt{nDCG@5}, chênh $-11{,}66$ điểm). Hiện tượng này khớp trực tiếp với quan sát trên \texttt{bge-large} tại Bảng~2 của VisRAG~\cite{yu2025visrag}: khi văn bản OCR bị dính chữ, sai chính tả hoặc xáo trộn thứ tự hàng--cột, vector gộp toàn văn bản bị kéo lệch mạnh trong không gian ngữ nghĩa, trong khi \texttt{BM25} vẫn giữ được điểm nhờ vài từ khóa hoặc mã số nhận dạng đúng còn sót lại.
+
+    \item Sự phân hóa rõ rệt giữa đơn vector và đa vector theo mật độ chi tiết trên trang: Xét trên toàn tập 300 trang, \texttt{ColPali} đạt kết quả cao nhất ở mọi chỉ số (\texttt{Recall@1} đạt 76,67\%, \texttt{Recall@5} đạt 87,33\%, \texttt{MRR@10} đạt 81,38\% và \texttt{nDCG@5} đạt 82,55\%, rất sát mốc 81,3 trên toàn bộ benchmark ViDoRe tại Bảng~\ref{tab:tv2_vidore}), bỏ xa \texttt{PP-OCRv4 + BGE-M3} tới $+20{,}91$ điểm \texttt{nDCG@5}. Khi tách theo từng miền tại Bảng~\ref{tab:repro_by_domain}, bức tranh đánh đổi khớp chặt chẽ với phân tích ở Mục~\ref{subsec:tv2_visrag_ret_results}: trên \texttt{InfoVQA} và \texttt{ArXivQA}, \texttt{VisRAG-Ret} đạt hiệu năng tương đương hoặc nhỉnh hơn nhẹ so với \texttt{ColPali} (91,58\% so với 89,92\% trên \texttt{InfoVQA}; 88,28\% so với 88,24\% trên \texttt{ArXivQA}) nhờ tận dụng lưới cắt ảnh độ phân giải cao trong khi chỉ tốn 4,50\,KiB/trang (nhẹ hơn \texttt{ColPali} 57,3 lần). Ngược lại, trên \texttt{DocVQA}, \texttt{ColPali} vượt \texttt{VisRAG-Ret} tới $+16{,}85$ điểm \texttt{nDCG@5} (69,49\% so với 52,64\%) và $+21{,}0$ điểm phần trăm \texttt{Recall@1} (61,0\% so với 40,0\%), xác nhận rằng việc nén cả trang biểu mẫu dày hơn một nghìn ký tự vào một vector duy nhất làm mất nghiêm trọng các tín hiệu định danh cục bộ.
+
+    \item Hiệu quả nén chỉ mục đa vector bằng gom cụm phân cấp (\texttt{Token Pooling $\times 3$}): Khi gom cụm Ward từ $1031$ xuống $343$ vector mỗi trang, dung lượng chỉ mục của \texttt{ColPali} giảm đúng 66,73\% (từ 257,75\,KiB xuống 85,75\,KiB/trang), tốn thêm 0,087\,s/trang ở bước lập chỉ mục ngoại tuyến và rút ngắn thời gian chấm điểm MaxSim trên GPU hơn 3 lần (từ 0,57\,ms xuống 0,19\,ms/truy vấn; phần thời gian còn lại khoảng 71,46\,ms nằm ở bước chạy mô hình PaliGemma-3B mã hóa câu hỏi). Trên toàn kho 300 trang, cấu hình nén đạt 81,76\% \texttt{nDCG@5} và 80,86\% \texttt{MRR@10}, bảo toàn 99,04\% chất lượng gốc (sát mức 97,8\% báo cáo trong bài gốc~\cite{faysse2025colpali}) và chỉ làm tụt hạng~1 ở đúng $3/300$ truy vấn. Đúng như lưu ý ở Mục~\ref{subsec:tv2_ablation}, mức suy giảm \texttt{nDCG@5} khi nén xuất hiện rõ hơn trên các trang dày chữ của \texttt{DocVQA} ($-1{,}31$ điểm) so với trang đồ thị \texttt{ArXivQA} ($-0{,}32$ điểm).
+\end{enumerate}
+
 % ------------------------------------------------------------------------------
-\section{Phân tích lỗi định tính (Error Analysis)}
+\section{Minh giải bản đồ nhiệt MaxSim và phân tích lỗi định tính}
 \label{sec:repro_error_analysis}
 
-\draftnote[TV3]{Trình bày 2--3 tình huống cụ thể kèm ảnh chụp minh họa: (1) Ca TextRAG lỗi do OCR/bố cục nhưng Vision-space RAG đúng; (2) Bản đồ nhiệt MaxSim của ColPali định vị vùng đồ thị/bảng biểu; (3) Ca thất bại thực tế của Vision-space RAG (chữ quá nhỏ hoặc nhiễu khi nhiều trang).}
+\subsection{Kiểm chứng khả năng định vị vùng bằng chứng qua bản đồ nhiệt MaxSim}
+\label{subsec:repro_heatmap_analysis}
+
+Để kiểm tra xem điểm số tương tác muộn của \texttt{ColPali} có thực sự bắt nguồn từ việc khớp đúng chi tiết hình học trên trang hay chỉ dựa vào ngữ cảnh nền, nhóm trích xuất trực tiếp tích vô hướng giữa từng token truy vấn với $32 \times 32 = 1024$ vector mảnh ảnh (tách theo mặt nạ \texttt{image\_token\_index} của PaliGemma) và chiếu ngược lên ảnh gốc. Hình~\ref{fig:repro_heatmap} minh họa kết quả thu được trên trang \texttt{arxivqa\_009} với câu hỏi ``What role does asymmetrical feedback play in the context of Figure C?'' (câu hỏi mà \texttt{ColPali} xếp đúng hạng~1).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/repro_heatmap.pdf}
+\caption[Bản đồ nhiệt tương đồng MaxSim thực tế trích xuất từ ColPali trên trang arxivqa\_009]{Bản đồ nhiệt tương đồng cấp mảnh ảnh trích xuất từ \texttt{ColPali v1.3} trên trang \texttt{arxivqa\_009}: (a) ảnh trang bài báo gốc gồm hai đồ thị quỹ đạo A, B và sơ đồ khái niệm C; (b) phân bố điểm tương đồng của token ``\texttt{feedback}'' ($\text{MaxSim} = 0{,}85$); và (c) phân bố điểm tương đồng của token ``\texttt{Figure}'' ($\text{MaxSim} = 0{,}77$).}
+\label{fig:repro_heatmap}
+\end{figure}
+
+Quan sát Hình~\ref{fig:repro_heatmap}b cho thấy token ``\texttt{feedback}'' đạt đỉnh tương đồng cao ($\text{MaxSim} = 0{,}85$) và tạo ra đúng hai vùng sáng sắc nét trùng khớp với hai cụm nhãn ``Asymmetrical feedback'' ở nhánh mũi tên trái và ``Nonlinear selection gradient driving feedback'' ở nhánh mũi tên phải của sơ đồ~C, trong khi hoàn toàn không bị nhiễu bởi hai đồ thị toán học A và B phía trên. Đồng thời, trên Hình~\ref{fig:repro_heatmap}c, token cấu trúc ``\texttt{Figure}'' ($\text{MaxSim} = 0{,}77$) tập trung kích hoạt tại các ký tự đánh dấu hình thành phần (\texttt{A}, \texttt{B}, \texttt{C}) ở góc trên bên trái mỗi khung hình. Phép kiểm tra này xác nhận biểu diễn đa vector trong không gian thị giác vừa đọc được chữ in nhỏ trên sơ đồ, vừa bảo toàn được tọa độ không gian phục vụ minh giải nguồn chứng cứ.
+
+\subsection{Phân tích ba nhóm tình huống lỗi điển hình từ thực nghiệm}
+\label{subsec:repro_case_studies}
+
+Đối chiếu bảng xếp hạng chi tiết trên toàn bộ 300 truy vấn cho thấy có $16$ truy vấn mà cả hai phương pháp \texttt{TextRAG} đều rơi ra ngoài top-15 nhưng cả \texttt{VisRAG-Ret} lẫn \texttt{ColPali} đều tìm đúng hạng~1; $9$ truy vấn mà \texttt{ColPali} đạt hạng~1 trong khi \texttt{VisRAG-Ret} rơi khỏi top-5 (chiều ngược lại chỉ có $2$ ca); và $70$ truy vấn mà ngay cả \texttt{ColPali} đầy đủ cũng không xếp trang chuẩn ở hạng~1 (trong đó riêng tập \texttt{DocVQA} chiếm $39/70$ ca). Hình~\ref{fig:repro_cases} trưng bày ba trang tài liệu đại diện cho ba cơ chế thành công và thất bại cốt lõi này:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/repro_cases.pdf}
+\caption[Ba tình huống thực tế đối sánh TextRAG, VisRAG-Ret và ColPali trên kho 300 trang]{Ba tình huống điển hình trích từ thực nghiệm 300 trang: (a) trang đồ thị \texttt{arxivqa\_014} làm \texttt{TextRAG} thất bại hoàn toàn nhưng Vision-space RAG đạt hạng~1; (b) trang báo cáo tài chính \texttt{docvqa\_037} nơi đơn vector \texttt{VisRAG-Ret} làm mất chi tiết mã số nhỏ giữa hai bảng còn \texttt{ColPali} đạt hạng~1; và (c) trang biên bản \texttt{docvqa\_025} minh họa ca thất bại chung khi câu hỏi thiếu neo thực thể.}
+\label{fig:repro_cases}
+\end{figure}
+
+\begin{enumerate}
+    \item Nhóm 1 -- Thất bại của TextRAG trên đồ thị ít chữ và chữ bố trí theo hình học phi tuyến (Hình~\ref{fig:repro_cases}a): Trên trang \texttt{arxivqa\_014}, câu hỏi yêu cầu nhận xét dáng điệu của đường cong nét liền (solid line function) khi biến $E$ tiến tới $10$. Do toàn bộ thông tin nằm ở hình dáng ba đường cong (nét liền, nét đứt, nét chấm) và ký hiệu trục, bộ nhận dạng \texttt{PP-OCRv4} chỉ rút ra được đúng 4 ký tự rời rạc (``\texttt{2}'' và ``\texttt{12}''; trên toàn tập có 2 trang đồ thị thậm chí trả về chuỗi rỗng hoàn toàn). Thiếu ngữ liệu đầu vào khiến \texttt{BM25} xếp trang chuẩn ở hạng~\#246/300 và \texttt{BGE-M3} xếp hạng~\#275/300. Ngược lại, cả \texttt{VisRAG-Ret}, \texttt{ColPali} đầy đủ và \texttt{ColPali Pool $\times 3$} đều đưa trang này lên hạng~\#1 nhờ mã hóa trực tiếp hình thái đường cong cùng nhãn trục $E$. Hiện tượng tương tự xuất hiện trên văn bản quét có chữ biến dạng hình học như trang \texttt{docvqa\_057} (hỏi dòng chữ ở tâm con dấu tròn: \texttt{BM25} xếp \#52, \texttt{BGE-M3} xếp \#290 do chữ chạy vòng tròn bị OCR cắt vụn, trong khi cả hai mô hình thị giác đều đạt hạng~\#1).
+
+    \item Nhóm 2 -- Mất mát chi tiết cục bộ của biểu diễn đơn vector trên trang nhiều bảng biểu (Hình~\ref{fig:repro_cases}b): Trên trang báo cáo kế toán \texttt{docvqa\_037} (chứa $1\,307$ ký tự chia làm hai bảng thuyết minh tài chính), câu hỏi hỏi mã số nằm trong dấu ngoặc vuông \texttt{[ ]} đặt kẹp giữa hai bảng (đáp án là dòng tiêu đề \texttt{[202700] Notes - Cash flow statements}). Dù hình ảnh rõ nét, việc nén toàn bộ trang báo cáo dày chữ thành một vector 2304 chiều duy nhất khiến \texttt{VisRAG-Ret} chỉ nắm được chủ đề chung là bảng cân đối kế toán nên xếp nhầm trang \texttt{docvqa\_030} (một bảng báo cáo tài chính cùng mẫu) lên đầu và đẩy trang đúng xuống hạng~\#58. Trong khi đó, nhờ so khớp từng token của cụm ``number in parentheses [ ], between the two Tables'' với đúng các mảnh ảnh chứa dấu ngoặc vuông và ranh giới hai bảng, cả \texttt{ColPali} đầy đủ lẫn bản nén \texttt{Pool $\times 3$} đều xếp trang \texttt{docvqa\_037} ở hạng~\#1.
+
+    \item Nhóm 3 -- Giới hạn chung của Vision-space RAG trước các truy vấn thiếu neo thực thể (Hình~\ref{fig:repro_cases}c): Phân tích 39 ca sai hạng~1 của \texttt{ColPali} trên \texttt{DocVQA} cho thấy nguyên nhân lớn nhất không nằm ở độ phân giải chữ mà nằm ở bản chất câu hỏi chuyển thể từ VQA sang truy xuất mở. Điển hình trên trang \texttt{docvqa\_025}, câu hỏi là ``What is the date and time mentioned at the top of the page, outside of the Tabular representation?'' (\texttt{BM25}: \#116, \texttt{BGE-M3}: \#54, \texttt{VisRAG-Ret}: \#261, \texttt{ColPali}: \#243); hay trên trang \texttt{docvqa\_065} với câu hỏi ``what is the title of this page ?'' (\texttt{VisRAG-Ret}: \#113, \texttt{ColPali}: \#153). Những câu hỏi này hoàn toàn không nêu tên tổ chức, chủ đề cuộc họp hay thực thể riêng biệt nào trên trang; khi tìm trên kho 300 trang có hàng chục biên bản và biểu mẫu cùng chứa tiêu đề hoặc ngày giờ phía trên bảng, mọi bộ truy xuất đơn bước đều không đủ căn cứ ngữ nghĩa để phân biệt trang đích. Phát hiện thực nghiệm này giải thích thuyết phục vì sao khoảng cách điểm trên \texttt{DocVQA} luôn thấp hơn \texttt{InfoVQA}/\texttt{ArXivQA}, đồng thời chứng thực trực tiếp vai trò thiết yếu của bộ lọc loại bỏ câu hỏi phụ thuộc ngữ cảnh trang cho trước đã phân tích trong quy trình xây dựng dữ liệu của VisRAG tại Mục~\ref{subsec:visrag}.
+\end{enumerate}
