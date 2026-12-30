@@ -13,7 +13,7 @@
 Các mô hình ngôn ngữ lớn (LLM) và mô hình ngôn ngữ thị giác lớn (LVLM, MLLM) hiện nay có thể xử lý tốt văn bản cũng như kết hợp văn bản với hình ảnh trong nhiều tác vụ hỏi đáp. Tuy nhiên, khi chỉ dựa vào tri thức tham số (parametric knowledge) được lưu cố định trong bộ trọng số sau huấn luyện, các mô hình này vẫn gặp ba hạn chế cơ bản theo tổng hợp của Abootorabi và cộng sự~\cite{abootorabi2025ask}:
 \begin{itemize}
     \item Sinh thông tin sai sự thật (Hallucination): Mô hình có thể tạo ra câu trả lời trôi chảy về mặt diễn đạt nhưng sai lệch nội dung thực tế, nhất là với các thực thể hoặc chủ đề ít xuất hiện trong dữ liệu huấn luyện.
-    \item Tri thức lỗi thời (Outdated Knowledge): Kiến thức của mô hình dừng lại ở thời điểm khóa tập dữ liệu huấn luyện nên không phản ánh được thông tin mới cập nhật hay dữ liệu nội bộ của từng tổ chức.
+    \item Tri thức lỗi thời (Outdated Knowledge): Kiến thức của mô hình dừng lại ở thời điểm kết thúc thu thập dữ liệu huấn luyện nên không phản ánh được thông tin mới cập nhật hay dữ liệu nội bộ của từng tổ chức.
     \item Khó đối chiếu nguồn dẫn chứng (Lack of Verifiable Reasoning): Câu trả lời sinh trực tiếp từ trọng số mô hình không gắn kèm tài liệu tham chiếu cụ thể, gây khó khăn khi cần kiểm tra lại độ chính xác trong các lĩnh vực như y tế, tài chính hoặc kỹ thuật.
 \end{itemize}
 
@@ -58,7 +58,7 @@ Theo bài khảo sát của Abootorabi và cộng sự~\cite{abootorabi2025ask},
 Từ mô hình trên, đầu vào và đầu ra của bài toán được xác định cụ thể như sau:
 \begin{itemize}
     \item Đầu vào: (1) Truy vấn $q$ của người dùng dưới dạng văn bản hoặc văn bản kết hợp hình ảnh; (2) Kho dữ liệu bên ngoài $D$ gồm một hoặc nhiều kho thành phần (đoạn văn ngắn, tài liệu dài, bảng số liệu, ảnh trang PDF, ảnh tự nhiên, đoạn clip ngắn và video đầy đủ).
-    \item Đầu ra: Câu trả lời $r$ bằng ngôn ngữ tự nhiên dựa trên bằng chứng truy xuất được (có thể kèm chỉ dẫn nguồn hoặc vùng ảnh liên quan), hoặc trả lời trực tiếp từ kiến thức sẵn có của mô hình nếu câu hỏi không cần tra cứu ngoài.
+    \item Đầu ra: Câu trả lời $r$ bằng ngôn ngữ tự nhiên dựa trên bằng chứng truy xuất được (có thể kèm trích dẫn nguồn hoặc vùng ảnh liên quan), hoặc trả lời trực tiếp từ kiến thức sẵn có của mô hình nếu câu hỏi không cần tra cứu ngoài.
 \end{itemize}
 
 Bốn tình huống dưới đây cho thấy vì sao một kỹ thuật đơn lẻ khó đáp ứng được toàn bộ yêu cầu của bài toán:
@@ -80,7 +80,7 @@ Khi triển khai RAG trên dữ liệu đa phương thức, bốn bài toán con
 
     \item Chi phí tiền xử lý tài liệu và mất mát thông tin thị giác: Quy trình bóc tách PDF truyền thống (phân tích bố cục, chạy OCR, tách bảng, sinh mô tả hình vẽ) gồm nhiều khâu nối tiếp, tốn thời gian lập chỉ mục và không thể tối ưu chung đầu--cuối. Sai sót ở bất kỳ khâu trung gian nào cũng truyền thẳng sang bước truy xuất và bước sinh câu trả lời~\cite{faysse2025colpali,yu2025visrag}.
 
-    \item Mâu thuẫn tri thức giữa các nguồn và thiên lệch phương thức: Đầu ra của MLLM trong Multimodal RAG chịu ảnh hưởng cùng lúc từ hình ảnh đầu vào, tài liệu truy xuất bên ngoài và tri thức nội tại của mô hình. Hai dạng xung đột thường gặp là mâu thuẫn giữa tri thức nội tại với tài liệu truy xuất (PRKI) và mâu thuẫn giữa nội dung ảnh với văn bản truy xuất (VTKI). Nếu chỉ nối toàn bộ tài liệu tìm được vào đầu vào, mô hình rất dễ tin theo đoạn văn nhiễu hoặc trả lời theo thói quen có sẵn trong tham số~\cite{tian2025coremmrag,abootorabi2025ask}.
+    \item Mâu thuẫn tri thức giữa các nguồn và thiên lệch phương thức: Đầu ra của MLLM trong Multimodal RAG chịu ảnh hưởng cùng lúc từ hình ảnh đầu vào, tài liệu truy xuất bên ngoài và tri thức nội tại của mô hình. Hai dạng xung đột thường gặp là mâu thuẫn giữa tri thức nội tại với tài liệu truy xuất (PRKI) và mâu thuẫn giữa nội dung ảnh với văn bản truy xuất (VTKI). Nếu chỉ nối toàn bộ tài liệu tìm được vào đầu vào, mô hình rất dễ tin theo đoạn văn nhiễu hoặc trả lời theo kiến thức cũ lưu trong tham số~\cite{tian2025coremmrag,abootorabi2025ask}.
 
     \item Đánh đổi giữa độ chi tiết biểu diễn, bộ nhớ chỉ mục và độ trễ: Lưu mỗi trang tài liệu bằng hàng nghìn vector cấp vùng ảnh (patch) giúp giữ được chi tiết chữ nhỏ và biểu đồ, nhưng làm dung lượng chỉ mục tăng lên hàng chục lần so với cách dùng một vector duy nhất cho cả trang~\cite{faysse2025colpali,yu2025visrag}. Ngược lại, nén cả trang thành một vector tiết kiệm bộ nhớ nhưng khó giữ hết chi tiết cục bộ; đồng thời việc ghép quá nhiều ảnh trang hoặc video dài vào bộ sinh cũng làm tăng thời gian suy luận và giảm độ chính xác do nhiễu~\cite{abootorabi2025ask,yu2025visrag}.
 \end{enumerate}

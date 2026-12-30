@@ -34,44 +34,12 @@ InfoSeek \& Enc-VQA & CoRe-MMRAG & Ảnh và văn bản (KB-VQA) & Hai tập h�
 \end{table}
 
 \subsection{Các tác vụ truy xuất trang trong ViDoRe}
-Bảng 1 của ColPali chia ViDoRe thành năm tác vụ học thuật và năm
-tác vụ thực tiễn. Nhóm học thuật chuyển câu hỏi từ DocVQA, InfoVQA,
-TAT-DQA, ArXivQA và TabFQuAD thành truy vấn tìm trang. Các loại tài
-liệu tương ứng gồm bản quét, infographic, báo cáo tài chính, hình
-trong bài báo khoa học và bảng tiếng Pháp. ArXivQA, DocVQA và InfoVQA
-mỗi tập có 500 truy vấn,
-TAT-DQA có 1600 và TabFQuAD có 210. Nhóm thực tiễn gồm AI, Energy,
-Government, Healthcare và Shift Project. Mỗi tác vụ trong nhóm
-này có 100 truy vấn với 1000 trang ứng viên về cùng chủ đề. Nhiều
-trang có từ vựng gần nhau, nên mô hình cần phân biệt dựa trên nội
-dung cụ thể chứ không chỉ nhận ra chủ đề~\cite{faysse2025colpali}.
-
-TabFQuAD và Shift Project là hai tác vụ tiếng Pháp trong ViDoRe.
-Hai tập này cho biết mô hình xử lý bảng và báo cáo tiếng Pháp ra
-sao. Muốn đánh giá tiếng Việt hoặc các ngôn ngữ khác, cần thử trên
-tài liệu của từng ngôn ngữ. Khi so
-sánh bản huấn luyện gốc với biến thể thêm dữ liệu tiếng Pháp,
-cần ghi rõ tập nào đã được đưa vào huấn luyện.
+Bộ chuẩn ViDoRe do nhóm tác giả ColPali xây dựng gồm 10 tác vụ truy xuất ở cấp trang ảnh, chia đều thành hai nhóm~\cite{faysse2025colpali}. Nhóm thứ nhất gồm năm tác vụ học thuật chuyển thể từ các bộ hỏi đáp tài liệu sẵn có: DocVQA (bản quét văn bản hành chính và biểu mẫu, 500 truy vấn), InfoVQA (trang infographic giàu bố cục đồ họa, 500 truy vấn), ArXivQA (hình vẽ và đồ thị trong bài báo khoa học, 500 truy vấn), TAT-DQA (báo cáo tài chính chứa bảng nhiều cột, 1\,600 truy vấn) và TabFQuAD (bảng số liệu tiếng Pháp, 210 truy vấn). Nhóm thứ hai gồm năm tác vụ chuyên ngành thực tiễn là AI, Energy, Government, Healthcare và Shift Project (báo cáo tiếng Pháp), mỗi tác vụ gồm 100 truy vấn tìm kiếm trên kho 1\,000 trang PDF cùng lĩnh vực. Do các trang ứng viên trong cùng một chuyên ngành dùng chung hệ thuật ngữ rất gần nhau, bộ truy xuất buộc phải đối khớp chi tiết số liệu hoặc nhãn biểu đồ cụ thể thay vì chỉ dựa vào chủ đề tổng quát của trang. Hai tập tiếng Pháp (TabFQuAD và Shift Project) cũng đóng vai trò kiểm tra khả năng hoạt động đa ngôn ngữ của mô hình ngoài tiếng Anh.
 
 \subsection{Các tập hỏi đáp trực quan của VisRAG}
-VisRAG đối chiếu sáu bộ dữ liệu. ArXivQA, ChartQA và PlotQA tập trung
-vào hiểu hình và biểu đồ. DocVQA và SlideVQA có nội dung dạng
-tài liệu và trình chiếu, trong đó câu hỏi có thể cần tìm chữ,
-bảng hoặc thông tin trải trên nhiều trang. InfoVQA thường kết
-hợp nhãn, hình và bố cục infographic. Tên tập chỉ mô tả nguồn
-dữ liệu. Một tập vẫn có nhiều câu hỏi cần các kiểu chứng cứ khác
-nhau. Để kiểm định cách giải thích theo kiểu tài liệu, nên nhóm
-truy vấn theo chứng cứ cần dùng thay vì chỉ dùng tên benchmark~\cite{yu2025visrag}.
+Nghiên cứu VisRAG~\cite{yu2025visrag} đánh giá quy trình truy xuất và tạo sinh đầu--cuối trên sáu bộ dữ liệu hỏi đáp trực quan: ArXivQA, ChartQA và PlotQA tập trung vào đọc hiểu đồ thị khoa học và biểu đồ định lượng; DocVQA và SlideVQA bao gồm tài liệu văn phòng và tập bài giảng trình chiếu (nhiều câu hỏi đòi hỏi đối chiếu thông tin trải trên nhiều trang); còn InfoVQA kiểm tra khả năng liên kết chữ trang trí, biểu tượng và bố cục infographic. Cần lưu ý rằng tên mỗi bộ dữ liệu chỉ phản ánh nguồn gốc tài liệu, còn bên trong từng tập vẫn đan xen nhiều dạng chứng cứ khác nhau (từ khóa, ô bảng, trục đồ thị).
 
-Thiết lập in-domain của Bảng 2 dùng dữ liệu huấn luyện
-VQA cùng dữ liệu tổng hợp. Trong thiết lập out-of-domain
-của bài, bộ truy xuất chỉ dùng dữ liệu tổng hợp trước khi đánh
-giá trên các tập VQA. Bài còn có thí nghiệm riêng trên SciFact,
-NFCorpus và SciDocs của BEIR ở Phụ lục I. Với VisRAG-Ret, tác
-giả chuyển văn bản BEIR thành ảnh rồi dùng bộ truy xuất ảnh để tìm kiếm.
-Cấu hình đối chứng nhận văn bản gốc. Thí nghiệm BEIR dùng
-nDCG@10, nên được đọc như kiểm tra bổ sung về tài liệu thiên về
-chữ và không tham gia trung bình MRR@10 của sáu tập chính~\cite{yu2025visrag}.
+Về quy trình đánh giá, bảng kết quả chính của bài báo gốc VisRAG~\cite{yu2025visrag} đối chiếu hai chế độ huấn luyện của bộ truy xuất VisRAG-Ret: chế độ ngoài miền (out-of-domain, chỉ huấn luyện trên dữ liệu tổng hợp từ PDF web) và chế độ trong miền (in-domain, kết hợp thêm tập huấn luyện của các bộ VQA). Bên cạnh sáu tập hỏi đáp trực quan dùng độ đo MRR@10, nhóm tác giả còn thiết kế thêm một thí nghiệm bổ trợ tại Phụ lục~I trên ba tập văn bản thuần túy của chuẩn BEIR (SciFact, NFCorpus và SciDocs): toàn bộ đoạn văn BEIR được dựng thành ảnh trang với phông chữ và khổ rộng thống nhất để kiểm tra năng lực đọc chữ thuần túy của VisRAG-Ret so với mô hình văn bản gốc theo độ đo nDCG@10.
 
 % TV1: Dataset and evaluation protocol breakdown for UniversalRAG
 \subsection{Hệ thống 16 bộ dữ liệu đa phương thức và nhiều mức độ chi tiết của UniversalRAG}
@@ -103,31 +71,16 @@ Khi đọc số liệu thực nghiệm~\cite{yeo2026universalrag}, cần lưu ý
 \label{sec:exp_metrics}
 
 \subsection{Độ đo truy xuất}
-Với $Q$ truy vấn, $r_q$ là thứ hạng của trang liên quan đầu tiên.
-Đặt $\mathrm{RR}_q@K=1/r_q$ nếu $r_q\le K$, và bằng 0 nếu top-$K$
-vắng trang liên quan. Khi đó
+Với tập gồm $Q$ truy vấn kiểm thử, gọi $r_q$ là thứ hạng của trang liên quan đầu tiên đối với truy vấn $q$. Đặt nghịch đảo thứ hạng $\mathrm{RR}_q@K = 1/r_q$ nếu $r_q \le K$ và bằng $0$ nếu trong top-$K$ không có trang liên quan; khi đó độ đo thứ hạng nghịch đảo trung bình (Mean Reciprocal Rank) được xác định bởi:
 \begin{equation}
     \mathrm{MRR}@K=\frac{1}{Q}\sum_{q=1}^{Q}\mathrm{RR}_q@K.
     \label{eq:tv2_mrr}
 \end{equation}
-Một trang đúng đứng hạng 1, 2 hoặc 3 lần lượt đóng góp 1,
-$1/2$ và $1/3$. Bài VisRAG trình bày MRR@10 trên thang 0--100.
-Ví dụ, 77,91 nghĩa là MRR@10 bằng 0,7791. Đây là trung bình của
-các nghịch đảo thứ hạng nên không thể diễn giải thành tỷ lệ
-77,91\% truy vấn có trang đúng ở hạng 1.
+Theo định nghĩa này, trang đúng đứng ở hạng~1, 2 hoặc 3 đóng góp lần lượt $1$, $1/2$ và $1/3$ vào tổng điểm. Trong bài báo VisRAG~\cite{yu2025visrag}, giá trị MRR@10 được nhân với $100$ để trình bày trên thang $0\text{--}100$ (ví dụ 77,91 tương ứng $\mathrm{MRR}@10 = 0{,}7791$; cần lưu ý đây là kỳ vọng của nghịch đảo thứ hạng chứ không phải có 77,91\% số câu hỏi đạt hạng~1).
 
-Gọi $R_q$ là tập trang liên quan và $T_K(q)$ là tập trang trong
-top-$K$. Recall của một truy vấn là
-$\lvert R_q\cap T_K(q)\rvert/\lvert R_q\rvert$.
-Nếu mỗi truy vấn chỉ có một trang được gán nhãn đúng, Recall
-trung bình cũng là tỷ lệ truy vấn có trang đó trong top-$K$.
-Khi một câu cần hai trang, lấy được một trong số đó cho
-Recall bằng $1/2$. MRR vẫn có thể bằng 1 nếu trang đầu tiên
-đúng ở hạng 1. Chênh lệch này quan trọng ở bài toán nhiều trang
-vì mô hình có thể thấy chứng cứ đầu tiên nhưng thiếu phần còn lại.
+Bên cạnh đó, gọi $R_q$ là tập tất cả các trang chứa chứng cứ đúng của truy vấn $q$ và $T_K(q)$ là danh sách top-$K$ trang hệ thống trả về. Độ phủ $\mathrm{Recall}@K$ của mỗi truy vấn bằng $\lvert R_q \cap T_K(q)\rvert / \lvert R_q\rvert$. Khi mỗi câu hỏi chỉ gắn với duy nhất một trang đích ($\lvert R_q\rvert = 1$), giá trị trung bình của $\mathrm{Recall}@K$ trùng với tỷ lệ phần trăm câu hỏi tìm thấy trang đích trong top-$K$. Tuy nhiên, với các bài toán đa trang cần đồng thời hai trang chứng cứ ($\lvert R_q\rvert = 2$), nếu hệ thống xếp một trang đúng ở hạng~1 nhưng bỏ lọt trang còn lại khỏi top-$K$ thì $\mathrm{MRR}@K$ vẫn đạt giá trị tối đa bằng~$1$, trong khi $\mathrm{Recall}@K$ chỉ đạt $0{,}5$ và mô hình tạo sinh vẫn bị thiếu một nửa dữ kiện.
 
-Với nhãn liên quan $g_j$ ở vị trí $j$, một dạng của tổng lợi ích
-chiết khấu là
+Để xét đồng thời cả số lượng trang đúng lẫn vị trí xếp hạng của chúng trong danh sách top-$K$, chuẩn ViDoRe~\cite{faysse2025colpali} sử dụng độ đo tích lũy suy giảm theo thứ hạng chuẩn hóa ($\mathrm{nDCG}@K$, Normalized Discounted Cumulative Gain). Với mức độ liên quan $g_j$ của trang đứng ở vị trí $j$:
 \begin{equation}
     \mathrm{DCG}@K = \sum_{j=1}^{K}
     \frac{2^{g_j}-1}{\log_2(j+1)},
@@ -135,36 +88,20 @@ chiết khấu là
     \mathrm{nDCG}@K = \frac{\mathrm{DCG}@K}{\mathrm{IDCG}@K},
     \label{eq:tv2_ndcg}
 \end{equation}
-trong đó $\mathrm{IDCG}$ lấy từ thứ hạng lý tưởng của cùng truy
-vấn. Chỉ số này thưởng việc đưa nhiều trang liên quan lên vị trí
-cao. ViDoRe dùng nDCG@5 làm kết quả chính, còn Bảng 2 của VisRAG
-dùng MRR@10. Vì hai bảng khác cả tập kiểm thử, hàm chiết khấu
-và ngưỡng $K$, các giá trị trung bình phải được đọc trong
-từng thiết lập~\cite{faysse2025colpali,yu2025visrag}.
+trong đó $\mathrm{IDCG}@K$ là giá trị $\mathrm{DCG}@K$ tối đa đạt được khi các trang liên quan được sắp xếp theo thứ tự lý tưởng. ViDoRe báo cáo $\mathrm{nDCG}@5$ làm thước đo chính, còn VisRAG báo cáo $\mathrm{MRR}@10$; do hai công trình khác nhau cả tập dữ liệu, hàm chiết khấu lẫn ngưỡng cắt $K$, các điểm số này chỉ được so sánh bên trong cùng một thiết lập thực nghiệm~\cite{faysse2025colpali,yu2025visrag}.
 
 \subsection{Độ đo tạo sinh}
-Exact Match (EM) so câu trả lời với đáp án chuẩn sau bước
-chuẩn hóa đã quy định. Relaxed EM cho phép sai số trong điều
-kiện cụ thể. Chẳng hạn, một bài hỏi đáp biểu đồ có thể chấp nhận
-giá trị số trong một dung sai. Cần nêu dung sai và quy tắc với
-đáp án phi số trước khi so sánh. F1 theo token là trung bình điều
-hòa của precision và recall, nên trả lời đúng một phần vẫn có
-thể có điểm. ROUGE-L dùng Longest Common Subsequence (LCS), còn BERTScore
-dùng độ tương đồng giữa các token embeddings. Hai độ đo sau có thể dùng
-khi đánh giá câu dài hoặc diễn đạt lại. Điểm tương đồng văn bản
-cần đi cùng kiểm tra giá trị, đơn vị và nguồn chứng cứ khi mục
-tiêu là đọc tài liệu. Các bảng tạo sinh của VisRAG được phân
-tích theo tiêu chí accuracy do tác giả báo cáo.
+Ở tầng sinh câu trả lời, các nghiên cứu kết hợp nhiều thước đo tùy theo định dạng đáp án đầu ra:
+\begin{itemize}
+    \item Khớp chính xác và khớp có dung sai (Exact Match / Relaxed Accuracy): Độ đo Exact Match (EM) kiểm tra chuỗi câu trả lời có trùng khớp hoàn toàn với đáp án chuẩn sau bước chuẩn hóa chữ thường và dấu câu hay không. Với các bài toán đọc số liệu trên biểu đồ (như ChartQA, PlotQA) hoặc InfoSeek, nhóm tác giả dùng thêm biến thể Relaxed Accuracy cho phép sai số tương đối nhỏ (thường trong ngưỡng $\pm 5\%$) đối với đáp án dạng số.
+    \item Độ đo chồng lấp từ vựng và tương đồng ngữ nghĩa (Token F1, ROUGE-L, BERTScore, BEM): F1 cấp token tính trung bình điều hòa giữa độ chính xác (precision) và độ phủ (recall) trên tập từ của câu trả lời ngắn. Với câu trả lời tự do dài nhiều câu, UniversalRAG sử dụng ROUGE-L (dựa trên chuỗi con chung dài nhất -- LCS) kèm BERTScore (đối khớp vector ngữ nghĩa cấp token), còn CoRe-MMRAG sử dụng BEM (bộ chấm điểm tương đương ngữ nghĩa dựa trên BERT cho hỏi đáp thực thể).
+\end{itemize}
 
-\subsection{Độ đo chi phí}
-Thời gian lập chỉ mục ngoại tuyến có thể gồm bước dựng ảnh trang, phân tích bố cục, OCR, sinh mô tả ảnh và mã hóa, tùy từng quy trình. Độ trễ truy vấn trực tuyến gồm mã hóa truy vấn và tìm kiếm, sau đó có thể thêm
-chi phí đọc ảnh hoặc tạo sinh. Nên ghi cấu hình máy, kích thước lô, số lượng trang, độ phân giải ảnh và các công đoạn đã tính.
-Về bộ nhớ, kích thước vector mỗi trang phản ánh một phần chi
-phí. Chỉ mục ANN, ảnh gốc, siêu dữ liệu và mô hình tạo thành các
-phần chi phí riêng khi triển khai.
+\subsection{Độ đo chi phí hệ thống}
+Chi phí vận hành của một hệ thống Multimodal RAG được đánh giá trên ba thành phần tách biệt: (1) thời gian lập chỉ mục ngoại tuyến trên mỗi đơn vị dữ liệu (tổng hợp toàn bộ các khâu dựng ảnh trang, phân tích bố cục, nhận dạng OCR, sinh mô tả ảnh và mã hóa vector); (2) độ trễ truy vấn trực tuyến trên mỗi câu hỏi (gồm thời gian mã hóa câu hỏi, thời gian tìm kiếm trên chỉ mục và thời gian giải mã của mô hình tạo sinh); và (3) chi phí bộ nhớ lưu trữ chỉ mục (dung lượng byte của các vector biểu diễn mỗi trang, tách riêng khỏi phần dung lượng lưu ảnh trang gốc, cấu trúc đồ thị ANN và bộ trọng số mô hình nạp trên VRAM).
 
 % ------------------------------------------------------------------------------
-\section{Phân tích tính khả so sánh và đối chiếu kết quả định lượng}
+\section{Phân tích khả năng so sánh và đối chiếu kết quả định lượng}
 \label{sec:exp_results}
 
 \subsection{Các kết quả có thể so sánh trực tiếp không?}
@@ -199,7 +136,7 @@ Trong bốn công trình, chỉ có cặp ColPali và VisRAG cùng nhắm tới 
 \subsubsection{Lý do không thể so sánh ngang hàng giữa UniversalRAG, CoRe-MMRAG và nhóm ColPali/VisRAG}
 Việc đặt điểm số của UniversalRAG hay CoRe-MMRAG cạnh ColPali/VisRAG là khập khiễng về bản chất bài toán. ColPali và VisRAG tập trung vào việc bỏ qua OCR để truy xuất nguyên trang tài liệu có bố cục phức tạp, đánh giá chủ yếu bằng các độ đo xếp hạng như nDCG@5 và MRR@10. Ngược lại, UniversalRAG giải bài toán định tuyến truy vấn vào đúng kho phương thức và mức độ chi tiết (văn bản, bảng, ảnh, video), báo cáo điểm trung bình tạo sinh gộp nhiều độ đo trên 16 tập dữ liệu~\cite{yeo2026universalrag}. Trong khi đó, CoRe-MMRAG tập trung vào khâu hòa giải xung đột giữa tri thức nội tại và dữ liệu truy xuất (PRKI) cùng xung đột ảnh--chữ (VTKI) trên bài toán hỏi đáp thực thể dựa trên tri thức (KB-VQA)~\cite{tian2025coremmrag}. Vì khác cả mục tiêu tối ưu lẫn đơn vị ngữ cảnh đầu vào, mỗi nhóm phải được đánh giá trong đúng hệ quy chiếu của bài toán mà nó giải quyết.
 
-\subsubsection{Lưu ý riêng tại điểm giao \texttt{InfoSeek} giữa UniversalRAG và CoRe-MMRAG}
+\subsubsection{Lưu ý tại điểm giao \texttt{InfoSeek} giữa UniversalRAG và CoRe-MMRAG}
 Dù cả UniversalRAG và CoRe-MMRAG đều báo cáo kết quả trên \texttt{InfoSeek}, việc so sánh trực tiếp mức 23,35\% của UniversalRAG (Bảng~\ref{tab:universalrag_results}) với mức 42,9\% (zero-shot) và 46,5\% (fine-tuned) của CoRe-MMRAG (Bảng~\ref{tab:core_results}) sẽ dẫn đến kết luận sai lệch do bốn khác biệt cốt lõi trong thiết lập thực nghiệm:
 \begin{itemize}
     \item Tập mẫu đánh giá: UniversalRAG chỉ lấy 2\,000 câu hỏi từ tập dev của \texttt{InfoSeek} (chia tỷ lệ 3:7 cho huấn luyện bộ định tuyến và kiểm thử)~\cite{yeo2026universalrag}, trong khi CoRe-MMRAG đánh giá trên toàn bộ tập validation gồm 73\,000 mẫu, phân tách theo hai nhánh thực thể mới (Unseen-E) và câu hỏi mới (Unseen-Q)~\cite{tian2025coremmrag}.
@@ -214,10 +151,7 @@ Dù cả UniversalRAG và CoRe-MMRAG đều báo cáo kết quả trên \texttt{
 \subsubsection{ColPali và pipeline OCR trên ViDoRe}
 \label{subsec:tv2_colpali_results}
 
-Đối chứng trên ViDoRe là Unstructured + OCR + BGE-M3, một cấu
-hình TextRAG trong nghiên cứu ColPali. Hai hệ thống đều chấm ở cấp trang và
-cùng dùng nDCG@5. Bảng~\ref{tab:tv2_vidore} trình bày cả mười
-tác vụ để thấy mức cải thiện phân bố ra sao.
+Trên bộ chuẩn ViDoRe, bài báo ColPali~\cite{faysse2025colpali} sử dụng cấu hình TextRAG mạnh là Unstructured + OCR + BGE-M3 làm mốc đối chứng chính, trong đó cả hai hệ thống đều được đánh giá thống nhất ở cấp trang bằng độ đo nDCG@5. Bảng~\ref{tab:tv2_vidore} tổng hợp điểm số trên cả mười tác vụ thành phần để làm rõ sự khác biệt hiệu năng theo từng loại tài liệu.
 
 \begin{table}[htbp]
 \centering
@@ -240,40 +174,19 @@ Energy & 83,6 & 91,0 & $+7{,}4$ \\
 Government & 84,9 & 92,7 & $+7{,}8$ \\
 Healthcare & 91,1 & 94,4 & $+3{,}3$ \\
 \midrule
-Trung bình báo cáo & 66,1 & 81,3 & $+15{,}2$ \\
+Trung bình & 66,1 & 81,3 & $+15{,}2$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-ArXivQA tăng 47,7 điểm, InfoVQA tăng 21,7 điểm, còn TabFQuAD
-tăng 13,1 điểm. Các nhóm này yêu cầu khai thác vùng hình,
-infographic và quan hệ hàng--cột. Shift có cùng điểm 73,2
-ở hai cấu hình, còn Healthcare chỉ chênh 3,3 điểm. BGE-M3 + OCR
-đã đạt 91,1 ở Healthcare, nên khoảng tăng còn lại ít hơn một
-số tác vụ thị giác. Các kết quả này ủng hộ giả thuyết rằng
-giữ ảnh trang hữu ích khi chứng cứ phụ thuộc bố cục, đồng thời
-cho thấy mức lợi ích phụ thuộc kiểu tài liệu~\cite{faysse2025colpali}.
+Kết quả tại Bảng~\ref{tab:tv2_vidore} cho thấy mức cải thiện của ColPali phân hóa rất mạnh theo mật độ yếu tố thị giác của tài liệu: ArXivQA tăng vọt 47,7 điểm, DocVQA tăng 28,7 điểm, InfoVQA tăng 21,7 điểm, TAT-DQA tăng 15,3 điểm và TabFQuAD tăng 13,1 điểm. Đây đều là các tập đòi hỏi đọc trực tiếp đồ thị, bố cục infographic hoặc cấu trúc hàng--cột phức tạp. Ngược lại, trên các báo cáo thiên về văn bản mạch lạc như Shift Project (cùng đạt 73,2) hay Healthcare (BGE-M3 + OCR vốn đã đạt 91,1 nên ColPali chỉ nhỉnh hơn 3,3 điểm), lợi thế của truy xuất ảnh thu hẹp lại rõ rệt~\cite{faysse2025colpali}.
 
-Đối chứng BiPali trong cùng bảng đạt 58,8 điểm trung bình.
-BiPali cũng dùng PaliGemma nhưng gộp biểu diễn trang thành một
-vector. So sánh 58,8 với 81,3 là chứng cứ sát hơn cho vai trò
-của tương tác theo token trong họ PaliGemma. So sánh 66,1 với
-81,3 phản ánh hai hệ thống khác nhau về cả tiền xử lý, bộ mã hóa, dữ liệu huấn luyện và phép chấm. Do đó mức chênh 15,2 điểm
-không thể quy hết cho riêng OCR hoặc MaxSim. Ở một đối chứng
-khác, Unstructured + Captioning + BGE-M3 đạt 67,0 điểm. Việc
-thêm mô tả ảnh cho baseline giúp phân tích giới hạn của việc
-chuyển thông tin thị giác sang văn bản~\cite{faysse2025colpali}.
+Để tách riêng đóng góp của tương tác muộn cấp token khỏi yếu tố mô hình nền, bảng kết quả gốc trong bài báo ColPali~\cite{faysse2025colpali} còn báo cáo hai cấu hình đối chứng quan trọng khác: (i) BiPali (cũng dùng PaliGemma-3B nhưng gộp trung bình toàn trang thành một vector duy nhất) chỉ đạt 58,8 nDCG@5 trung bình, thấp hơn 22,5 điểm so với 81,3 của ColPali, chứng tỏ cơ chế tương tác muộn MaxSim giữ vai trò quyết định đối với họ mô hình PaliGemma; và (ii) Unstructured + Captioning + BGE-M3 (bổ sung mô-đun VLM sinh mô tả hình vẽ cho TextRAG) cũng chỉ nâng điểm trung bình từ 66,1 lên 67,0 nDCG@5, cho thấy mô tả văn bản tự động vẫn không thay thế được biểu diễn thị giác trực tiếp.
 
 \subsubsection{So sánh trực tiếp trên sáu tập VisRAG}
 \label{subsec:tv2_visrag_ret_results}
 
-Bảng~\ref{tab:tv2_visrag_mrr} lấy từ hàng in-domain
-của Bảng 2 trong VisRAG. Nhóm tác giả huấn luyện lại ColPali
-trên dữ liệu VisRAG bằng mã và siêu tham số từ công trình
-gốc. Hai hệ thống được đánh giá trên cùng sáu bộ dữ liệu và
-cùng độ đo MRR@10. Kết quả tại đây thuộc phiên bản ColPali đã
-huấn luyện lại. Điểm ViDoRe trong bảng trước thuộc điều kiện
-đánh giá của bài ColPali~\cite{yu2025visrag}.
+Bảng~\ref{tab:tv2_visrag_mrr} trích xuất kết quả đối sánh trực tiếp ở chế độ in-domain từ Bảng~2 của bài báo gốc VisRAG~\cite{yu2025visrag}, trong đó nhóm tác giả VisRAG đã huấn luyện lại ColPali trên cùng tập dữ liệu huấn luyện của mình theo đúng mã nguồn và siêu tham số gốc rồi chấm điểm thống nhất bằng MRR@10 trên sáu bộ VQA (do khác tập huấn luyện và độ đo, các con số này độc lập với điểm nDCG@5 trên ViDoRe ở Bảng~\ref{tab:tv2_vidore}).
 
 \begin{table}[htbp]
 \centering
@@ -292,39 +205,17 @@ InfoVQA & 81,15 & 86,37 & $+5{,}22$ \\
 PlotQA & 55,32 & 62,14 & $+6{,}82$ \\
 SlideVQA & 93,99 & 91,85 & $-2{,}14$ \\
 \midrule
-Trung bình báo cáo & 76,54 & 77,91 & $+1{,}37$ \\
+Trung bình & 76,54 & 77,91 & $+1{,}37$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-DocVQA là nơi ColPali dẫn 7,42 điểm. SlideVQA cũng nghiêng về
-ColPali, với khoảng cách 2,14 điểm. VisRAG-Ret dẫn 5,22 điểm
-ở InfoVQA và 6,82 điểm ở PlotQA. Chênh lệch thay đổi theo loại
-tài liệu. Có thể đặt giả thuyết
-rằng khớp token giúp giữ chữ và vùng bảng nhỏ, còn vector
-gộp học tốt một số tín hiệu tổng thể của hình. Bảng kết quả
-không kiểm soát riêng cách gộp, vì hai hệ thống có backbone
-và mục tiêu huấn luyện khác nhau. Kiểm định giả thuyết này cần
-đối chứng cùng backbone và nhãn kiểu chứng cứ trên từng truy vấn.
+Số liệu ở Bảng~\ref{tab:tv2_visrag_mrr} cho thấy thứ hạng hơn kém giữa hai kiến trúc đảo chiều rõ rệt theo tính chất tài liệu: ColPali vượt trội trên tài liệu dày chữ và bảng biểu là DocVQA ($+7{,}42$ điểm so với VisRAG-Ret) và SlideVQA ($+2{,}14$ điểm), trong khi VisRAG-Ret lại dẫn trước trên các trang đồ thị và infographic như PlotQA ($+6{,}82$ điểm), InfoVQA ($+5{,}22$ điểm), ChartQA ($+3{,}14$ điểm) và ArXivQA ($+2{,}61$ điểm). Hiện tượng này phù hợp với đặc trưng kiến trúc của từng mô hình: cơ chế MaxSim theo từng token giúp ColPali bắt chính xác từ khóa và số liệu nhỏ nằm cục bộ trên trang nhiều chữ, còn cơ chế cắt lưới ảnh độ phân giải cao kết hợp gộp đơn vector của MiniCPM-V~2.0 trong VisRAG-Ret lại nắm bắt tốt bố cục đồ họa tổng thể. Dù vậy, vì hai mô hình sử dụng hai backbone khác nhau (PaliGemma-3B và MiniCPM-V~2.0) cùng hai hàm mất mát khác nhau, mức chênh trung bình 1,37 điểm tuyệt đối (tương ứng khoảng 1,79\% cải thiện tương đối trên nền 76,54) phản ánh hiệu quả tổng hợp của toàn bộ kiến trúc chứ chưa tách riêng yếu tố cách gộp vector.
 
-Trong cùng thiết lập, MiniCPM (OCR) đạt 74,78 MRR@10, còn
-MiniCPM (Captioner) đạt 69,78. VisRAG-Ret đạt 71,49 khi chỉ
-huấn luyện trên dữ liệu tổng hợp và 77,91 khi dùng thêm dữ
-liệu in-domain. So sánh hai mức này cho thấy vai trò của phân
-phối huấn luyện. Bảng không có hàng ColPali huấn luyện chỉ
-bằng dữ liệu tổng hợp, nên đối chiếu ColPali với VisRAG nên
-giữ trong phạm vi cột in-domain. Trung bình hai mô
-hình cách nhau 1,37 điểm, không phải 1,37\% cải
-thiện tương đối. Tỷ lệ tương đối tính theo nền 76,54 vào
-khoảng 1,79\%~\cite{yu2025visrag}.
+Ngoài hai hàng trên, trong cùng bảng thực nghiệm của VisRAG~\cite{yu2025visrag}, cấu hình đối chứng văn bản MiniCPM (OCR) đạt 74,78 MRR@10 và MiniCPM (Captioner) đạt 69,78 MRR@10. Riêng với VisRAG-Ret, khi chỉ huấn luyện trên dữ liệu tổng hợp (out-of-domain) mô hình đạt 71,49 MRR@10 và tăng lên 77,91 khi bổ sung dữ liệu in-domain (bài báo không báo cáo cấu hình ColPali chỉ huấn luyện trên dữ liệu tổng hợp của VisRAG, nên phép đối sánh công bằng nhất nằm ở thiết lập in-domain tại Bảng~\ref{tab:tv2_visrag_mrr}).
 
 \subsubsection{Truy xuất ngoài tập hỏi đáp trực quan}
-Phụ lục I của VisRAG thử bộ truy xuất trên ba tập văn bản
-trong BEIR. Nhóm tác giả chuyển văn bản thành ảnh, dùng cùng phông chữ và chiều rộng ảnh cho cả ba tập.
-MiniCPM dùng văn bản gốc trong phép đo này, dù bảng gọi
-hàng đó là MiniCPM (OCR) để nhất quán tên cấu hình.
-Bảng~\ref{tab:tv2_beir} giữ nDCG@10 theo đúng ngưỡng của
-phụ lục, khác với ngưỡng nDCG@5 trong ViDoRe.
+Tại Phụ lục~I của bài báo VisRAG~\cite{yu2025visrag}, nhóm tác giả kiểm tra thêm khả năng đọc văn bản thuần túy của bộ truy xuất thị giác trên ba tập chuẩn thuộc BEIR. Toàn bộ văn bản tài liệu được dựng thành ảnh trang với cùng một phông chữ và bề rộng cố định để đưa vào VisRAG-Ret, trong khi mô hình đối chứng MiniCPM văn bản nhận trực tiếp chuỗi ký tự gốc (trong bảng gốc tác giả vẫn giữ nhãn ``MiniCPM (OCR)'' để đồng bộ tên cột, dù không chạy qua OCR). Bảng~\ref{tab:tv2_beir} giữ nguyên độ đo nDCG@10 theo đúng thiết lập của thí nghiệm này.
 
 \begin{table}[htbp]
 \centering
@@ -343,20 +234,12 @@ SciDocs & 13,01 & 16,25 & $+3{,}24$ \\
 \end{tabularx}
 \end{table}
 
-VisRAG-Ret đạt điểm cao hơn mô hình đối chứng trên cả ba tập BEIR. Mức chênh là 1,43 điểm trên SciFact và 12,90 điểm trên NFCorpus. Do ảnh được tạo từ văn bản với cùng phông chữ và chiều rộng, kết quả chỉ phản ánh khả năng đọc chữ trong điều kiện đó. Để đánh giá PDF quét, cần thử riêng trên ảnh mờ, nghiêng hoặc có kiểu chữ khác~\cite{yu2025visrag}.
+Kết quả ở Bảng~\ref{tab:tv2_beir} cho thấy VisRAG-Ret vượt mô hình đối chứng văn bản cùng họ MiniCPM trên cả ba tập BEIR (chênh lệch từ $+1{,}43$ điểm trên SciFact đến $+12{,}90$ điểm trên NFCorpus), chứng tỏ việc đọc chữ trực tiếp từ ảnh trang sạch không làm suy giảm khả năng đối khớp ngữ nghĩa. Tuy nhiên, do ảnh trong thí nghiệm này được dựng tự động từ chuỗi văn bản sạch với phông chữ và khổ dòng đồng nhất, kết quả trên chưa phản ánh được độ bền của mô hình trước các bản PDF quét bị mờ, nghiêng hoặc nhiễu nền trong thực tế~\cite{yu2025visrag}.
 
 \subsubsection{Chi phí lập chỉ mục, truy vấn và lưu trữ}
 \label{subsec:tv2_index_results}
 
-Hình~\ref{fig:tv2_index_cost} trình bày độ trễ lập chỉ mục.
-Theo số liệu nhóm tác giả ColPali công bố~\cite{faysse2025colpali},
-quy trình có phát hiện bố cục, OCR, sinh mô tả ảnh và mã hóa mất
-tương ứng 0,81, 2,67, 3,71 và 0,03 giây mỗi trang.
-OCR cùng bước mô tả chiếm khoảng $6{,}38/7{,}22=88{,}4\%$
-tổng thời gian. ColPali mất 0,39 giây cho bước lập chỉ mục của một trang. Trong phép đo này,
-quy trình có OCR và bước sinh mô tả ảnh mất nhiều thời gian gấp khoảng 18,5 lần.
-Với SigLIP, bước lập chỉ mục mất 0,12 giây mỗi trang.
-Khi so sánh tốc độ, nhóm còn xét khả năng tìm đúng trang cho từng loại truy vấn~\cite{faysse2025colpali}.
+Hình~\ref{fig:tv2_index_cost} đối chiếu thời gian lập chỉ mục ngoại tuyến trên mỗi trang tài liệu theo số liệu công bố trong bài báo ColPali~\cite{faysse2025colpali}. Trong quy trình TextRAG đầy đủ (mất tổng cộng 7,22\,s/trang), bốn công đoạn gồm phát hiện bố cục, nhận dạng OCR, dùng VLM sinh mô tả hình vẽ và mã hóa vector tiêu tốn lần lượt 0,81; 2,67; 3,71 và 0,03\,giây, tức riêng hai bước OCR và sinh mô tả đã chiếm tới $6{,}38/7{,}22 = 88{,}4\%$ tổng thời gian. Ngược lại, ColPali mã hóa trực tiếp ảnh trang trong 0,39\,s/trang (nhanh gấp khoảng 18,5 lần so với mốc 7,22\,s/trang). Dù bộ mã hóa thị giác thuần túy như SigLIP lập chỉ mục còn nhanh hơn nữa (0,12\,s/trang), chất lượng truy xuất trên ViDoRe của BiSigLIP/ColSigLIP lại thấp hơn rất xa so với ColPali, cho thấy cần đặt tốc độ lập chỉ mục cạnh độ chính xác tìm kiếm thực tế~\cite{faysse2025colpali}.
 
 \begin{figure}[htbp]
     \centering
@@ -365,39 +248,14 @@ Khi so sánh tốc độ, nhóm còn xét khả năng tìm đúng trang cho từ
     \label{fig:tv2_index_cost}
 \end{figure}
 
-Mốc 7,22 giây bao gồm bước sinh mô tả ảnh. Hàng 66,1 nDCG@5
-ở bảng ViDoRe dùng đối chứng BGE-M3 + OCR. Hai con số này đo
-hai khía cạnh của nhóm TextRAG theo các thiết lập mô tả trong
-bài. Hệ số 18,5 lần chỉ mô tả bước lập chỉ mục ngoại tuyến của
-cấu hình có đủ công đoạn đã nêu. Ở giai đoạn truy vấn trực tuyến,
-ColPali báo cáo mã hóa khoảng 30\,ms và BGE-M3 khoảng
-22\,ms trong thiết lập của bài. Nếu cần thời gian trả lời
-của cả quy trình, phải cộng chi phí tìm kiếm và tạo sinh
-thực tế~\cite{faysse2025colpali}.
+Cần lưu ý một điểm quan trọng khi đọc mốc 7,22\,s/trang trên Hình~\ref{fig:tv2_index_cost}: con số này (tương ứng hệ số nhanh gấp 18,5 lần của ColPali) được đo trên cấu hình TextRAG đầy đủ có cả bước dùng VLM sinh mô tả hình vẽ (vốn đạt 67,0 nDCG@5 trên ViDoRe); nếu chỉ tính cấu hình Unstructured + OCR + BGE-M3 không sinh chú thích ảnh (tương ứng hàng 66,1 nDCG@5 tại Bảng~\ref{tab:tv2_vidore}) thì thời gian lập chỉ mục ngoại tuyến là $0{,}81 + 2{,}67 + 0{,}03 = 3{,}51$\,s/trang, tức vẫn chậm gấp khoảng 9 lần so với 0,39\,s/trang của ColPali. Ở chiều truy vấn trực tuyến, ColPali mất khoảng 30\,ms để mã hóa câu hỏi so với 22\,ms của BGE-M3 (chưa cộng thời gian tìm kiếm trên chỉ mục và thời gian sinh câu trả lời)~\cite{faysse2025colpali}.
 
-Phụ lục H của VisRAG cung cấp một phép đo khác. Trên PlotQA,
-MiniCPM (OCR) mất 312\,ms cho bước lập chỉ mục mỗi trang, gồm
-284\,ms phân tích và 28\,ms mã hóa. VisRAG-Ret mã hóa ảnh
-trong 121\,ms. Độ trễ truy vấn trực tuyến ở bảng đều là 54\,ms.
-Tác giả dùng A100 40\,GB cho bước mã hóa, một lõi Xeon cho
-phân tích và lô kích thước 1. Hai kết quả thời gian đều được đo
-trong cùng thiết lập trên PlotQA. Muốn đối chiếu trực
-tiếp 121\,ms với 390\,ms của ColPali cần đo hai hệ thống
-trên cùng tập trang, phần cứng và cấu hình dựng ảnh trang~\cite{yu2025visrag,faysse2025colpali}.
+Trong khi đó, Phụ lục~H của VisRAG~\cite{yu2025visrag} báo cáo một phép đo độ trễ độc lập trên tập PlotQA (sử dụng 1 GPU A100 40\,GB cho bước mã hóa, 1 nhân CPU Intel Xeon cho bước bóc tách văn bản và kích thước lô bằng~1): quy trình MiniCPM (OCR) mất 312\,ms/trang (gồm 284\,ms nhận dạng và 28\,ms mã hóa), còn VisRAG-Ret mã hóa trực tiếp ảnh trang trong 121\,ms và mất 54\,ms cho mỗi truy vấn trực tuyến. Vì ColPali (390\,ms/trang) và VisRAG-Ret (121\,ms/trang) được hai nhóm tác giả đo trên hai loại GPU và hai tập trang khác nhau, báo cáo thực hiện phép đo chuẩn hóa trực tiếp cả hai mô hình trên cùng một phần cứng tại Chương~\ref{chap:reproduction}.
 
 \subsubsection{Kết quả tạo sinh và phân tích lỗi}
 \label{subsec:tv2_generation}
 
-Hình~\ref{fig:tv2_visrag_sankey} theo dõi kết quả truy xuất
-và tạo sinh của 718 truy vấn trên InfographicsVQA. TextRAG tìm được trang đúng ở
-hạng 1 cho 552 câu, trong đó 178 câu qua được cả tầng
-tạo sinh. VisRAG tìm đúng trang cho 570 câu và trả lời
-đúng ở cả hai bước cho 367 câu. Tính theo toàn bộ 718 câu,
-tỷ lệ hoàn thành hai bước tăng từ 24,8\% lên 51,1\%.
-Tính riêng trên số câu đã tìm đúng trang, tỷ lệ tạo đáp
-án đúng là $178/552\approx32{,}2\%$ so với
-$367/570\approx64{,}4\%$. Việc giữ ảnh trang đem lại chênh
-lệch lớn ngay trong phần truy vấn đã có trang đúng.
+Hình~\ref{fig:tv2_visrag_sankey} phân tách kết quả qua hai chặng truy xuất và tạo sinh trên tập kiểm thử gồm 718 câu hỏi của InfographicsVQA~\cite{yu2025visrag}. Ở chặng đầu, TextRAG xếp đúng trang cần tìm ở hạng~1 cho 552 câu nhưng chỉ trả lời đúng được 178 câu sau chặng tạo sinh; trong khi đó, VisRAG tìm đúng trang hạng~1 cho 570 câu và trả lời đúng trọn vẹn 367 câu. Như vậy, tỷ lệ trả lời đúng đầu--cuối trên toàn tập 718 câu tăng hơn gấp đôi từ 24,8\% lên 51,1\%; đặc biệt, ngay trên tập con các câu hỏi đã lấy đúng trang ngay từ hạng~1, tỷ lệ sinh đáp án đúng của VisRAG đạt $367/570 \approx 64{,}4\%$, cao gấp đôi mức $178/552 \approx 32{,}2\%$ của TextRAG nhờ bảo toàn bố cục hình ảnh cho mô hình đọc.
 
 \begin{figure}[htbp]
     \centering
@@ -406,22 +264,9 @@ lệch lớn ngay trong phần truy vấn đã có trang đúng.
     \label{fig:tv2_visrag_sankey}
 \end{figure}
 
-Hình~\ref{fig:tv2_visrag_sankey} ghi 203 câu VisRAG có
-trang đúng nhưng sinh sai, khớp phép trừ $570-367=203$.
-Mốc tỷ lệ 24,3\% trên nhánh đó không khớp mẫu số 718.
-Số lượng 203 tương ứng khoảng 28,3\% toàn bộ truy vấn.
-Tỷ lệ 51,1\% ở nhánh trả lời đúng tương ứng với
-$367/718$ trên toàn bộ truy vấn.
-So sánh các nhánh theo số đếm giúp tránh nhầm tỷ lệ trên
-toàn tập với tỷ lệ có điều kiện ở tầng sinh.
+Một chi tiết số liệu cần lưu ý khi đọc Hình~\ref{fig:tv2_visrag_sankey} từ bài báo gốc~\cite{yu2025visrag}: ở nhánh VisRAG truy xuất đúng trang nhưng trả lời sai ($570 - 367 = 203$ câu), hình gốc in nhãn tỷ lệ là 24,3\%, trong khi tỷ lệ thực tế tính trên tổng số 718 truy vấn phải là $203/718 \approx 28{,}3\%$ (còn nếu tính theo xác suất có điều kiện trên 570 câu truy xuất đúng thì là $203/570 \approx 35{,}6\%$). Do đó, đối chiếu trực tiếp bằng số lượng câu hỏi tuyệt đối ở từng nhánh giúp tránh nhầm lẫn giữa tỷ lệ trên toàn tập và tỷ lệ có điều kiện ở tầng tạo sinh.
 
-Trong so sánh end-to-end giữa TextRAG và VisRAG, accuracy
-trung bình tăng từ 37,97 lên 53,32 với MiniCPM-V 2.6 và
-từ 43,54 lên 52,44 với GPT-4o. Mức tăng lần lượt là 15,35
-và 8,90 điểm phần trăm, tương đương khoảng 40\% và 20\%
-so với TextRAG. Phép so sánh này thay cả bộ truy xuất lẫn
-mô hình sinh. Để đánh giá ảnh hưởng của mô hình sinh và số trang
-riêng, Bảng~\ref{tab:tv2_gen} giữ VisRAG-Ret cố định~\cite{yu2025visrag}.
+Xét trung bình đầu--cuối trên cả sáu bộ VQA, việc chuyển từ TextRAG sang VisRAG nâng độ chính xác tạo sinh từ 37,97\% lên 53,32\% khi dùng MiniCPM-V~2.6 (tăng $+15{,}35$ điểm phần trăm, tức cải thiện tương đối khoảng 40\%) và từ 43,54\% lên 52,44\% khi dùng GPT-4o (tăng $+8{,}90$ điểm phần trăm, cải thiện tương đối khoảng 20\%). Vì phép đối sánh tổng thể này thay đổi đồng thời cả tầng truy xuất lẫn cách cấp ngữ cảnh cho mô hình sinh, Bảng~\ref{tab:tv2_gen} cố định cùng bộ truy xuất VisRAG-Ret để tách riêng ảnh hưởng của cơ chế đọc đa trang và số lượng trang đầu vào $k$~\cite{yu2025visrag}.
 
 \begin{table}[htbp]
 \centering
@@ -441,63 +286,35 @@ GPT-4o, nhiều ảnh & 52,44 & 53,69 & 54,98 & 63,49 \\
 \end{tabularx}
 \end{table}
 
-Từ top-1 đến top-3, Page Concatenation giảm 7,20 điểm trung bình,
-còn Weighted Selection giảm 0,66 điểm. MiniCPM-V 2.6 tăng
-2,80 điểm và GPT-4o tăng 2,54 điểm khi nhận từng ảnh. Trên
-một số tập, thêm ảnh vẫn có thể làm điểm giảm. Chẳng hạn
-MiniCPM-V 2.6 trên PlotQA đạt 40,79 ở top-1 và 38,93 ở
-top-3. Kết quả trung bình hỗ trợ dùng VLM nhiều ảnh khi
-cần mở rộng ngữ cảnh. Điểm số của từng tập giúp xác định
-điều kiện mà ảnh bổ sung gây nhiễu. Thiết lập Oracle chỉ
-đưa các trang đúng cho mô hình sinh. Khoảng cách giữa Oracle
-và top-3 phản ánh phần tiềm năng khi cải thiện tập trang
-đầu vào trong cùng điều kiện, cùng giới hạn đọc của
-mô hình~\cite{yu2025visrag}.
+Khi mở rộng ngữ cảnh từ top-1 lên top-3 trang ở Bảng~\ref{tab:tv2_gen}, phương án ghép chung các trang thành một ảnh lớn (Page Concatenation) bị tụt mạnh 7,20 điểm do chữ bị thu nhỏ và lẫn bố cục, còn chọn lọc có trọng số trên từng trang đơn lẻ (Weighted Selection) giảm nhẹ 0,66 điểm. Ngược lại, hai VLM hỗ trợ đầu vào đa ảnh gốc đều tận dụng được thêm trang ứng viên để tăng điểm trung bình: MiniCPM-V~2.6 tăng $+2{,}80$ điểm (lên 56,12\%) và GPT-4o tăng $+2{,}54$ điểm (lên 54,98\%), dù trên một số tập biểu đồ đơn trang như PlotQA việc đưa thêm trang vẫn gây nhiễu nhẹ (MiniCPM-V~2.6 giảm từ 40,79\% ở top-1 xuống 38,93\% ở top-3). Đặt cạnh cột Oracle (chỉ đưa đúng các trang chuẩn cho bộ sinh, đạt 67,78\% với MiniCPM-V~2.6), khoảng chênh lệch 11,66 điểm giữa top-3 và Oracle phản ánh dư địa còn có thể cải thiện nhờ nâng độ chính xác truy xuất và lọc nhiễu đa trang, trong khi khoảng cách hơn 32 điểm từ Oracle tới mức tuyệt đối 100\% thể hiện giới hạn đọc hiểu biểu đồ và suy luận của chính mô hình tạo sinh~\cite{yu2025visrag}.
 
-\subsubsection{Nghiên cứu cắt bỏ (Ablation Study) và nén chỉ mục đa vector}
+\subsubsection{Phân tích vai trò từng thành phần (Ablation Study) và nén chỉ mục đa vector}
 \label{subsec:tv2_ablation}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Biến thể mô hình ColPali trên ViDoRe]{Kết quả đối chứng trên ViDoRe. Chênh lệch tính so với điểm tham chiếu 81,3. Nguồn:~\cite{faysse2025colpali}.}
+\caption[Biến thể mô hình ColPali trên ViDoRe]{Kết quả khảo sát các biến thể cấu hình của ColPali trên ViDoRe (chênh lệch tính so với mốc chuẩn 81,3). Nguồn:~\cite{faysse2025colpali}.}
 \label{tab:tv2_ablation}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.8cm}@{}}
 \toprule
 \thead{Cấu hình} & \thead{nDCG@5} & \thead{Chênh lệch} \\
 \midrule
-ColPali tham chiếu, ảnh 448 & 81,3 & $0{,}0$ \\
-Ảnh 224 & 56,5 & $-24{,}8$ \\
-Chỉ huấn luyện trên DocMatix & 79,1 & $-2{,}2$ \\
-Bỏ token mở rộng truy vấn & 79,6 & $-1{,}7$ \\
-Huấn luyện thêm bộ mã hóa thị giác & 80,6 & $-0{,}7$ \\
-Thay Pairwise CE Loss & 79,7 & $-1{,}6$ \\
-ColQwen2, giới hạn 768 patch & 86,6 & $+5{,}3$ \\
+ColPali chuẩn ($448\times 448$) & 81,3 & $0{,}0$ \\
+Giảm độ phân giải ảnh ($224\times 224$) & 56,5 & $-24{,}8$ \\
+Chỉ huấn luyện trên dữ liệu tổng hợp DocMatix & 79,1 & $-2{,}2$ \\
+Bỏ 5 token đệm mở rộng truy vấn & 79,6 & $-1{,}7$ \\
+Mở khóa huấn luyện thêm bộ mã hóa thị giác & 80,6 & $-0{,}7$ \\
+Đổi sang hàm mất mát Pairwise CE & 79,7 & $-1{,}6$ \\
+Nâng nền lên ColQwen2 (tối đa 768 patch) & 86,6 & $+5{,}3$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Khi giảm kích thước ảnh từ cấu hình tham chiếu 448
-xuống 224, nDCG@5 trung bình giảm 24,8 điểm. Thay đổi độ phân giải cũng thay đổi chi tiết nhìn thấy của trang và
-cách biểu diễn, nên kết quả không đủ để quy mức giảm
-cho một biến riêng. Với DocMatix, điểm giảm nhẹ hơn.
-So sánh này cho tín hiệu về chuyển miền khi huấn luyện
-trên tập dữ liệu khác hẳn. Biến thể bỏ token mở rộng
-giảm 1,7 điểm theo trung bình Bảng 7, vì vậy nên đọc
-giá trị từng tác vụ trực tiếp từ bảng khi phân tích
-theo ngôn ngữ~\cite{faysse2025colpali}.
+Bảng~\ref{tab:tv2_ablation} tổng hợp các thí nghiệm khảo sát vai trò từng thành phần của ColPali trên chuẩn ViDoRe~\cite{faysse2025colpali}. Khi hạ độ phân giải ảnh đầu vào từ $448\times448$ xuống $224\times224$ (số patch ảnh giảm 4 lần), điểm nDCG@5 trung bình sụt mạnh 24,8 điểm do chữ nhỏ và chi tiết bảng biểu bị nhòe. Ngược lại, khi chỉ huấn luyện trên tập dữ liệu tổng hợp DocMatix, mô hình vẫn đạt 79,1 nDCG@5 (chỉ thấp hơn 2,2 điểm so với bản chuẩn 81,3), cho thấy các cặp truy vấn--trang tổng hợp đóng góp phần lớn năng lực khái quát hóa. Việc loại bỏ 5 token đệm mở rộng truy vấn làm điểm trung bình giảm 1,7 điểm (trong bảng chi tiết theo từng tác vụ của bài báo gốc~\cite{faysse2025colpali}, mức giảm này tập trung rõ nhất trên hai tập tiếng Pháp), trong khi mở khóa tinh chỉnh thêm cả bộ mã hóa thị giác SigLIP hoặc đổi sang hàm mất mát Pairwise CE đều làm giảm nhẹ hiệu năng ($-0{,}7$ và $-1{,}6$ điểm). Khi nâng cấp mô hình nền lên Qwen2-VL với độ phân giải động (ColQwen2, giới hạn tối đa 768 patch/trang), điểm trung bình tăng vọt thêm 5,3 điểm lên 86,6 nDCG@5.
 
-Một lựa chọn khác là giữ ảnh lúc mã hóa rồi nén các
-vector ở bước lập chỉ mục. Trong Hình 3 của ColPali,
-token pooling phân cấp với hệ số 3 giảm khoảng 66,7\%
-số vector và giữ 97,8\% hiệu năng ban đầu theo số liệu
-của tác giả. Đây là tỷ lệ giữ hiệu năng, không phải
-điểm nDCG@5 tuyệt đối. Shift, tập có nhiều trang dày chữ,
-suy giảm nhiều hơn xu hướng chung. Khi đánh giá nén,
-cần báo cáo cùng lúc dung lượng, chất lượng theo kiểu
-trang và độ trễ truy vấn. Số trung bình có thể che lỗi
-trên tập tài liệu dày chữ mà hệ thống cần ưu tiên.
+Thay vì giảm độ phân giải ảnh ngay từ đầu vào gây mất 24,8 điểm, một hướng tiết kiệm bộ nhớ hiệu quả hơn hẳn là giữ nguyên ảnh $448\times448$ lúc mã hóa rồi mới gom cụm phân cấp các vector token (hierarchical token pooling) khi lưu chỉ mục. Theo Hình~3 của bài báo ColPali~\cite{faysse2025colpali}, gom cụm với hệ số nén~3 giúp cắt giảm khoảng 66,7\% số lượng vector lưu trữ mà vẫn bảo toàn được 97,8\% hiệu năng nDCG@5 ban đầu (tương đương khoảng 79,5 nDCG@5 tuyệt đối), dù mức suy giảm diễn ra nhanh hơn trên các tập có mật độ chữ dày đặc như Shift Project (đặc tính này tiếp tục được nhóm kiểm chứng thực nghiệm trực tiếp tại Chương~\ref{chap:reproduction}).
 
 % TV1: Quantitative analysis for UniversalRAG
 \subsubsection{Kết quả định lượng của UniversalRAG trên các tập ID và OOD}
@@ -693,7 +510,7 @@ CoRe-MMRAG (Ours)$^{\dagger}$ & Qwen2-7B & Wiki & \textbf{27,2} & \textbf{45,2} 
 
 Số liệu ở Bảng~\ref{tab:core_results} cho thấy ba điểm nổi bật. Thứ nhất, trên cùng mô hình nền Qwen2-VL-7B, CoRe-MMRAG đạt kết quả cao nhất ở cả hai chế độ: trong thiết lập zero-shot, phương pháp đạt 42,9\% trên \texttt{InfoSeek} và 20,1\% trên \texttt{Enc-VQA}, vượt phương pháp đứng thứ hai (Qwen2-VL-1-Stage) lần lượt 2,0 và 2,2 điểm phần trăm; sau khi tinh chỉnh, điểm số tiếp tục tăng lên 46,5\% (+3,6 điểm) trên \texttt{InfoSeek} và 27,2\% (+7,1 điểm) trên \texttt{Enc-VQA}, nới rộng khoảng cách với 1-Stage lên 3,5 và 2,9 điểm. Thứ hai, kiến trúc 2-Stage lại cho kết quả thấp hơn đáng kể so với 1-Stage (35,0\% so với 40,9\% ở zero-shot; 37,3\% so với 43,0\% ở fine-tuned trên \texttt{InfoSeek}), phản ánh rõ hệ quả của xung đột ảnh--chữ (VTKI): khi xếp hạng lại chỉ dựa trên một phương thức, lỗi chọn nhầm tài liệu sẽ lan truyền trực tiếp sang bước tạo sinh. Thứ ba, khoảng cách lớn giữa kết quả trên \texttt{Enc-VQA} (27,2\%) và cận trên Oracle (51,2\%) bắt nguồn trực tiếp từ nút thắt ở tầng truy xuất ban đầu: theo phép đo của bài báo, Eva-CLIP-8B chỉ đạt Recall@1 = 13,3\% và Recall@5 = 31,3\% trên kho 2 triệu bài Wikipedia của \texttt{Enc-VQA}, thấp hơn nhiều so với mức Recall@1 = 45,6\% và Recall@5 = 67,1\% trên kho 100\,000 bài của \texttt{InfoSeek}~\cite{tian2025coremmrag}.
 
-\subsubsection{Phân tách hiệu quả hòa giải PRKI/VTKI và thí nghiệm cắt bỏ thành phần}
+\subsubsection{Phân tách hiệu quả hòa giải PRKI/VTKI và vai trò của từng hàm mất mát}
 Để kiểm chứng riêng từng cơ chế giải xung đột thay vì chỉ nhìn vào điểm tổng, Hình~\ref{fig:tv3_core_prki_vtki} đối chiếu khả năng bảo toàn tri thức tham số (PRKI) và độ chính xác nhận diện tài liệu gốc (VTKI) trên \texttt{InfoSeek}. Ở bài toán VTKI (biểu đồ dưới), khi đánh giá riêng lẻ ở chế độ zero-shot, mô hình chỉ nhận diện đúng 46,7\% bài Wikipedia gốc bằng văn bản và 45,6\% bằng hình ảnh; việc kết hợp đồng thời hai phương thức trong CoRe-MMRAG nâng tỷ lệ này lên 50,1\%, và tiếp tục lên 57,3\% sau khi tinh chỉnh với mục tiêu $\mathcal{L}_{\mathrm{VTKI}}$. Ở bài toán PRKI (biểu đồ trên), một phát hiện quan trọng là khi tinh chỉnh 1-Stage chỉ bằng $\mathcal{L}_{\mathrm{SFT}}$, khả năng giữ lại câu trả lời đúng từ tri thức tham số bị sụt mạnh từ 23,8\% xuống còn 17,6\% do mô hình bị quá lệ thuộc vào ngữ cảnh truy xuất; trong khi đó, CoRe-MMRAG giữ được mức 19,3\% nhờ có mục tiêu $\mathcal{L}_{\mathrm{PRKI}}$, đồng thời đạt độ chính xác tổng cao nhất (46,5\%)~\cite{tian2025coremmrag}.
 
 \begin{figure}[H]
@@ -712,14 +529,14 @@ Hai thí nghiệm phân tích độ nhạy trên tập kiểm định \texttt{In
 \begin{table}[H]
 \centering
 \small
-\caption[Thí nghiệm cắt bỏ hàm mất mát của CoRe-MMRAG trên InfoSeek]{Ảnh hưởng của từng mục tiêu huấn luyện đối với độ chính xác (\%) của CoRe-MMRAG trên tập kiểm định \texttt{InfoSeek} (với top-5 mục truy xuất)~\cite{tian2025coremmrag}.}
+\caption[Khảo sát vai trò từng hàm mất mát của CoRe-MMRAG trên InfoSeek]{Ảnh hưởng của từng mục tiêu huấn luyện đối với độ chính xác (\%) của CoRe-MMRAG trên tập kiểm định \texttt{InfoSeek} (với top-5 mục truy xuất)~\cite{tian2025coremmrag}.}
 \label{tab:core_ablation}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}L M{2.2cm} M{2.2cm} M{2.0cm} M{2.3cm}@{}}
 \toprule
 \thead{Cấu hình huấn luyện} & \thead{Unseen-Q} & \thead{Unseen-E} & \thead{All} & \thead{Chênh lệch} \\
 \midrule
-CoRe-MMRAG (Đầy đủ) & \textbf{45,2} & \textbf{46,9} & \textbf{46,5} & $0{,}0$ \\
+CoRe-MMRAG (đủ 3 hàm mất mát) & \textbf{45,2} & \textbf{46,9} & \textbf{46,5} & $0{,}0$ \\
 Bỏ $\mathcal{L}_{\mathrm{PRKI}}$ & 44,1 & 46,0 & 45,5 & $-1{,}0$ \\
 Bỏ $\mathcal{L}_{\mathrm{VTKI}}$ & 44,2 & 45,6 & 45,3 & $-1{,}2$ \\
 Bỏ $\mathcal{L}_{\mathrm{SFT}}$ & 43,3 & 45,0 & 44,6 & $-1{,}9$ \\
@@ -736,96 +553,55 @@ Bỏ $\mathcal{L}_{\mathrm{SFT}}$ & 43,3 & 45,0 & 44,6 & $-1{,}9$ \\
 \subsection{Kiểm chứng lập luận và đánh giá phản biện đối với ColPali và VisRAG}
 \label{subsec:tv2_vision_critique}
 
-Trên ViDoRe, ColPali đạt 81,3 nDCG@5 so với 58,8 của BiPali trong bảng
-đối chứng của bài gốc. Chênh lệch này ủng hộ việc giữ tương tác ở mức
-token khi xếp hạng trang. Còn để biết hệ thống có trả lời đúng sau khi
-tìm được trang hay không, cần đến các phép đo ở bước tạo sinh~\cite{faysse2025colpali,yu2025visrag}.
+Đối chiếu các tuyên bố kỹ thuật của hai nhóm tác giả với hệ thống số liệu ở Mục~\ref{subsec:quantitative_tables}, có thể khẳng định thực nghiệm đã chứng minh thuyết phục hai luận điểm chính: (i) trên cùng mô hình nền PaliGemma-3B, việc giữ tương tác muộn cấp token trong ColPali nâng điểm trung bình trên ViDoRe từ 58,8 (BiPali đơn vector) lên 81,3 nDCG@5~\cite{faysse2025colpali}; và (ii) việc truyền trực tiếp ảnh trang sang tầng tạo sinh trong VisRAG giúp tăng gấp đôi tỷ lệ trả lời đúng trên nhóm câu hỏi đã tìm đúng trang (từ 32,2\% của TextRAG lên 64,4\% trên InfographicsVQA)~\cite{yu2025visrag}.
 
-\subsubsection{Bố cục bị mất ở bước nào?}
-Mức tăng nDCG@5 trên hình khoa học và infographic cho thấy truy xuất bằng ảnh
-có ích trên ViDoRe. Các ví dụ của VisRAG giúp xác định lỗi cụ thể hơn.
-Trong trường hợp Club Jetty, lỗi nhận dạng tên khiến TextRAG lấy nhầm
-trang. Trong trường hợp LinkedIn, hệ thống tìm đúng trang nhưng gắn tỷ
-lệ với sai vùng do mất quan hệ giữa số và nhãn. Trên biểu đồ Sankey, hai quy trình
-không chênh nhiều về tỷ lệ tìm đúng trang, nhưng chênh rõ về tỷ lệ trả lời
-đúng trong nhóm đã có đúng trang. Các kết quả này giải thích lợi ích của
-việc giữ bố cục trong từng thiết lập. Mức cải thiện còn phụ thuộc loại
-truy vấn, backbone, dữ liệu huấn luyện và tài nguyên~\cite{faysse2025colpali,yu2025visrag}.
+\subsubsection{Phân định vị trí thất thoát bố cục và các khoảng trống đánh giá}
+Sự kết hợp giữa số liệu của ColPali và VisRAG cho phép chỉ rõ thông tin bố cục bị thất thoát ở khâu nào trong chuỗi RAG truyền thống. Ở các ca như tờ rơi ``Club Jetty'', lỗi nhận dạng chữ cách điệu làm hỏng biểu diễn văn bản ngay từ khâu lập chỉ mục khiến bộ truy xuất tìm sai trang. Trong khi đó, ở các ca như bản đồ người dùng ``LinkedIn'' hay phân tích luồng Sankey trên InfographicsVQA (nơi tỷ lệ tìm đúng trang hạng~1 của TextRAG và VisRAG khá sát nhau, 76,9\% so với 79,4\%), sự sụt giảm chất lượng lại xảy ra chủ yếu ở tầng tạo sinh do chuỗi văn bản tuyến tính làm đứt liên kết không gian giữa con số và nhãn vùng.
 
-Với ColPali, nhóm đề xuất so sánh khả năng giữ trang đúng trong top-$k$ sau khi nén, tách riêng trang dày chữ và trang nhiều hình. Với VisRAG, nhóm cố định bộ truy xuất và mô hình sinh, thêm trang nhiễu rồi theo dõi số token thị giác và độ chính xác trên câu hỏi một trang và nhiều trang.
+Tuy vậy, các phép đo công bố trong hai bài báo gốc vẫn để lại ba điểm chưa được kiểm soát đồng thời: (1) ColPali và VisRAG-Ret chưa được đo tốc độ lập chỉ mục và độ trễ truy vấn trên cùng một phần cứng vật lý; (2) sự đảo chiều thứ hạng giữa DocVQA/SlideVQA (ColPali thắng) và InfoVQA/PlotQA (VisRAG-Ret thắng) ở Bảng~\ref{tab:tv2_visrag_mrr} mới dừng ở mức tên bộ dữ liệu chứ chưa tách theo dạng chứng cứ trực quan và ảnh hưởng của nén token pooling trên từng miền; và (3) ColPali mới đánh giá tới bước xếp hạng trang mà chưa đo tác động nối tiếp lên bộ sinh đa trang.
 
-Các số liệu trên được trích hoặc tính lại từ kết quả công bố. Phần sau trình bày phép thử nhóm đề xuất cho kho PDF riêng.
-
-\subsection{Đề xuất kiểm chứng theo kiểu chứng cứ trực quan}
+\subsection{Đề xuất khung kiểm chứng chuẩn hóa theo kiểu chứng cứ trực quan}
 \label{subsec:tv2_protocol}
 
-Do kết quả thay đổi theo bộ dữ liệu (Bảng~\ref{tab:tv2_visrag_mrr}), nhóm đề xuất đánh giá theo loại truy vấn. Với câu hỏi nhiều trang, nhãn cần chỉ đủ các trang chứa số liệu, đơn vị và điều kiện áp dụng. Bảng dưới đây nêu tiêu chí cho từng loại.
+Để khắc phục các điểm chưa đồng nhất nêu trên khi đánh giá hoặc lựa chọn mô hình cho kho PDF thực tế, nhóm xây dựng khung quy trình kiểm chứng chuẩn hóa theo loại chứng cứ trực quan (và trực tiếp triển khai phần lõi truy xuất của quy trình này trên phần cứng thực tế tại Chương~\ref{chap:reproduction}).
 
-\subsubsection{Điều kiện so sánh}
-Dùng chung kho PDF, truy vấn và nhãn trang. TextRAG dùng một cấu hình OCR cố định, còn ColPali và VisRAG-Ret nhận cùng ảnh trang. Ghi lại phiên bản PDF, checkpoint, cấu hình dựng ảnh trang và độ phân giải. Nếu đổi độ phân giải, giữ một cấu hình cố định để đối chiếu. Nếu huấn luyện lại, chia tập theo tài liệu và nhóm phiên bản để tránh trùng bảng giữa hai tập.
-
-Với mỗi truy vấn, lưu mã trang, thứ hạng và điểm trước khi gọi mô hình sinh. So sánh top-$k$ theo cặp để biết trang nào cả hai bộ truy xuất đều tìm thấy, chỉ một bên tìm thấy hoặc cả hai bỏ sót. Khi ước lượng độ biến động bằng lấy mẫu lại, lấy theo tài liệu nếu nhiều truy vấn cùng dùng một nguồn.
+\subsubsection{Chuẩn hóa điều kiện đối sánh và phân loại chứng cứ}
+Mọi cấu hình đối chứng cần chạy trên cùng một tập trang PDF đã loại bỏ trùng lặp, cùng tập truy vấn và cùng giao thức đo phần cứng (cố định độ phân giải dựng ảnh, kích thước lô và tách riêng thời gian nạp mô hình khởi tạo khỏi thời gian lập chỉ mục/truy vấn ở trạng thái ổn định). Thay vì chỉ gộp một điểm trung bình duy nhất, các truy vấn cần được phân tích theo bốn nhóm chứng cứ có đặc tính thị giác khác nhau như tổng hợp tại Bảng~\ref{tab:tv2_protocol_types}.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Đối chứng theo loại chứng cứ trong tài liệu]{Đề xuất phép thử theo loại chứng cứ. Các hàng mô tả tiêu chí đánh giá, chưa phải số liệu thực nghiệm.}
+\caption[Đối chứng theo loại chứng cứ trong tài liệu]{Khung phân loại truy vấn theo kiểu chứng cứ trực quan và tiêu chí kiểm tra tương ứng.}
 \label{tab:tv2_protocol_types}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}P{3.0cm}L L@{}}
 \toprule
-\thead{Kiểu truy vấn} & \thead{Chứng cứ cần gán nhãn} & \thead{Kiểm tra sau truy xuất} \\
+\thead{Kiểu truy vấn} & \thead{Chứng cứ cần gán nhãn} & \thead{Tiêu chí kiểm tra sau truy xuất} \\
 \midrule
-Tên riêng hoặc mã & Trang có đúng thực thể, vùng chứa tên hoặc mã & Cảnh báo nhầm trang cùng chủ đề hoặc tên gần giống \\
-Ô trong bảng & Số trang, hàng, cột và đơn vị & Giá trị phải đi cùng đúng hàng, cột và đơn vị \\
-Biểu đồ & Trục, chú giải và điểm hoặc cột liên quan & Kiểm tra giá trị, xu hướng và phạm vi thời gian \\
-Nhiều trang & Tập mọi trang cần để dựng đáp án & Kiểm tra đủ chứng cứ và cách nối thông tin \\
+Tên riêng hoặc mã & Trang chứa đúng thực thể, vùng tiêu đề hoặc mã hiệu & Kiểm tra hiện tượng nhầm sang trang cùng chủ đề hoặc biểu mẫu cùng mẫu \\
+Ô trong bảng & Mã trang kèm giao điểm hàng, cột và đơn vị tính & Đảm bảo giá trị số trích xuất gắn đúng tiêu đề hàng, cột và đơn vị \\
+Biểu đồ \& đồ thị & Nhãn trục, chú giải màu/nét vẽ và điểm cực trị & Đối chiếu giá trị, xu hướng biến thiên và phạm vi trục đo \\
+Suy luận đa trang & Tập đầy đủ mọi trang cần kết hợp để dựng đáp án & Đo đồng thời Recall tập trang nguồn và khả năng liên kết liên trang \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsubsection{Thí nghiệm cố định mô hình sinh}
-Giữ nguyên mô hình sinh, câu lệnh và cách dựng ảnh trang, chỉ thay các trang do ColPali hoặc VisRAG-Ret trả về. Nếu cả hai tìm đúng trang nhưng đáp án khác nhau, kiểm tra thứ tự, số ảnh và trang nhiễu. Dùng Oracle để đo khi có đúng nguồn. Với câu hỏi một trang, so sánh văn bản OCR và ảnh của cùng trang theo cách phân tích biểu đồ Sankey của VisRAG~\cite{yu2025visrag}.
+\subsubsection{Cô lập lỗi giữa tầng truy xuất và tầng tạo sinh}
+Khi đánh giá quy trình đầu--cuối, cần giữ cố định cùng một mô hình tạo sinh đa phương thức, cùng mẫu câu lệnh (prompt) và chỉ thay đổi danh sách top-$k$ trang đầu vào do từng bộ truy xuất trả về (đặt cạnh mốc cận trên Oracle chỉ cấp đúng các trang chuẩn). Cách thiết kế này cho phép tách rạch ròi ba nhóm lỗi: (i) lỗi truy xuất khi thiếu trang chứa chứng cứ trong top-$k$; (ii) lỗi đọc bố cục khi đã có trang đúng nhưng mô hình gắn sai hàng, cột hoặc nhánh biểu đồ; và (iii) lỗi tính toán/diễn giải khi đọc đúng số liệu nhưng sai đơn vị quy đổi hoặc phép tính (ví dụ ghi mức chênh tuyệt đối 20 tỷ thành 20\%, hoặc trả lời đúng con số 25\% nhưng lại rút nhầm từ số liệu của công ty khác trên trang).
 
-Nhóm phân biệt ba lỗi: tìm sai trang khi thiếu nguồn, đọc sai vùng khi nhầm hàng, cột hoặc chú giải, và tính hoặc diễn giải sai khi đã đọc đúng vùng nhưng nhầm đơn vị hoặc phép tính. Đáp án đúng nhưng thiếu nguồn kiểm chứng được ghi riêng.
-
-\subsubsection{Thí nghiệm với cùng giới hạn bộ nhớ và thời gian}
-Trong cùng giới hạn tài nguyên, có thể so sánh ColPali chưa nén,
-ColPali dùng token pooling và chỉ mục đơn vector. Trước khi đo, ghi
-số trang, kích thước vector, số bit cho mỗi giá trị và dung lượng chỉ mục trên đĩa. Đo riêng thời gian nạp mô hình và khởi tạo chỉ mục để
-chúng không lẫn vào độ trễ của truy vấn khi hệ thống đã chạy ổn định.
-Sau đó, chạy cùng tập câu hỏi và báo cáo Recall, nDCG, độ trễ trung vị
-và độ trễ ở phân vị 95. Một cấu hình vừa bộ nhớ chỉ đáng dùng nếu còn
-giữ được nhóm trang mà người dùng cần.
-
-\subsubsection{Ước tính dung lượng chỉ mục và chi phí MaxSim}
-Với kho 100\,000 trang, nhóm ước tính riêng dung lượng embedding chưa nén theo kích thước vector ở Mục~\ref{subsec:colpali_vs_visrag}. Mỗi thành phần chiếm hai byte. GB tính theo cơ số 10.
+\subsubsection{Phân tích chi phí lưu trữ và cơ chế lọc--xếp hạng hai tầng ở quy mô lớn}
+Trên quy mô kho 100\,000 trang tài liệu (tính ở định dạng 16-bit, 2\,byte mỗi giá trị và quy đổi GB theo cơ số~10 như tại Mục~\ref{subsec:colpali_vs_visrag}), lượng bộ nhớ riêng cho vector biểu diễn chưa nén chênh lệch rất lớn giữa hai kiến trúc:
 \begin{center}
 \begin{tabular}{@{}lr@{}}
 \toprule
-\textbf{Mô hình} & \textbf{Dung lượng embedding} \\
+\textbf{Mô hình truy xuất} & \textbf{Dung lượng vector (100\,000 trang)} \\
 \midrule
-ColPali & 26,368\,GB \\
-VisRAG-Ret & 0,4608\,GB \\
+ColPali ($1030 \times 128 \times 2$\,byte/trang) & 26,368\,GB \\
+VisRAG-Ret ($2304 \times 2$\,byte/trang) & 0,4608\,GB \\
 \bottomrule
 \end{tabular}
 \end{center}
-Khi triển khai, cần tính thêm ảnh, đồ thị tìm kiếm, chỉ mục đảo và mô hình. Nhóm ghi riêng dung lượng trên đĩa, trong RAM và trên GPU.
-
-VisRAG-Ret chọn top-$m$ ứng viên, sau đó ColPali dùng MaxSim để lấy top-$k$ với $k\le m$. Với 16 vector truy vấn và 1030 vector mỗi trang, chấm cả 100\,000 trang cần khoảng 1,648 tỷ tích vô hướng. Chỉ chấm 100 ứng viên thì còn 1,648 triệu. Với chỉ mục đã nén, thay 1030 bằng số vector thực lưu. Khi đo độ trễ toàn hệ thống, cần tính thêm thời gian mã hóa truy vấn, tìm và đọc vector ứng viên, rồi gọi mô hình sinh.
-
-Nếu hai trang cần dùng đứng hạng 20 và 150, chọn $m=100$ chỉ giữ được trang hạng 20. MRR có thể cao dù mô hình sinh thiếu trang hạng 150. Với $m=200$, cả hai được xếp hạng lại nhưng vẫn có thể rơi khỏi top-$k$. Vì vậy, nhóm đo cả Recall ở bước chọn ứng viên và tỷ lệ tìm đủ trang ngay trước khi gọi mô hình sinh.
-
-\subsubsection{Chấm lời giải theo thông tin đã dùng}
-Trong ví dụ doanh thu, đáp án là 25\%. Nếu lấy số liệu của công ty khác mà vẫn trả lời 25\%, mô hình khớp đáp án nhưng dùng sai nguồn. Ghi mức chênh 20 tỷ thành 20\% là lỗi tính toán. Đảo Quý 3 và Quý 4 là lỗi đọc nhãn. Vì vậy, nhóm đối chiếu cả giá trị, quý, đơn vị và trang nguồn khi chấm.
-
-Tiêu chí chấm cần áp dụng giống nhau cho mọi cấu hình. Với câu trả lời
-dạng số, xác định trước mẫu số và cách chuẩn hóa đơn vị. Với câu hỏi
-tìm trang, kiểm tra cả mã tài liệu và số trang, vì nhiều tài liệu có
-thể trùng số trang. Với câu hỏi nhiều trang, báo cáo tỷ lệ tìm đủ nguồn
-và độ chính xác trong nhóm đã tìm đủ nguồn. Tương tự cách đọc Sankey ở
-Hình~\ref{fig:tv2_visrag_sankey}, hai số đo này giúp xác định nên sửa bước
-tìm trang hay bước đọc và tạo đáp án khi thử trên tài liệu của nhóm.
+Nếu tính điểm MaxSim vét cạn cho một truy vấn dài 16 token trên toàn bộ 100\,000 trang của ColPali, hệ thống phải thực hiện $16 \times 1030 \times 100\,000 \approx 1{,}648$ tỷ phép tích vô hướng 128 chiều. Ngược lại, nếu dùng chỉ mục đơn vector gọn nhẹ (như VisRAG-Ret) lọc nhanh $m = 100$ trang ứng viên trước rồi mới chấm lại bằng MaxSim của ColPali (hoặc kết hợp nén token pooling hệ số~3), khối lượng phép tính MaxSim giảm 1\,000 lần xuống chỉ còn khoảng $1{,}648$ triệu tích vô hướng. Khi áp dụng cơ chế hai tầng này cho câu hỏi đa trang, ngưỡng lọc $m$ phải đủ rộng để giữ được toàn bộ các trang thành phần (ví dụ hai trang chứng cứ đứng ở hạng 20 và hạng 150 ở vòng lọc đầu sẽ bị mất một nửa nếu chỉ cắt $m = 100$, dù điểm MRR vòng đầu vẫn cao).
 
 % TV1: Critical verification of UniversalRAG's claims and limitations
 \subsection{Kiểm chứng lập luận và đánh giá phản biện đối với UniversalRAG}
@@ -836,7 +612,7 @@ Khi đối chiếu các tuyên bố của tác giả~\cite{yeo2026universalrag} 
 \begin{enumerate}
     \item Giả định toán học đơn giản hóa nhiều so với dữ liệu thực: Chứng minh lý thuyết về khoảng cách phương thức~\cite{yeo2026universalrag} giả thiết các biến điểm số $X_c$ độc lập nhau, có kỳ vọng bằng 0, cùng tuân theo phân phối sub-Gaussian với phương sai $\sigma^2$ như nhau trên mọi kho, rồi chặn trên bằng bất đẳng thức hợp (union bound). Trong dữ liệu thực, các tài liệu cùng chủ đề có điểm tương đồng tương quan chặt với nhau và phân bố mật độ giữa kho ảnh, bảng và văn bản rất khác nhau. Tương tự, phân tích độ trễ giả sử các kho con có cùng kích thước $N$ và việc truy vấn song song nhiều kho không gây tranh chấp tài nguyên phần cứng.
     \item Độ chính xác định tuyến giảm mạnh trên tập OOD và phụ thuộc nhiều vào GPT-4o: Khi sang 6 tập OOD, độ chính xác của các bộ định tuyến có huấn luyện giảm khoảng 25 điểm phần trăm (Bảng~\ref{tab:universalrag_ood_ensemble}: Qwen3-VL-2B giảm từ 95,81\% xuống 71,29\%; InternVL3.5-1B giảm từ 93,16\% xuống 67,85\%). Nguyên nhân chính là hiện chưa có tập dữ liệu nào do con người gán nhãn phương thức và mức độ chi tiết cho từng câu hỏi~\cite{yeo2026universalrag}. Nhãn huấn luyện được lấy tự động theo nguồn dữ liệu đích của từng tập, còn ở nhiều tập kiểm thử (LVBench, CinePile, WebQA, TriviaQA, VideoRAG), câu hỏi hoặc nhãn mức độ chi tiết đều do GPT-4o viết lại, lọc bớt hoặc phân loại tự động. Cách chuẩn bị dữ liệu như vậy có thể làm câu hỏi mang văn phong gần với mô hình ngôn ngữ lớn, gián tiếp có lợi cho bộ định tuyến dùng prompt.
-    \item Chia quá nhiều mức chi tiết không phải lúc nào cũng tăng điểm và dễ nhầm ở vùng giáp ranh: Trên HotpotQA với GPT-5, khi tăng số mức chi tiết $\#\mathrm{Gn}$ từ 2 lên 3 thì điểm EM giảm nhẹ từ 24,35 xuống 24,20 rồi mới tăng lại ở $\#\mathrm{Gn}=4$~\cite{yeo2026universalrag}. Nguyên nhân là khi chia nhỏ thêm các mức Passage và Section, ranh giới định nghĩa giữa các mức gần nhau trở nên khó phân biệt hơn. Các ca phân tích lỗi trong bài báo cũng cho thấy bộ định tuyến dễ nhầm ở các câu hỏi giáp ranh (chọn No thay vì Paragraph cho câu hỏi về nguồn gốc từ vựng, nhầm Clip sang Image hoặc Video, và thiếu nhánh Image khi câu hỏi cần Paragraph+Image), bên cạnh việc phụ thuộc vào ngưỡng xác suất cố định 0,8 ở bước suy luận đa nhãn.
+    \item Chia quá nhiều mức chi tiết không phải lúc nào cũng tăng điểm và dễ nhầm ở vùng giáp ranh: Trên HotpotQA với GPT-5, khi tăng số mức chi tiết $\#\mathrm{Gn}$ từ 2 lên 3 thì điểm EM giảm nhẹ từ 24,35 xuống 24,20 rồi mới tăng lại ở $\#\mathrm{Gn}=4$~\cite{yeo2026universalrag}. Nguyên nhân là khi chia nhỏ thêm các mức Passage và Section, ranh giới định nghĩa giữa các mức gần nhau trở nên khó phân biệt hơn. Các ca phân tích lỗi trong bài báo cũng cho thấy bộ định tuyến dễ nhầm ở các câu hỏi giáp ranh (chọn không truy xuất \texttt{None} thay vì \texttt{Paragraph} cho câu hỏi về nguồn gốc từ vựng, nhầm \texttt{Clip} sang \texttt{Image} hoặc \texttt{Video}, và thiếu nhánh \texttt{Image} khi câu hỏi cần \texttt{Paragraph+Image}), bên cạnh việc phụ thuộc vào ngưỡng xác suất cố định 0,8 ở bước suy luận đa nhãn.
     \item Chi phí xây dựng hệ thống đa chỉ mục và giới hạn của thiết kế thí nghiệm: Để vận hành UniversalRAG, hệ thống phải lập và bảo trì đồng thời 6 chỉ mục riêng, nạp 3 bộ mã hóa khác nhau (Qwen3-Embedding-4B, VLM2Vec-V2 và biểu diễn vector đặc theo từng hàng của bảng), đồng thời chạy nhiều bước tiền xử lý ngoại tuyến như cắt cảnh video bằng PySceneDetect, lấy mẫu 32 khung hình và sinh mô tả ảnh, lời thoại video để tính điểm kết hợp theo tỷ lệ 0,8/0,2~\cite{yeo2026universalrag}. Phần chi phí lưu trữ và tiền xử lý này không nằm trong phép đo thời gian truy vấn ở Hình~\ref{fig:tv1_universalrag_analysis}b. Ngoài ra, mọi con số thực nghiệm chỉ chạy một lần duy nhất nên không có độ lệch chuẩn để đánh giá mức dao động, và trong bản gốc tồn tại một điểm không khớp nhỏ về điểm trung bình ID của UniversalRAG (GPT-5) giữa bảng kết quả chính (39,26) và bảng tổng hợp OOD (41,68, trùng với điểm của T5Gemma~2 270M). Từ đó có thể thấy UniversalRAG phù hợp nhất khi kho dữ liệu thực sự lớn, trải trên nhiều phương thức và có dùng kết hợp bộ định tuyến (Ensemble) để tránh sụt giảm khi gặp câu hỏi mới.
 \end{enumerate}
 
@@ -847,8 +623,8 @@ Khi đối chiếu các tuyên bố của tác giả~\cite{yeo2026universalrag} 
 Khi đối chiếu các tuyên bố của nhóm tác giả~\cite{tian2025coremmrag} với số liệu tại Mục~\ref{subsubsec:core_mmrag_quant}, có thể khẳng định thực nghiệm đã chứng minh được hai luận điểm cốt lõi trong cùng điều kiện mô hình nền Qwen2-VL-7B: (i) cơ chế đánh giá tương đồng liên hợp giúp giảm rõ rệt xung đột ảnh--chữ (VTKI), nâng tỷ lệ nhận diện đúng bài Wikipedia gốc từ 46,7\% (chỉ chữ) và 45,6\% (chỉ ảnh) lên 50,1\% ở chế độ zero-shot và 57,3\% sau khi tinh chỉnh (Hình~\ref{fig:tv3_core_prki_vtki}); và (ii) cả ba mục tiêu huấn luyện $\mathcal{L}_{\mathrm{PRKI}}$, $\mathcal{L}_{\mathrm{VTKI}}$ và $\mathcal{L}_{\mathrm{SFT}}$ đều đóng góp thực chất vào hiệu năng cuối cùng (Bảng~\ref{tab:core_ablation}), giúp CoRe-MMRAG vượt cấu hình Qwen2-VL-1-Stage thêm 3,5 điểm phần trăm trên \texttt{InfoSeek} và 2,9 điểm trên \texttt{Enc-VQA} ở thiết lập fine-tuned (Bảng~\ref{tab:core_results}). Tuy nhiên, nếu xét chặt chẽ dưới góc độ triển khai và khái quát hóa, bốn hạn chế và đánh đổi sau cần được lưu ý:
 
 \begin{enumerate}
-    \item Đánh đổi độ trễ suy luận 4 bước và chi phí tính toán nhưng thiếu phép đo thực tế: Để hòa giải xung đột, CoRe-MMRAG buộc mô hình thực hiện lần lượt bốn giai đoạn suy luận và đồng thời xử lý ảnh truy vấn cùng 5 ảnh tham chiếu và 5 bài viết Wikipedia trong cửa sổ ngữ cảnh dài (tận dụng ngưỡng 32\,000 token của Qwen2-VL-7B)~\cite{tian2025coremmrag}. Chi phí huấn luyện LoRA cho 30\,000 mẫu cũng tiêu tốn khoảng 10 giờ trên 8 GPU H100. Dù vậy, bài báo không báo cáo thời gian suy luận trung bình mỗi truy vấn hay lượng token sinh thêm so với Qwen2-VL-1-Stage, khiến mức tăng 2,0--3,5 điểm phần trăm chưa được đặt lên bàn cân chi phí--hiệu năng khi triển khai thực tế.
-    \item Giới hạn bởi năng lực đọc ảnh của MLLM nền và thiếu đối chứng đa backbone: Ngay cả ở thiết lập Oracle (cung cấp sẵn đúng bài Wikipedia chứa đáp án), Qwen2-VL-7B cũng chỉ đạt 51,2\% trên \texttt{Enc-VQA} và 57,9\% trên \texttt{InfoSeek} (Bảng~\ref{tab:core_results}). Điều này cho thấy gần một nửa số câu trả lời sai bắt nguồn từ giới hạn đọc hiểu ảnh, nhận diện thực thể tinh và suy luận của chính MLLM nền chứ không riêng gì xung đột tri thức. Hơn nữa, toàn bộ thực nghiệm chính chỉ kiểm chứng trên một MLLM duy nhất (Qwen2-VL-7B), và ngay cả khi có mục tiêu $\mathcal{L}_{\mathrm{PRKI}}$, khả năng bảo toàn tri thức tham số vẫn giảm từ 23,8\% xuống 19,3\% (Hình~\ref{fig:tv3_core_prki_vtki}), tức cơ chế này mới giúp giảm nhẹ mức suy thoái so với 1-Stage (17,6\%) chứ chưa triệt tiêu hoàn toàn PRKI.
-    \item Hiệu ứng trần từ tầng truy xuất ban đầu: Như chính tác giả thừa nhận trong phần hạn chế~\cite{tian2025coremmrag}, hiệu quả của toàn hệ thống phụ thuộc nặng vào bộ truy xuất Eva-CLIP-8B, vốn chỉ đạt Recall@1 = 45,6\% trên \texttt{InfoSeek} và 13,3\% trên \texttt{Enc-VQA} (Recall@5 = 31,3\%). Khi bài viết đúng không xuất hiện trong top-5 ứng viên, quy trình hòa giải 4 bước không có chứng cứ truy xuất đúng từ bên ngoài để khai thác; điều này thể hiện rõ qua việc LLaVA-mR$^2$AG dùng Google Lens (Recall@5 = 62,5\%) đạt tới 55,1\% trên \texttt{Enc-VQA} dù dùng mô hình ngôn ngữ nền cũ hơn là Vicuna-7B.
+    \item Đánh đổi độ trễ suy luận 4 bước và chi phí tính toán nhưng thiếu phép đo thực tế: Để hòa giải xung đột, CoRe-MMRAG buộc mô hình thực hiện lần lượt bốn giai đoạn suy luận và đồng thời xử lý ảnh truy vấn cùng 5 ảnh tham chiếu và 5 bài viết Wikipedia trong cửa sổ ngữ cảnh dài (tận dụng ngưỡng 32\,000 token của Qwen2-VL-7B)~\cite{tian2025coremmrag}. Chi phí huấn luyện LoRA cho 30\,000 mẫu cũng tiêu tốn khoảng 10 giờ trên 8 GPU H100. Dù vậy, bài báo không báo cáo thời gian suy luận trung bình mỗi truy vấn hay lượng token sinh thêm so với Qwen2-VL-1-Stage, khiến mức tăng 2,0--3,5 điểm phần trăm chưa được đối chiếu đầy đủ giữa chi phí và hiệu năng khi triển khai thực tế.
+    \item Giới hạn bởi năng lực đọc ảnh của MLLM nền và thiếu đối chứng đa backbone: Ngay cả ở thiết lập Oracle (cung cấp sẵn đúng bài Wikipedia chứa đáp án), Qwen2-VL-7B cũng chỉ đạt 51,2\% trên \texttt{Enc-VQA} và 57,9\% trên \texttt{InfoSeek} (Bảng~\ref{tab:core_results}). Điều này cho thấy gần một nửa số câu trả lời sai bắt nguồn từ giới hạn đọc hiểu ảnh, phân biệt các thực thể có hình dạng tương tự nhau và suy luận của chính MLLM nền chứ không riêng gì xung đột tri thức. Hơn nữa, toàn bộ thực nghiệm chính chỉ kiểm chứng trên một MLLM duy nhất (Qwen2-VL-7B), và ngay cả khi có mục tiêu $\mathcal{L}_{\mathrm{PRKI}}$, khả năng bảo toàn tri thức tham số vẫn giảm từ 23,8\% xuống 19,3\% (Hình~\ref{fig:tv3_core_prki_vtki}), tức cơ chế này mới giúp giảm nhẹ mức suy thoái so với 1-Stage (17,6\%) chứ chưa triệt tiêu hoàn toàn PRKI.
+    \item Giới hạn trần từ chất lượng của bộ truy xuất ban đầu: Như chính tác giả thừa nhận trong phần hạn chế~\cite{tian2025coremmrag}, hiệu quả của toàn hệ thống phụ thuộc nặng vào bộ truy xuất Eva-CLIP-8B, vốn chỉ đạt Recall@1 = 45,6\% trên \texttt{InfoSeek} và 13,3\% trên \texttt{Enc-VQA} (Recall@5 = 31,3\%). Khi bài viết đúng không xuất hiện trong top-5 ứng viên, quy trình hòa giải 4 bước không có chứng cứ truy xuất đúng từ bên ngoài để khai thác; điều này thể hiện rõ qua việc LLaVA-mR$^2$AG dùng Google Lens (Recall@5 = 62,5\%) đạt tới 55,1\% trên \texttt{Enc-VQA} dù dùng mô hình ngôn ngữ nền cũ hơn là Vicuna-7B.
     \item Phạm vi kiểm chứng hẹp và lưu ý khi đọc mức tăng công bố: Thí nghiệm chỉ dừng lại trên hai tập KB-VQA gắn với kho Wikipedia (trong đó đã loại bỏ các câu hỏi suy luận hai bước của \texttt{Enc-VQA}), chưa kiểm tra tính tổng quát trên tài liệu nhiều trang, bảng biểu hay miền dữ liệu doanh nghiệp ngoài Wikipedia. Bên cạnh đó, mức cải thiện ``5,6\% trên InfoSeek và 9,3\% trên Enc-VQA'' nêu ở phần tóm tắt cần được hiểu theo ngữ cảnh tỷ lệ tăng tương đối so với nền đối chứng trong bài, thay vì nhầm sang chênh lệch điểm tuyệt đối so với Qwen2-VL-1-Stage cùng backbone (+3,5 và +2,9 điểm phần trăm ở chế độ tinh chỉnh).
 \end{enumerate}

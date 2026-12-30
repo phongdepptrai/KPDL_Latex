@@ -1,6 +1,5 @@
 % ==============================================================================
 % Chapter 6: Conclusion, Research Trends, and Open Gaps
-% Owner: Member 2 (TV2)
 % ==============================================================================
 
 \chapter{Kết luận, xu hướng và khoảng trống nghiên cứu}
@@ -9,135 +8,47 @@
 \section{Tổng kết các phát hiện chính của báo cáo}
 \label{sec:conc_summary}
 
-Bài khảo sát Ask in Any Modality phân loại các phương pháp
-Multimodal RAG theo cách truy xuất, kết hợp thông tin, tăng cường ngữ
-cảnh, tạo sinh và huấn luyện~\cite{abootorabi2025ask}. Dựa trên cách phân loại này, nhóm xác định công đoạn mà mỗi công trình tập trung cải thiện. ColPali và VisRAG thay đổi
-cách biểu diễn trang, UniversalRAG chọn kho cần tìm, còn CoRe-MMRAG kiểm
-tra sự nhất quán của thông tin thu được.
+Dựa trên khung phân loại năm thành phần của bài khảo sát Ask in Any Modality~\cite{abootorabi2025ask} (truy xuất, kết hợp thông tin, tăng cường ngữ cảnh, tạo sinh và huấn luyện), báo cáo đã phân tích có hệ thống và kiểm chứng ba chặng xử lý nối tiếp nhau của một hệ thống Multimodal RAG hiện đại: UniversalRAG~\cite{yeo2026universalrag} định tuyến phương thức và mức độ chi tiết ở tầng trước truy xuất; ColPali~\cite{faysse2025colpali} và VisRAG~\cite{yu2025visrag} biểu diễn và đọc hiểu tài liệu dưới dạng ảnh trang ở tầng truy xuất trong kho; cùng CoRe-MMRAG~\cite{tian2025coremmrag} đối soát mâu thuẫn tri thức đa nguồn ở tầng sau truy xuất. Ba nhóm phát hiện cốt lõi được đúc kết như sau:
 
-\subsection{Page-as-Image và bố cục của tài liệu}
-Khi câu hỏi dựa vào hình khoa học hoặc infographic, bộ truy xuất cần giữ
-được những chi tiết gắn với vị trí trên trang. Trên ViDoRe, ColPali đạt
-81,3 nDCG@5 trung bình so với 66,1 của BGE-M3 + OCR. Sau bước tìm trang,
-mô hình sinh vẫn phải đọc đúng nhãn và giá trị. Trong ví dụ LinkedIn của
-VisRAG, cả hai pipeline đều tìm đúng trang. Mô hình sinh đọc ảnh gắn đúng tỷ
-lệ với vùng địa lý, còn mô hình sinh nhận văn bản đã trích xuất chọn nhầm vùng.
-Ví dụ này giải thích vì sao nên chấm riêng thứ hạng của trang đúng và độ
-chính xác của câu trả lời~\cite{faysse2025colpali,yu2025visrag}.
+\subsection{Định tuyến phương thức và mức độ chi tiết (Pre-Retrieval)}
+Khi quản lý đồng thời văn bản, bảng số liệu, hình ảnh và video, việc nhúng toàn bộ dữ liệu vào chung một chỉ mục thống nhất bị cản trở nghiêm trọng bởi hiện tượng Modality Gap (các bộ mã hóa đa phương thức bị thiên lệch tới 85\%--100\% về cụm văn bản khi câu hỏi ở dạng chữ), trong khi chiến lược truy xuất đồng loạt mọi kho (MultiRAG) lại đưa nhiều ngữ cảnh nhiễu làm chất lượng tạo sinh tụt xuống thấp hơn cả khi không truy xuất~\cite{yeo2026universalrag}. Bằng cách tách riêng các kho theo cặp $(\text{phương thức}, \text{mức độ chi tiết})$ và đặt bộ định tuyến đa nhãn nhẹ ở đầu quy trình, UniversalRAG vừa nâng độ phủ truy xuất lên gấp đôi so với nhóm không gian vector chung, vừa cắt giảm đáng kể thời gian tra cứu khi quy mô kho vượt ngưỡng hàng chục triệu mục. Dù vậy, hiệu quả của kiến trúc này gắn chặt với độ chính xác của bước phân loại đầu tiên và đòi hỏi cơ chế kết hợp bộ định tuyến (Ensemble) để tránh suy giảm khi chuyển sang miền câu hỏi ngoài phân phối.
 
-ColPali dùng khoảng 1030 vector 128 chiều mỗi trang để so khớp theo token.
-VisRAG-Ret lưu một vector 2304 chiều, phù hợp với cách tìm kiếm thông
-thường trên chỉ mục vector. Trong phép đối chiếu sáu bộ dữ liệu, VisRAG-Ret
-có MRR@10 trung bình cao hơn, còn ColPali dẫn trên DocVQA và SlideVQA.
-Với kho có nhiều bảng chữ nhỏ, nên kiểm tra xem lợi ích của việc so khớp
-từng vùng có đáng với chi phí lưu trữ và độ trễ hay không. Nếu bộ nhớ giới
-hạn số trang có thể lưu trong chỉ mục, biểu diễn đơn vector cho phép mở rộng
-kho hoặc dành thêm tài nguyên cho bước đọc trang~\cite{faysse2025colpali,yu2025visrag}.
+\subsection{Biểu diễn Page-as-Image và đánh đổi đơn vector -- đa vector}
+Đối với tài liệu PDF giàu biểu đồ, bảng nhiều cột và bố cục đồ họa, cả số liệu công bố lẫn thực nghiệm tái hiện độc lập của nhóm trên 300 trang ViDoRe (Chương~\ref{chap:reproduction}) đều xác nhận hai lợi ích rõ rệt của hướng tiếp cận Page-as-Image: loại bỏ hoàn toàn nút thắt thời gian của khâu nhận dạng OCR ngoại tuyến (giúp lập chỉ mục nhanh gấp 3,9 đến 7,4 lần trên cùng phần cứng RTX~3090) và ngăn chặn hiện tượng đứt gãy cấu trúc không gian giữa số liệu với nhãn trục/tiêu đề bảng (vốn làm mô hình vector đặc \texttt{BGE-M3} tụt xuống thấp hơn cả khớp từ khóa \texttt{BM25} trên các trang biểu mẫu quét nhiễu của \texttt{DocVQA}).
 
-\subsection{Định tuyến theo phương thức và mức độ chi tiết}
-Với kho chứa văn bản, bảng, ảnh và video, UniversalRAG chọn loại dữ liệu
-và mức chi tiết phù hợp trước khi xếp hạng. Câu hỏi về một sự kiện ngắn
-có thể dẫn đến kho clip, còn câu hỏi về bố cục của báo cáo có thể cần cả
-tài liệu. Trong thí nghiệm của nhóm tác giả, UniversalRAG tự chọn kho và đạt kết quả gần mức Oracle, tức là trường hợp hệ thống được chỉ sẵn kho phù hợp. Khi chuyển sang miền dữ liệu mới, nếu UniversalRAG chọn nhầm kho, bộ truy xuất sẽ bỏ sót nguồn chứa câu trả lời ngay từ đầu~\cite{yeo2026universalrag}.
+Bên trong hướng tiếp cận thị giác, phép đối sánh giữa VisRAG-Ret và ColPali cho thấy một quy luật đánh đổi nhất quán theo mật độ chi tiết trên trang:
+\begin{itemize}
+    \item Biểu diễn đơn vector của VisRAG-Ret chỉ tốn 4,5\,KiB/trang (nhẹ hơn ColPali khoảng 57 lần), tương thích trực tiếp với chỉ mục ANN chuẩn và đạt chất lượng truy xuất ngang ngửa hoặc nhỉnh hơn nhẹ so với đa vector trên các trang đồ thị và infographic có bố cục tổng thể rõ ràng (\texttt{InfoVQA}, \texttt{ArXivQA}, \texttt{PlotQA}); đồng thời mô hình sinh đa ảnh VisRAG-Gen giúp tăng gấp đôi tỷ lệ trả lời đúng so với đọc văn bản OCR trên nhóm câu hỏi đã tìm đúng trang~\cite{yu2025visrag}.
+    \item Ngược lại, trên các trang văn bản hành chính và báo cáo tài chính dày chữ nhỏ hoặc nhiều bảng biểu (\texttt{DocVQA}, \texttt{SlideVQA}), tương tác muộn MaxSim cấp mảnh ảnh của ColPali vượt trội hơn hẳn đơn vector (vượt $+16{,}85$ điểm nDCG@5 trên tập \texttt{DocVQA} trong thực nghiệm Chương~\ref{chap:reproduction}), kèm khả năng minh giải trực tiếp vùng bằng chứng qua bản đồ nhiệt~\cite{faysse2025colpali}. Kỹ thuật gom cụm phân cấp \texttt{Token Pooling} hệ số~3 cho phép giảm 66,7\% dung lượng chỉ mục đa vector mà vẫn bảo toàn 97,8\%--99,0\% chất lượng truy xuất tổng hợp.
+\end{itemize}
 
-\subsection{Xử lý xung đột tri thức (Knowledge Inconsistency)}
-Thông tin lấy từ kho có thể khác với điều mô hình đã học. Ngay trong
-cùng tập kết quả, ảnh và văn bản cũng có thể chỉ đến hai thực thể khác
-nhau. CoRe-MMRAG xử lý hai dạng xung đột này, PRKI và VTKI, bằng cách
-đối soát thông tin qua nhiều bước. Trong ví dụ máy bay, hệ thống phải
-nhận đúng máy bay trong ảnh rồi đối chiếu mốc thời gian với nguồn đã
-truy xuất. Nếu kết quả tìm kiếm thiếu thông tin cần thiết, bước đối soát
-cũng thiếu cơ sở để xác nhận câu trả lời~\cite{tian2025coremmrag}.
-
-Một tỷ lệ sai có thể bắt nguồn từ việc chọn nhầm kho, lấy nhầm trang hoặc đọc nhầm ô. Để xác định nguyên nhân, nhóm ghi lại kho đã chọn, các trang truy xuất và trang được dùng để trả lời. Mỗi kết quả được đối chiếu với bộ dữ liệu và độ đo của công đoạn tương ứng.
+\subsection{Hòa giải mâu thuẫn tri thức đa nguồn ở tầng Post-Retrieval}
+Ngay cả khi đã thu được danh sách ứng viên từ kho ngoài, mô hình ngôn ngữ đa phương thức vẫn đối mặt đồng thời với sự lệch pha giữa kênh ảnh và kênh chữ trong quá trình xếp hạng lại (VTKI) cũng như sự xung đột giữa tài liệu truy xuất với kiến thức lưu trong tham số mô hình (PRKI). Quy trình bốn giai đoạn kết hợp tự huấn luyện ba mục tiêu ($\mathcal{L}_{\mathrm{PRKI}}$, $\mathcal{L}_{\mathrm{VTKI}}$, $\mathcal{L}_{\mathrm{SFT}}$) của CoRe-MMRAG~\cite{tian2025coremmrag} chứng minh rằng việc tách mốc tham chiếu nội tại trước khi tiếp xúc ngữ cảnh ngoài và đánh giá tương đồng liên hợp ảnh--chữ giúp cải thiện ổn định độ chính xác trên cả chế độ zero-shot lẫn tinh chỉnh. Tuy nhiên, kiến trúc này phải đánh đổi bằng độ trễ suy luận tuần tự bốn bước trên cửa sổ ngữ cảnh dài và vẫn bị giới hạn trực tiếp bởi chất lượng của bộ truy xuất ban đầu cũng như khả năng phân biệt chi tiết các thực thể gần giống nhau của MLLM nền.
 
 \section{Các xu hướng nghiên cứu chủ đạo}
 \label{sec:conc_trends}
 
-\subsection{Mô hình nền VLM (Backbone VLM)}
-Trên ViDoRe, ColQwen2 dùng Qwen2-VL đạt 86,6 nDCG@5, tăng 5,3 điểm so
-với mức 81,3 của ColPali tham chiếu theo Bảng 7. ColQwen2 dùng chiến
-lược huấn luyện tương tự và giới hạn số patch ở 768 để giữ mức bộ nhớ
-gần cấu hình tham chiếu. Kết quả cho thấy Late Interaction có thể thích
-ứng với một backbone khác. Vì số patch cũng thay đổi, phép so sánh này
-chưa tách được phần cải thiện do riêng backbone~\cite{faysse2025colpali}.
+\subsection{Mô hình nền thị giác--ngôn ngữ hỗ trợ độ phân giải động}
+Chất lượng của các bộ truy xuất và bộ hòa giải thị giác gắn liền với sự tiến bộ của mô hình nền VLM. Trên bộ chuẩn ViDoRe, việc chuyển từ PaliGemma-3B (khung ảnh cố định $448\times448$) sang Qwen2-VL hỗ trợ độ phân giải động theo tỷ lệ khung hình gốc giúp biến thể ColQwen2 (giới hạn 768 patch/trang) tăng thêm 5,3 điểm lên mức 86,6 nDCG@5 (Bảng~\ref{tab:tv2_ablation})~\cite{faysse2025colpali}. Xu hướng sử dụng các VLM thế hệ mới có bộ mã hóa thị giác bảo toàn tỷ lệ khung hình tự nhiên giúp cải thiện trực tiếp khả năng đọc chữ in nhỏ trên trang khổ dọc hoặc bảng rộng nhiều cột mà không cần tăng tuyến tính số lượng vector lưu trữ.
 
-Khả năng đọc chữ nội tại của VLM có thể giúp bộ truy xuất tìm trang theo tên biểu đồ dù mô hình sinh chưa đọc rõ các số trên trục. Với chữ nhỏ, bản quét mờ hoặc tài liệu ở ngôn ngữ khác, cần kiểm tra xem ảnh ở độ phân giải đang dùng có đủ rõ để nối từng giá trị với trục và chú giải hay không.
-
-\subsection{RAG trong không gian thị giác từ truy xuất đến tạo sinh}
-VisRAG giữ ảnh từ bước lập chỉ mục đến lúc cấp ngữ cảnh cho mô hình sinh.
-Câu trả lời vẫn có thể ở dạng văn bản. Lợi ích của cách làm này là mô hình sinh nhìn được nhãn, hàng, cột và vị trí các thành phần trong bố cục gốc.
-VLM đa ảnh còn cho phép đối chiếu nội dung từ nhiều trang trong cùng một lượt xử lý~\cite{yu2025visrag}.
-
-Với câu hỏi về một ô bảng nhỏ, mô hình sinh có thể đọc thêm ảnh cắt quanh ô. Ảnh và embedding cần đi kèm mã tài liệu, số trang để người đọc kiểm tra tiêu đề cột và đơn vị trên bản gốc. Khi thử cách này, nhóm đo tỷ lệ đọc đúng ô và thời gian trả lời.
+\subsection{Quy trình RAG thuần thị giác khép kín và truy xuất lai hai tầng}
+Thay vì tách rời bộ truy xuất văn bản với bộ sinh đa phương thức, các hệ thống mới chuyển dịch mạnh sang quy trình giữ nguyên biểu diễn hình ảnh xuyên suốt từ khâu lập chỉ mục đến khâu cấp ngữ cảnh đa trang cho VLM tạo sinh như trong VisRAG~\cite{yu2025visrag}. Song song đó, để dung hòa bài toán chi phí lưu trữ ở quy mô triệu trang, kiến trúc truy xuất hai tầng (dùng vector gộp gọn nhẹ lọc nhanh tập ứng viên bằng ANN, sau đó chấm điểm tương tác muộn cấp patch hoặc cấp vùng cắt quanh bảng biểu để xếp hạng lại chính xác hơn và trích dẫn tọa độ nguồn) đang trở thành hướng thiết kế thực tiễn hơn so với việc dùng đơn lẻ một cơ chế biểu diễn.
 
 \section{Các khoảng trống nghiên cứu còn tồn tại}
 \label{sec:conc_gaps}
 
-\subsection{Nén chỉ mục đa vector ở quy mô lớn}
+\subsection{Nén chỉ mục đa vector bảo toàn chi tiết chữ nhỏ ở quy mô lớn}
+Mặc dù gom cụm phân cấp hệ số~3 giảm được hai phần ba số lượng vector mỗi trang với mức hao hụt trung bình rất nhỏ, cả số liệu bài báo gốc (trên tập Shift Project~\cite{faysse2025colpali}) lẫn thực nghiệm tái hiện ở Chương~\ref{chap:reproduction} (trên tập \texttt{DocVQA}) đều cho thấy mức suy giảm tập trung rõ hơn ở các trang biểu mẫu dày chữ nhỏ, nơi các mảnh ảnh chứa một mã số hoặc một ô tỷ lệ quan trọng dễ bị gộp lẫn vào vùng lân cận. Việc kết hợp lượng tử hóa tích (product quantization), lược bỏ các token nền ít thông tin dựa trên mức độ nổi bật thị giác (visual saliency pruning) và đánh giá riêng độ trễ phân vị 95 trên các kho hàng chục triệu trang vẫn là bài toán kỹ thuật còn bỏ ngỏ.
 
-Khi mỗi trang có hơn một nghìn vector, việc tăng số trang kéo theo nhu
-cầu lưu trữ lớn. Token pooling có thể gộp các vùng lặp, chẳng hạn phần nền.
-Vấn đề khó hơn là giữ lại vùng nhỏ có thông tin cần thiết, như một ô ghi
-tỷ lệ trong bảng. Ở hệ số 3, ColPali giữ được 97,8\% điểm trung bình,
-nhưng kết quả trên các trang dày chữ của Shift giảm rõ hơn~\cite{faysse2025colpali}.
+\subsection{Suy luận đa trang, đa bước và chống nhiễu ngữ cảnh thị giác}
+Nhiều câu hỏi nghiệp vụ thực tế đòi hỏi lấy số liệu ở một trang, tra cứu định nghĩa hoặc đơn vị quy đổi ở một trang khác rồi mới thực hiện phép tính tổng hợp. Kết quả tại Bảng~\ref{tab:tv2_gen} cho thấy các VLM đa ảnh như MiniCPM-V~2.6 và GPT-4o cải thiện điểm trung bình khi mở rộng từ top-1 lên top-3 trang, nhưng trên một số tập biểu đồ đơn trang (như PlotQA), việc đưa thêm trang ứng viên lại gây nhiễu làm giảm độ chính xác~\cite{yu2025visrag}. Mặt khác, khung hòa giải xung đột bốn bước của CoRe-MMRAG hiện mới được kiểm chứng trên các cặp ảnh--bài viết Wikipedia đơn bước~\cite{tian2025coremmrag}, chưa mở rộng sang bài toán đối soát mâu thuẫn xuyên nhiều trang PDF dài hoặc nhiều bảng biểu tài chính có độ trễ suy luận giới hạn.
 
-Khi thử các hệ số gộp khác nhau, nên báo cáo riêng nhóm câu hỏi về biểu
-đồ và nhóm câu hỏi về bảng chữ nhỏ. Với mỗi cấu hình, đối chiếu nDCG,
-Recall và số trang đúng rơi khỏi danh sách ứng viên với mức giảm dung
-lượng. Độ trễ ở phân vị 95 và tốc độ bổ sung trang mới cũng cần được đo.
-Cách này giúp phát hiện cấu hình tiết kiệm bộ nhớ nhưng bỏ sót trang mà
-người dùng thường cần đọc, dù điểm trung bình trên cả kho chỉ giảm nhẹ.
+\subsection{Định vị đoạn chứng cứ theo thời gian trên dữ liệu video dài}
+Ở tầng định tuyến của UniversalRAG~\cite{yeo2026universalrag}, việc phân tách hai mức độ chi tiết \texttt{Clip} (đoạn ngắn dưới vài phút cắt theo chuyển cảnh) và \texttt{Video} (lấy mẫu đều 32 khung hình trên toàn bộ video) mới giải quyết bước chọn kho lưu trữ. Trong thực tế, các đoạn cắt tự động theo chuyển cảnh có thể làm đứt mạch một diễn biến liên tục, còn lấy mẫu thưa trên video dài hàng giờ vẫn dễ bỏ lọt khoảnh khắc chứa chứng cứ hoặc không đối chiếu được hai sự kiện cách xa nhau trên trục thời gian. Do đó, kết hợp định tuyến mức độ chi tiết với cơ chế định vị mốc thời gian chính xác (temporal grounding) có chi phí tính toán hợp lý vẫn là khoảng trống lớn trong RAG cho video dài.
 
-\subsection{Suy luận đa trang và đa bước (Multi-page \& Multi-hop Reasoning)}
-
-Một số câu hỏi phải lấy số liệu ở một trang, tìm đơn vị ở trang khác rồi
-mới tính được đáp án. Tìm được trang chứa số liệu mới hoàn thành một phần
-bài toán. Khi gán nhãn, nên ghi đủ các trang cần dùng và kiểm tra xem mô
-hình có nối đúng thông tin giữa chúng hay không. Kiểm tra nguồn bên cạnh
-đáp án cũng giúp nhận ra những trường hợp câu trả lời tình cờ đúng.
-
-Trên các bộ dữ liệu của VisRAG, cấu hình đa ảnh cải thiện kết quả trung
-bình từ top-1 đến top-3, với mức thay đổi khác nhau theo từng tập như
-Bảng 3 cho thấy. Một cách đo ảnh hưởng của nhiễu là giữ nguyên các trang
-đúng rồi thay đổi trang bổ sung, thứ tự và độ phân giải ảnh. Với từng cấu hình, nhóm có thể so sánh thời gian sinh, độ chính xác và khả năng dẫn đúng trang
-mà mô hình đã dùng để suy luận~\cite{yu2025visrag}.
-
-\subsection{Định vị đoạn chứng cứ theo thời gian trên video dài}
-
-Định vị theo thời gian (Temporal Grounding) xác định đoạn video chứa thông tin cần để trả lời.
-Clip ngắn giúp khoanh vùng sự kiện nhưng dễ bỏ mất diễn biến ngay trước
-hoặc sau mốc đó. Cửa sổ dài giữ thêm bối cảnh và tốn nhiều tài nguyên hơn
-khi chấm điểm hoặc đưa vào mô hình. UniversalRAG minh họa cách chọn giữa
-clip và video ở tầng định tuyến. Việc chọn đúng kho vẫn để lại bài toán
-tìm chính xác đoạn chứa chứng cứ~\cite{yeo2026universalrag}.
-
-Một thử nghiệm có thể tách bước tìm video hoặc cụm clip khỏi bước định
-vị đoạn. Bước đầu được chấm theo tỷ lệ tìm thấy video đúng. Bước sau
-được chấm theo mức trùng khớp với khoảng thời gian đã gán nhãn, cùng chi
-phí xử lý mỗi giờ video. Nếu câu hỏi cần đối chiếu hai sự kiện cách xa
-nhau, cần tìm được cả hai mốc, tương tự yêu cầu tìm đủ các trang bằng
-chứng trong một tài liệu dài.
-
-\subsection{Chuyển miền sang tài liệu tiếng Việt và bản quét}
-
-ViDoRe và sáu bộ dữ liệu của VisRAG giúp chọn cấu hình ban đầu cho PDF tiếng Việt. Con dấu che tên đơn vị là vấn đề chất lượng ảnh, còn đơn vị tính nằm ngoài bảng là vấn đề bố cục. Nên báo cáo riêng kết quả cho bản quét, PDF tạo từ máy và tài liệu nhiều bảng.
-
-Giữ nguyên trang nguồn rồi thử tên đầy đủ, tên tắt và cách gõ thiếu dấu để đo ảnh hưởng của truy vấn. Với mã biểu mẫu, chấm theo từng ký tự. Với truy vấn theo chủ đề, chấp nhận trang khác nếu đủ thông tin để trả lời.
-
-Để đo ảnh hưởng của chất lượng bản quét, giữ nguyên PDF, trang và truy
-vấn, sau đó so sánh ảnh gốc với ảnh bị giảm độ phân giải hoặc nghiêng nhẹ.
-Với ColPali, theo dõi thứ hạng trang đúng và các vùng đạt điểm MaxSim cao.
-Với VisRAG, trước hết cấp đúng trang trong điều kiện Oracle, rồi chạy lại
-với các trang do bộ truy xuất chọn. Nếu accuracy trong điều kiện Oracle
-giảm, mô hình sinh gặp khó ngay cả khi đã nhận đúng ảnh trang. Nếu Oracle ổn
-định nhưng Recall giảm, vấn đề nằm ở đầu vào hoặc cách khớp của bộ truy xuất~\cite{faysse2025colpali,yu2025visrag}.
-
-Một chữ số hoặc đơn vị đọc sai trong bảng công nợ có thể làm thay đổi
-câu trả lời, dù loại lỗi này ít xuất hiện trong tập kiểm thử. Vì thế nên
-ghi riêng tỷ lệ tìm đúng trang, đọc đúng giá trị và dẫn đúng nguồn.
-Khi thử nén chỉ mục hoặc giảm số ảnh, có thể đối chiếu các lỗi mới với
-dung lượng và thời gian tiết kiệm được. Các thí nghiệm ColPali và VisRAG
-là cơ sở để nhóm chọn cấu hình thử nghiệm ban đầu~\cite{faysse2025colpali,yu2025visrag}.
-
-Khi đánh giá toàn bộ hệ thống, nhóm đối chiếu đáp án với kho, trang hoặc đoạn video đã truy xuất. Từ đó có thể xác định mức cải thiện đến từ tìm đúng nguồn hay đọc đúng nội dung, rồi cân nhắc lợi ích ấy với bộ nhớ và thời gian xử lý cho từng loại câu hỏi.
+\subsection{Chuyển miền sang tài liệu tiếng Việt, bản quét thực tế và chuẩn hóa truy vấn mở}
+Cuối cùng, hai thách thức lớn cần được giải quyết khi đưa các phương pháp Multimodal RAG vào ứng dụng trong nước là độ lệch ngôn ngữ--chất lượng ảnh và tính chất của truy vấn tìm kiếm:
+\begin{itemize}
+    \item Độ lệch miền trên tài liệu tiếng Việt và bản quét hành chính: Các mô hình như ColPali và VisRAG-Ret hiện chủ yếu được huấn luyện trên tài liệu tiếng Anh (và một phần nhỏ tiếng Pháp). Văn bản hành chính, hóa đơn và báo cáo công nợ tiếng Việt trong thực tế thường là bản quét nghiêng, mờ, có dấu thanh điệu nhỏ dễ nhòe ở độ phân giải $448\times448$, hoặc có con dấu đỏ đóng đè lên vùng chữ và đơn vị tính trong bảng. Việc xây dựng bộ chuẩn đánh giá tài liệu trực quan tiếng Việt tách riêng bản PDF gốc kỹ thuật số với bản quét thực tế là bước cần thiết để kiểm định độ bền của biểu diễn Page-as-Image.
+    \item Khoảng cách giữa câu hỏi VQA có sẵn trang và truy vấn tìm kiếm mở: Như thực nghiệm phân tích lỗi ở Mục~\ref{subsec:repro_case_studies} đã chỉ ra, nhiều câu hỏi người dùng trong hội thoại nhiều lượt hoặc chuyển thể từ VQA thường thiếu thông tin định danh tài liệu (chẳng hạn chỉ hỏi tiêu đề hoặc ngày tháng ở đầu trang mà không nêu tên văn bản). Phát triển các cơ chế viết lại và làm giàu truy vấn đa phương thức (query rewriting / decontextualization) gắn chặt với bộ định tuyến trước truy xuất sẽ giúp thu hẹp đáng kể nhóm lỗi thất bại chung này trên các kho tài liệu doanh nghiệp quy mô lớn.
+\end{itemize}
