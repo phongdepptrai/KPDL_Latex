@@ -1,6 +1,5 @@
 % ==============================================================================
-% Chapter 3: Deep-Dive Mechanism Analysis and Method Comparison (Clean Skeleton)
-% Target total length: ~14-16 pages (Core technical chapter of the report)
+% Chapter 3: Deep-Dive Mechanism Analysis and Method Comparison
 % ==============================================================================
 
 \chapter{Phân tích cơ chế và so sánh các phương pháp tiêu biểu}
@@ -8,7 +7,7 @@
 
 Chương này phân tích bốn công trình kỹ thuật trọng tâm theo trình tự xử lý một truy vấn trong hệ thống Multimodal RAG thay vì trình bày tách rời từng bài báo. Cụ thể, Mục~\ref{sec:method_universalrag} khảo sát tầng trước truy xuất (Pre-Retrieval) với cơ chế định tuyến chọn phương thức và mức độ chi tiết của UniversalRAG~\cite{yeo2026universalrag}. Tiếp theo, Mục~\ref{sec:method_vision_doc} đặt ColPali~\cite{faysse2025colpali} và VisRAG~\cite{yu2025visrag} trong thế đối sánh trực tiếp cho bài toán truy xuất và đọc hiểu tài liệu dưới dạng ảnh trang. Sau khi thu được tập ngữ cảnh, Mục~\ref{sec:method_coremmrag} trình bày quy trình bốn bước kiểm chứng và xử lý mâu thuẫn tri thức của CoRe-MMRAG~\cite{tian2025coremmrag} ở tầng sau truy xuất (Post-Retrieval). Cuối cùng, Mục~\ref{sec:method_integration} tổng hợp độ phức tạp tính toán và thảo luận khả năng ghép nối các phương pháp trên thành một quy trình hoàn chỉnh.
 
-% Subsections split across team members for parallel drafting
+% Core technical sections along the three-stage processing pipeline
 \input{chapters/03_1_universalrag}
 \input{chapters/03_2_vision_doc_rag}
 \input{chapters/03_3_core_mmrag}

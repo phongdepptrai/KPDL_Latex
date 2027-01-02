@@ -1,12 +1,9 @@
 % ==============================================================================
-% Chapter 2: Background and Related Work Positioning (Clean Skeleton)
-% Owner: Member 3 (TV3) | Target length: ~4.5-5 pages
+% Chapter 2: Background and Related Work Positioning
 % ==============================================================================
 
 \chapter{Tổng quan lĩnh vực và định vị các hướng tiếp cận nền tảng}
 \label{chap:background}
-
-\draftnote[TV3]{Chương 2 dài khoảng 4.5--5 trang. Mục tiêu trọng tâm theo yêu cầu môn học: khái quát các hướng tiếp cận nền tảng, phân tích ưu/nhược điểm và định vị rõ các nghiên cứu nhóm đi sâu ở Chương 3 nằm ở nhánh nào trên bản đồ Multimodal RAG.}
 
 Trước khi phân tích sâu các phương pháp trọng tâm ở Chương~3, chương này xây dựng bức tranh tổng quan có hệ thống về lĩnh vực Multimodal RAG nhằm làm rõ nền tảng kỹ thuật và khoảng trống nghiên cứu hiện nay. Nội dung chương được tổ chức theo ba phần nối tiếp nhau: Mục~\ref{sec:bg_taxonomy} trình bày khung phân loại năm thành phần của một hệ thống Multimodal RAG hiện đại; Mục~\ref{sec:bg_baselines} tổng hợp và phân tích ưu, nhược điểm của ba hướng tiếp cận nền tảng trước nhóm công trình nghiên cứu chính; cuối cùng, Mục~\ref{sec:bg_positioning} định vị rõ ba nhánh kỹ thuật mà báo cáo lựa chọn đi sâu trên bản đồ phân loại chung.
 
@@ -14,12 +11,9 @@ Trước khi phân tích sâu các phương pháp trọng tâm ở Chương~3, c
 \section{Hệ thống phân loại (Taxonomy) Multimodal RAG}
 \label{sec:bg_taxonomy}
 
-\draftnote[TV3]{Tổng hợp khung phân loại 5 thành phần từ bài Survey \texttt{\textbackslash cite\{abootorabi2025ask\}} (khảo sát hơn 100 công trình). Viết cô đọng theo 5 tiểu mục dưới đây, giữ đúng thuật ngữ chuẩn đã chốt.}
-
 Dựa trên bài khảo sát Ask in Any Modality của Abootorabi và cộng sự~\cite{abootorabi2025ask} -- công trình tổng hợp hơn 100 nghiên cứu tiêu biểu gần đây về RAG đa phương thức -- các kỹ thuật cốt lõi trong lĩnh vực có thể được hệ thống hóa theo năm thành phần dọc theo quy trình xử lý: chiến lược truy xuất, cơ chế kết hợp thông tin, kỹ thuật tăng cường ngữ cảnh, kỹ thuật tạo sinh và chiến lược huấn luyện. Năm tiểu mục dưới đây tóm lược có chọn lọc đặc điểm của từng thành phần nhằm tạo khung tham chiếu thống nhất cho toàn bộ báo cáo.
 
 \subsection{Chiến lược truy xuất (Retrieval Strategies)}
-\draftnote[TV3]{Trình bày 5 nhánh truy xuất theo phương thức: Text-centric (BM25, BGE-M3, ColBERT), Vision-centric (CLIP, VQA4CIR), Video-centric (VideoRAG, T-Mass), Audio-centric (WavRAG, SpeechRAG) và Document Retrieval (ColPali, ColQwen2, M3DocVQA).}
 
 Trong hệ thống Multimodal RAG, bước truy xuất đảm nhiệm việc mã hóa truy vấn và kho dữ liệu đa phương thức vào không gian biểu diễn phù hợp, sau đó tìm kiếm nhanh các ứng viên liên quan dựa trên độ tương đồng (thường tăng tốc bằng các biến thể tìm kiếm tích vô hướng cực đại -- MIPS hoặc chấm điểm MaxSim)~\cite{abootorabi2025ask}. Khảo sát của Abootorabi và cộng sự~\cite{abootorabi2025ask} phân chia các chiến lược truy xuất theo đặc thù phương thức dữ liệu thành năm nhánh chính:
 
@@ -38,7 +32,6 @@ Trong hệ thống Multimodal RAG, bước truy xuất đảm nhiệm việc mã
 Sau bước truy xuất ban đầu, nhiều hệ thống bổ sung giai đoạn xếp hạng lại và lọc ứng viên (Re-ranking \& Filtering) dựa trên kết hợp điểm tương đồng đa phương thức hoặc khai thác mẫu âm khó (hard negative mining) nhằm loại bỏ tài liệu nhiễu trước khi chuyển sang tầng kết hợp thông tin~\cite{abootorabi2025ask}.
 
 \subsection{Cơ chế kết hợp thông tin (Fusion Mechanisms)}
-\draftnote[TV3]{Trình bày 3 nhóm kỹ thuật kết hợp: Score Fusion \& Alignment, Attention/Cross-attention Mechanisms, và Unified Frameworks \& Projections.}
 
 Sau khi truy xuất được các ứng viên từ nhiều nguồn khác nhau, tầng kết hợp có nhiệm vụ căn chỉnh và dung hòa biểu diễn giữa các phương thức không đồng nhất nhằm tạo ra ngữ cảnh nhất quán cho mô hình tạo sinh~\cite{abootorabi2025ask}. Theo khung phân loại của Abootorabi và cộng sự~\cite{abootorabi2025ask}, các kỹ thuật kết hợp được chia thành ba nhóm chính:
 
@@ -51,7 +44,6 @@ Sau khi truy xuất được các ứng viên từ nhiều nguồn khác nhau, t
 \end{itemize}
 
 \subsection{Kỹ thuật tăng cường ngữ cảnh (Augmentation Techniques)}
-\draftnote[TV3]{Trình bày 2 hướng chính: Context Enrichment và Adaptive/Iterative Retrieval, nêu đánh đổi về độ trễ và tích lũy nhiễu.}
 
 Các hệ thống RAG cơ bản thường chỉ truy xuất một bước duy nhất rồi chuyển thẳng kết quả sang mô hình tạo sinh, dễ dẫn đến thiếu ngữ cảnh hoặc dư thừa thông tin không liên quan. Nhóm kỹ thuật tăng cường ngữ cảnh khắc phục hạn chế này bằng cách tinh chỉnh và điều phối quá trình truy xuất trước khi sinh câu trả lời theo hai hướng chính~\cite{abootorabi2025ask}:
 
@@ -64,7 +56,6 @@ Các hệ thống RAG cơ bản thường chỉ truy xuất một bước duy nh
 Tuy cải thiện đáng kể chất lượng ngữ cảnh đầu vào, các kỹ thuật này đi kèm hai đánh đổi quan trọng: độ trễ suy luận tăng lên do phải thực hiện nhiều vòng truy xuất, viết lại truy vấn hoặc gọi thêm bước lập kế hoạch; đồng thời tiềm ẩn nguy cơ tích lũy nhiễu, khi việc mở rộng quá mức hoặc sai lệch ở vòng truy xuất đầu có thể lan truyền sang các bước sau và làm suy giảm độ tin cậy của câu trả lời cuối cùng~\cite{abootorabi2025ask}.
 
 \subsection{Kỹ thuật tạo sinh (Generation Techniques)}
-\draftnote[TV3]{Trình bày 5 hướng: In-Context Learning, Reasoning (CoT, Chain/Tree of RAG), Instruction Tuning, Source Attribution và Agentic Generation.}
 
 Ở chặng cuối của quy trình, tầng tạo sinh có nhiệm vụ chuyển hóa tập bằng chứng đa phương thức sau truy xuất và kết hợp thành câu trả lời mạch lạc, trung thực với nguồn dữ liệu. Theo phân loại của Abootorabi và cộng sự~\cite{abootorabi2025ask}, các kỹ thuật tạo sinh trong Multimodal RAG tập trung vào năm hướng chính:
 
@@ -81,7 +72,6 @@ Tuy cải thiện đáng kể chất lượng ngữ cảnh đầu vào, các k�
 \end{itemize}
 
 \subsection{Chiến lược huấn luyện (Training Strategies)}
-\draftnote[TV3]{Trình bày Alignment (Contrastive Learning), Robustness trước nhiễu và các hàm mất mát phổ biến (InfoNCE, Contrastive, Cross-Entropy, Triplet Loss).}
 
 Quá trình huấn luyện các hệ thống Multimodal RAG thường được tổ chức theo nhiều giai đoạn: tiền huấn luyện (pretraining) trên các tập dữ liệu ghép cặp quy mô lớn để hình thành liên kết liên phương thức, sau đó tinh chỉnh (fine-tuning) nhằm thích ứng với mục tiêu của từng tác vụ đích (downstream tasks) như hỏi đáp trực quan hay sinh chú thích ảnh~\cite{abootorabi2025ask}. Các chiến lược huấn luyện tiêu biểu tập trung vào ba khía cạnh sau:
 
@@ -90,31 +80,27 @@ Quá trình huấn luyện các hệ thống Multimodal RAG thường được t
 
     \item Tăng cường khả năng chống nhiễu (Robustness): Nhằm hạn chế suy giảm hiệu năng khi bộ truy xuất trả về tài liệu nhiễu hoặc lệch phương thức, nhóm phương pháp này chủ động đưa nhiễu vào dữ liệu huấn luyện để mô hình học cách chọn lọc thông tin cốt lõi. Tiêu biểu gồm MORE và RagVL (đưa thêm mẫu không liên quan hoặc mẫu âm khó vào quá trình huấn luyện), RA-BLIP (lọc tri thức giảm nhiễu) và RA-CM3 (áp dụng loại bỏ ngẫu nhiên token truy vấn -- Query Dropout để điều chuẩn chống quá khớp)~\cite{abootorabi2025ask}.
 
-    \item Các hàm mất mát phổ biến (Loss Functions): Tùy từng giai đoạn huấn luyện, các hệ thống thường kết hợp bốn nhóm hàm mất mát chính~\cite{abootorabi2025ask}: InfoNCE được dùng rộng rãi trong học tương phản đa phương thức để tối ưu xác suất phân biệt cặp dương trong tập ứng viên; Contrastive Loss giúp căn chỉnh biểu diễn truy vấn với tri thức liên quan (như trong REVEAL); Triplet Loss học cấu trúc khoảng cách trên bộ ba gồm mẫu gốc, mẫu đúng và mẫu âm (anchor--positive--negative); và Cross-Entropy đóng vai trò hàm mục tiêu chuẩn ở giai đoạn tinh chỉnh sinh câu trả lời cho các tác vụ đích.
+    \item Các hàm mất mát phổ biến (Loss Functions): Tùy từng giai đoạn huấn luyện, các hệ thống thường kết hợp bốn nhóm hàm mất mát chính~\cite{abootorabi2025ask}. Cụ thể, InfoNCE được dùng rộng rãi trong học tương phản đa phương thức để tối ưu xác suất phân biệt cặp dương trong tập ứng viên, còn Contrastive Loss giúp căn chỉnh trực tiếp biểu diễn truy vấn với tri thức liên quan (như trong REVEAL). Bên cạnh đó, Triplet Loss học cấu trúc khoảng cách trên bộ ba gồm mẫu gốc, mẫu đúng và mẫu âm (anchor--positive--negative), trong khi Cross-Entropy đóng vai trò hàm mục tiêu chuẩn ở giai đoạn tinh chỉnh sinh câu trả lời cho các tác vụ đích.
 \end{itemize}
 
 % ------------------------------------------------------------------------------
 \section{Các hướng tiếp cận nền tảng trước nhóm bài báo trọng tâm}
 \label{sec:bg_baselines}
 
-\draftnote[TV3]{Nhóm các phương pháp nền tảng thành 3 hướng đối chứng trực tiếp với 4 bài báo ở Chương 3. Mỗi hướng trình bày rõ: cách làm, ưu điểm, nhược điểm và dẫn chứng số liệu cụ thể từ bài báo.}
-
 Để làm rõ động lực thiết kế của bốn công trình trọng tâm ở Chương~3, mục này tổng hợp các phương pháp Multimodal RAG nền tảng đi trước thành ba hướng tiếp cận chính. Với mỗi hướng, báo cáo phân tích cơ chế vận hành, ưu điểm, hạn chế cốt lõi cùng dẫn chứng định lượng từ thực nghiệm, sau đó đối chiếu tổng hợp tại Bảng~\ref{tab:baseline_comparison}.
 
 \subsection{Hướng 1: Chuyển đổi tài liệu về văn bản (OCR/Captioning \mbox{TextRAG})}
-\draftnote[TV3]{Mô tả cách làm (Unstructured, PPOCR, VLM Captioner + BM25/BGE-M3/NV-Embed-v2). Phân tích nút thắt tốc độ tiền xử lý (7.22\,s/trang trong ColPali), lỗi lan truyền OCR (bge-large thua BM25 trên văn bản OCR nhiễu trong VisRAG, Bảng 2) và thất thoát bố cục/biểu đồ.}
 
 Hướng tiếp cận truyền thống nhất trong xử lý tài liệu đa phương thức là chuyển đổi toàn bộ nội dung phi văn bản về dạng văn bản thuần túy để tận dụng trực tiếp hạ tầng TextRAG sẵn có~\cite{abootorabi2025ask}. Một quy trình điển hình gồm nhiều khâu nối tiếp: công cụ phân tích bố cục (như Unstructured) tách trang tài liệu thành các vùng chữ, bảng và hình ảnh; mô-đun nhận dạng ký tự quang học (như PPOCR) trích xuất văn bản; mô hình ngôn ngữ thị giác đóng vai trò sinh chú thích (VLM Captioner) mô tả biểu đồ hoặc hình vẽ; cuối cùng, toàn bộ văn bản tổng hợp được lập chỉ mục và tìm kiếm bằng các bộ truy xuất văn bản như BM25, BGE-M3 hoặc NV-Embed-v2~\cite{faysse2025colpali,yu2025visrag}. Ưu điểm chính của hướng này là dễ triển khai nhờ các công cụ tìm kiếm văn bản phổ biến và ổn định, dung lượng chỉ mục nhỏ và đạt độ chính xác tốt trên các tài liệu thiên về chữ thuần túy (chẳng hạn cấu hình Unstructured + OCR + BGE-M3 đạt 91,1 nDCG@5 trên tập Healthcare của ViDoRe~\cite{faysse2025colpali}).
 
-Tuy nhiên, khi áp dụng lên các tài liệu giàu yếu tố thị giác như báo cáo khoa học, bảng biểu phức tạp hay infographic, pipeline chuyển đổi sang văn bản bộc lộ ba hạn chế cốt lõi:
+Tuy nhiên, khi áp dụng lên các tài liệu giàu yếu tố thị giác như báo cáo khoa học, bảng biểu phức tạp hay infographic, quy trình chuyển đổi sang văn bản bộc lộ ba hạn chế cốt lõi:
 \begin{itemize}
     \item Nút thắt tốc độ tiền xử lý: Chuỗi tác vụ phân tách bố cục, chạy OCR và sinh chú thích tiêu tốn khoảng 7,22\,s/trang trong thiết lập thực nghiệm của ColPali~\cite{faysse2025colpali}, tạo gánh nặng lớn về thời gian khi lập chỉ mục kho tài liệu quy mô lớn.
-    \item Lỗi lan truyền từ OCR: Sai sót ở khâu nhận dạng ký tự (trên chữ cách điệu, bảng nhiều cột hoặc ảnh kém nét) truyền thẳng sang tầng truy xuất mà không thể khắc phục ở các bước sau. Thực nghiệm trong bài báo gốc VisRAG~\cite{yu2025visrag} cho thấy trên văn bản OCR bị nhiễu, bộ truy xuất vector đặc \texttt{bge-large} bị suy giảm chất lượng rõ rệt đến mức thấp hơn cả phương pháp khớp từ khóa truyền thống BM25.
+    \item Lỗi lan truyền từ OCR: Sai sót ở khâu nhận dạng ký tự (trên chữ cách điệu, bảng nhiều cột hoặc ảnh kém nét) truyền thẳng sang tầng truy xuất mà không thể khắc phục ở các bước sau. Thực nghiệm trong bài báo gốc VisRAG~\cite{yu2025visrag} cho thấy trên văn bản OCR bị nhiễu, bộ truy xuất vector đặc bge-large bị suy giảm chất lượng rõ rệt đến mức thấp hơn cả phương pháp khớp từ khóa truyền thống BM25.
     \item Thất thoát bố cục và ngữ cảnh thị giác: Việc tuyến tính hóa trang tài liệu thành chuỗi văn bản làm mất quan hệ không gian, cấu trúc hàng--cột và chi tiết trên đồ thị. Ngay cả khi bổ sung mô-đun sinh chú thích ảnh, cấu hình Unstructured + Captioning + BGE-M3 trong ColPali cũng chỉ đạt 67,0 nDCG@5 trên ViDoRe, tăng không đáng kể so với mức 66,1 của cấu hình chỉ dùng OCR~\cite{faysse2025colpali}.
 \end{itemize}
 
 \subsection{Hướng 2: Không gian biểu diễn thống nhất (Unified Embedding Space)}
-\draftnote[TV3]{Mô tả CLIP~\texttt{\textbackslash cite\{radford2021clip\}}, SigLIP~\texttt{\textbackslash cite\{zhai2023siglip\}}, UniIR, GME, VLM2Vec-V2. Phân tích 2 nhược điểm: (1) Modality Gap (UniversalRAG); (2) Biểu diễn tổng hợp đơn vector yếu trên trang nhiều chữ và không căn chỉnh từng patch (ColSigLIP thất bại ở 2.5--3.2 nDCG@5).}
 
 Nhằm tránh chi phí tiền xử lý và lỗi lan truyền từ các khâu chuyển đổi trung gian như OCR hay ASR, hướng tiếp cận thứ hai mã hóa trực tiếp dữ liệu từ nhiều phương thức (văn bản, hình ảnh, video) vào cùng một không gian vector chung để tìm kiếm chéo bằng độ tương đồng~\cite{abootorabi2025ask}. Hướng này phát triển từ các mô hình học tương phản ảnh--văn bản như CLIP~\cite{radford2021clip} và SigLIP~\cite{zhai2023siglip}, sau đó được mở rộng sang các bộ truy xuất đa phương thức thống nhất như UniIR, GME và VLM2Vec-V2~\cite{abootorabi2025ask,yeo2026universalrag}. Ưu điểm chính của cách làm này là chỉ cần xây dựng và duy trì một chỉ mục chung duy nhất, đồng thời tiết kiệm dung lượng lưu trữ khi mỗi đối tượng được biểu diễn bằng một vector.
 
@@ -125,17 +111,16 @@ Tuy nhiên, khi mã hóa dữ liệu thuộc nhiều phương thức và mức �
 \end{itemize}
 
 \subsection{Hướng 3: Truy xuất toàn bộ và giải quyết xung đột đơn phương thức}
-\draftnote[TV3]{Mô tả Retrieve-from-All (MultiRAG, MORE) gây chi phí cao và nhiễu kéo tụt chất lượng tạo sinh (UniversalRAG, Bảng 1), cùng giới hạn của các phương pháp giải xung đột thuần văn bản khi gặp mâu thuẫn ảnh--văn bản--tham số (CoRe-MMRAG).}
 
 Khi không xác định trước được đáp án nằm ở phương thức nào, nhiều hệ thống áp dụng chiến lược truy xuất toàn bộ (Retrieve-from-All): tìm kiếm đồng thời trên tất cả các kho dữ liệu rồi gom toàn bộ kết quả vào ngữ cảnh đầu vào của mô hình sinh (như MultiRAG hay cơ chế ghép đa phương thức trong MORE~\cite{abootorabi2025ask}). Ở tầng hậu truy xuất, các giải pháp kiểm soát mâu thuẫn tri thức trước đây lại chủ yếu kế thừa từ RAG thuần văn bản. Ưu điểm của hướng này là thiết kế điều phối đơn giản (không cần xây dựng bộ định tuyến trước truy xuất) và đạt độ phủ rộng khi truy vấn liên quan tới nhiều nguồn dữ liệu khác nhau.
 
 Tuy vậy, khi vận hành trên các kho đa phương thức quy mô lớn và nhiều nguồn tín hiệu đan xen, hướng tiếp cận này bộc lộ hai hạn chế lớn:
 \begin{itemize}
-    \item Chi phí tính toán cao và nhiễu ngữ cảnh kéo tụt chất lượng tạo sinh: Việc truy vấn đồng loạt mọi kho rồi ghép thêm nhiều tài liệu không liên quan vào cửa sổ ngữ cảnh vừa làm tăng mạnh độ trễ và chi phí suy luận, vừa khiến mô hình sinh bị phân tán bởi thông tin nhiễu~\cite{abootorabi2025ask}. Số liệu thực nghiệm trong UniversalRAG~\cite{yeo2026universalrag} (tổng hợp tại Bảng~\ref{tab:universalrag_results} ở Chương~4) cho thấy cấu hình MultiRAG (truy xuất trên toàn bộ các kho) chỉ đạt điểm trung bình 34,07 trên tập cùng phân phối, thậm chí thấp hơn cả cấu hình không truy xuất Naïve (35,59).
-    \item Hạn chế của các cơ chế xử lý xung đột thuần văn bản trước mâu thuẫn đa nguồn: Các phương pháp giải quyết xung đột trong TextRAG chỉ xét mâu thuẫn hai chiều giữa tri thức nội tại của mô hình và đoạn văn bản truy xuất, nên chưa xử lý được bài toán ba chiều giữa hình ảnh đầu vào, văn bản truy xuất và tri thức nội tại trong MLLM~\cite{tian2025coremmrag,abootorabi2025ask}. Khi đoạn văn truy xuất mô tả nhầm thực thể khác với nội dung trong ảnh (xung đột VTKI) hoặc chứa thông tin trái ngược với tri thức tham số sẵn có (xung đột PRKI), mô hình dễ bị kéo lệch theo ngữ cảnh nhiễu hoặc trả lời theo kiến thức cũ lưu trong bộ trọng số~\cite{tian2025coremmrag}.
+    \item Chi phí tính toán cao và nhiễu ngữ cảnh làm suy giảm chất lượng tạo sinh: Việc truy vấn đồng loạt mọi kho rồi ghép thêm nhiều tài liệu không liên quan vào cửa sổ ngữ cảnh vừa làm tăng mạnh độ trễ và chi phí suy luận, vừa khiến mô hình sinh bị phân tán bởi thông tin nhiễu~\cite{abootorabi2025ask}. Số liệu thực nghiệm trong UniversalRAG~\cite{yeo2026universalrag} (tổng hợp tại Bảng~\ref{tab:universalrag_results} ở Chương~4) cho thấy cấu hình MultiRAG (truy xuất trên toàn bộ các kho) chỉ đạt điểm trung bình 34,07 trên tập cùng phân phối, thậm chí thấp hơn cả cấu hình không truy xuất Naïve (35,59).
+    \item Hạn chế của các cơ chế xử lý xung đột thuần văn bản trước mâu thuẫn đa nguồn: Các phương pháp giải quyết xung đột trong TextRAG chỉ xét mâu thuẫn hai chiều giữa tri thức nội tại của mô hình và đoạn văn bản truy xuất, nên chưa xử lý được bài toán ba chiều giữa hình ảnh đầu vào, văn bản truy xuất và tri thức nội tại trong MLLM~\cite{tian2025coremmrag,abootorabi2025ask}. Khi đoạn văn truy xuất mô tả nhầm thực thể khác với nội dung trong ảnh (xung đột VTKI) hoặc chứa thông tin trái ngược với tri thức tham số sẵn có (xung đột PRKI), mô hình dễ bị dẫn lệch theo ngữ cảnh nhiễu hoặc trả lời theo kiến thức cũ lưu trong bộ trọng số~\cite{tian2025coremmrag}.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption[Tổng hợp ưu, nhược điểm của các hướng tiếp cận nền tảng]{Tổng hợp ưu điểm, nhược điểm của các hướng tiếp cận nền tảng và khoảng trống dẫn tới nhóm phương pháp phân tích.}
@@ -145,9 +130,9 @@ Tuy vậy, khi vận hành trên các kho đa phương thức quy mô lớn và 
 \toprule
 \thead{Hướng tiếp cận} & \thead{Ưu điểm chính} & \thead{Hạn chế cốt lõi} & \thead{Bài báo khắc phục} \\
 \midrule
-Hướng 1: Pipeline OCR/Captioning TextRAG &
+Hướng 1: Quy trình OCR/Captioning TextRAG &
 Tận dụng hệ sinh thái TextRAG sẵn có; chỉ mục gọn; hiệu quả cao trên tài liệu thiên về chữ thuần túy. &
-Tiền xử lý chậm (7,22\,s/trang); lỗi lan truyền từ OCR (\texttt{bge-large} thua BM25 khi OCR nhiễu); mất bố cục, bảng biểu và đồ thị. &
+Tiền xử lý chậm (7,22\,s/trang); lỗi lan truyền từ OCR (bge-large thua BM25 khi OCR nhiễu); mất bố cục, bảng biểu và đồ thị. &
 ColPali~\cite{faysse2025colpali},\newline VisRAG~\cite{yu2025visrag} \\
 Hướng 2: Không gian biểu diễn thống nhất &
 Kiến trúc gọn với một chỉ mục chung; bỏ qua khâu OCR/ASR trung gian; tiết kiệm bộ nhớ khi nén thành đơn vector. &
@@ -162,14 +147,13 @@ UniversalRAG~\cite{yeo2026universalrag},\newline CoRe-MMRAG~\cite{tian2025coremm
 \end{table}
 
 % ------------------------------------------------------------------------------
+\FloatBarrier
 \section{Định vị phạm vi nghiên cứu của báo cáo trên bản đồ Taxonomy}
 \label{sec:bg_positioning}
 
-\draftnote[TV3]{Vẽ/chèn sơ đồ cây phân nhánh Taxonomy đánh dấu 3 nhánh trọng tâm mà nhóm chọn đi sâu (Adaptive Routing $\rightarrow$ Vision-Space Document Retrieval \& Generation $\rightarrow$ Cross-Source Knowledge Reconciliation) và giải thích lý do lựa chọn 3 nhánh này.}
-
 Dựa trên khung phân loại năm thành phần của Abootorabi và cộng sự~\cite{abootorabi2025ask} (Mục~\ref{sec:bg_taxonomy}) cùng các khoảng trống của ba hướng tiếp cận nền tảng (Mục~\ref{sec:bg_baselines}), Hình~\ref{fig:bg_taxonomy_map} định vị rõ ba nhánh kỹ thuật trọng tâm mà báo cáo lựa chọn đi sâu. Thay vì khảo sát dàn trải mọi nhánh theo từng phương thức riêng lẻ (như âm thanh hay tác nhân điều khiển giao diện), nhóm tập trung vào ba nhánh nối tiếp nhau theo chuỗi xử lý đầu--cuối của một hệ thống Multimodal RAG hiện đại:
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 % Local high-contrast, color-distinct palette for Figure 2.1
 \definecolor{taxrootbd}{HTML}{334155}
@@ -215,7 +199,7 @@ Dựa trên khung phân loại năm thành phần của Abootorabi và cộng s�
         line width=0.75pt, align=left,
         text width=5.0cm, inner sep=4.5pt, minimum height=0.72cm,
         font=\scriptsize,
-        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+        execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
     },
     subhl/.style={
         rectangle, rounded corners=3pt,
@@ -223,7 +207,7 @@ Dựa trên khung phân loại năm thành phần của Abootorabi và cộng s�
         line width=1.05pt, align=left,
         text width=5.0cm, inner sep=4.5pt, minimum height=0.72cm,
         font=\scriptsize\bfseries,
-        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+        execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
     },
     pillar/.style={
         rectangle, rounded corners=4pt,
@@ -332,7 +316,7 @@ Dựa trên khung phân loại năm thành phần của Abootorabi và cộng s�
 Việc lựa chọn ba nhánh này xuất phát trực tiếp từ các giới hạn đã phân tích tại Mục~\ref{sec:bg_baselines} và bảo đảm tính liên kết xuyên suốt quy trình xử lý:
 \begin{itemize}
     \item Nhánh 1 -- Định tuyến thích nghi (Adaptive Routing, thuộc nhóm Augmentation): Đại diện là UniversalRAG~\cite{yeo2026universalrag}. Nhánh này giải quyết trực tiếp hai nút thắt ở tầng trước truy xuất là hiện tượng Modality Gap của không gian vector chung (Hướng~2) và chi phí, nhiễu ngữ cảnh của chiến lược truy xuất toàn bộ (Hướng~3).
-    \item Nhánh 2 -- Truy xuất và tạo sinh tài liệu trong không gian thị giác (Vision-Space Document RAG, giao thoa giữa Document Retrieval và Score Fusion \& Alignment): Đại diện là ColPali~\cite{faysse2025colpali} và VisRAG~\cite{yu2025visrag}. Nhánh này khắc phục tận gốc nút thắt tốc độ, lỗi OCR và mất bố cục của pipeline chuyển đổi văn bản (Hướng~1), đồng thời cho phép đối chứng trực tiếp hai thiết kế đa vector (tương tác muộn) và đơn vector trên cùng bài toán tài liệu trực quan.
+    \item Nhánh 2 -- Truy xuất và tạo sinh tài liệu trong không gian thị giác (Vision-Space Document RAG, giao thoa giữa Document Retrieval và Score Fusion \& Alignment): Đại diện là ColPali~\cite{faysse2025colpali} và VisRAG~\cite{yu2025visrag}. Nhánh này khắc phục tận gốc nút thắt tốc độ, lỗi OCR và mất bố cục của quy trình chuyển đổi văn bản (Hướng~1), đồng thời cho phép đối chứng trực tiếp hai thiết kế đa vector (tương tác muộn) và đơn vector trên cùng bài toán tài liệu trực quan.
     \item Nhánh 3 -- Hòa giải xung đột tri thức đa nguồn (Cross-Source Knowledge Reconciliation, giao thoa giữa Reasoning / Instruction Tuning và Robustness): Đại diện là CoRe-MMRAG~\cite{tian2025coremmrag}. Nhánh này lấp khoảng trống ở tầng sau truy xuất của Hướng~3, nơi các cơ chế xử lý xung đột thuần văn bản không giải quyết được mâu thuẫn đồng thời giữa hình ảnh, văn bản truy xuất và tri thức nội tại (PRKI và VTKI).
 \end{itemize}
 

@@ -7,7 +7,7 @@
 
 Sau khi bộ định tuyến xác định đúng kho dữ liệu cần tra cứu, hệ thống phải tìm ra các trang chứa thông tin trả lời và đọc hiểu nội dung trên đó. Đối với tài liệu PDF giàu bảng biểu và hình vẽ, cả ColPali~\cite{faysse2025colpali} lẫn VisRAG~\cite{yu2025visrag} đều bỏ qua chuỗi trích xuất văn bản qua OCR để làm việc trực tiếp trên ảnh chụp từng trang. Sự khác biệt cốt lõi nằm ở cách nén biểu diễn và phạm vi của quy trình: ColPali lưu hàng nghìn vector cục bộ cho mỗi trang để đối khớp chi tiết từng từ khóa truy vấn với từng vùng ảnh, trong khi VisRAG nén mỗi trang thành một vector duy nhất ở khâu truy xuất (VisRAG-Ret) và kết hợp trực tiếp với mô hình ngôn ngữ thị giác đọc ảnh đa trang ở khâu tạo sinh (VisRAG-Gen).
 
-\subsection{Page-as-Image trong truy xuất tài liệu PDF}
+\subsection{Biểu diễn trang tài liệu dưới dạng ảnh (Page-as-Image)}
 \label{subsec:vision_paradigm}
 
 Trong các tài liệu PDF chuyên môn, bố cục không gian đóng vai trò quyết định để diễn giải đúng ý nghĩa số liệu: một ô giá trị trong bảng chỉ có nghĩa khi đặt đúng giao điểm giữa tiêu đề hàng, tiêu đề cột và đơn vị đo; tương tự, độ cao của một cột trên biểu đồ phải được đọc kèm nhãn trục và bảng chú giải màu sắc. Theo hướng tiếp cận biểu diễn trang dưới dạng ảnh (Page-as-Image), ColPali và VisRAG dựng toàn bộ mỗi trang PDF thành một ảnh RGB rồi đưa thẳng vào bộ mã hóa thị giác--ngôn ngữ, nhờ đó bảo toàn nguyên vẹn cấu trúc trình bày cho cả bước tìm kiếm lẫn bước sinh câu trả lời~\cite{faysse2025colpali,yu2025visrag}.
@@ -24,16 +24,16 @@ Một hệ thống TextRAG truyền thống thường phải ghép nối nhiều
 
 Ngoài ra, việc tách bạch hai chặng truy xuất và tạo sinh giúp khoanh vùng lỗi rõ ràng hơn khi đánh giá hệ thống: nếu danh sách top-$k$ trang lấy ra không chứa trang có biểu đồ doanh thu thì lỗi thuộc về bộ truy xuất; ngược lại, nếu đã lấy đúng trang nhưng mô hình lại gắn nhầm số liệu giữa hai quý thì lỗi nằm ở bước đọc ảnh của mô hình tạo sinh. Cách phân tách này tiếp tục được sử dụng khi phân tích thực nghiệm VisRAG ở Chương~\ref{chap:experiments}.
 
-\subsection{ColPali với Multi-vector Embeddings và Late Interaction}
+\subsection{ColPali: Biểu diễn đa vector và tương tác muộn (Multi-vector \& Late Interaction)}
 \label{subsec:colpali}
 
 \subsubsection{Kiến trúc mô hình và luồng xử lý}
 
 ColPali xây dựng bộ truy xuất đa vector dựa trên mô hình ngôn ngữ thị giác PaliGemma-3B bằng cách gắn thêm một lớp chiếu tuyến tính (projection layer) ở đầu ra để nén trạng thái ẩn của mỗi token về không gian 128 chiều chuẩn hóa $L_2$. Ở giai đoạn lập chỉ mục, mỗi trang tài liệu được lưu dưới dạng một tập hợp nhiều vector tương ứng với từng vùng mảnh ảnh (patch); khi có truy vấn, câu hỏi văn bản cũng được mã hóa thành một dãy vector token trong cùng không gian 128 chiều đó~\cite{faysse2025colpali}.
 
-Trong cấu hình chuẩn của bài báo, ảnh trang PDF được đưa về kích thước $448\times448$ pixel và chia thành lưới $32\times32$ patch, tạo ra $1024$ token thị giác qua bộ mã hóa SigLIP. Mô hình ngôn ngữ Gemma-2B tiếp nhận chuỗi $1024$ token ảnh này cùng các token của mẫu câu lệnh (prompt ``Describe the image.''), sau đó chiếu xuống thành khoảng $1030\times128$ giá trị số thực cho mỗi trang. Do mỗi token ảnh vẫn giữ nguyên chỉ số vị trí trên lưới $32\times32$, hệ thống có thể ánh xạ ngược điểm tương đồng về đúng tọa độ trên trang gốc và lưu kèm mã tài liệu, số thứ tự trang trong chỉ mục~\cite{faysse2025colpali}.
+Trong cấu hình chuẩn của bài báo, ảnh trang PDF được đưa về kích thước $448\times448$ pixel và chia thành lưới $32\times32$ patch, tạo ra $1\,024$ token thị giác qua bộ mã hóa SigLIP. Mô hình ngôn ngữ Gemma-2B tiếp nhận chuỗi $1\,024$ token ảnh này cùng các token của mẫu câu lệnh (prompt ``Describe the image.''), sau đó chiếu xuống thành khoảng $1\,030\times128$ giá trị số thực cho mỗi trang. Do mỗi token ảnh vẫn giữ nguyên chỉ số vị trí trên lưới $32\times32$, hệ thống có thể ánh xạ ngược điểm tương đồng về đúng tọa độ trên trang gốc và lưu kèm mã tài liệu, số thứ tự trang trong chỉ mục~\cite{faysse2025colpali}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/colpali-pipeline.png}
     \caption[Quy trình truy xuất truyền thống và ColPali]{Lập chỉ mục ngoại tuyến và truy vấn trực tuyến trong quy trình truyền thống và ColPali. Nguồn:~\cite{faysse2025colpali}.}
@@ -42,7 +42,7 @@ Trong cấu hình chuẩn của bài báo, ảnh trang PDF được đưa về k
 
 Hình~\ref{fig:tv2_colpali_pipeline} đối chiếu sự khác biệt về luồng xử lý ngoại tuyến và trực tuyến giữa TextRAG và ColPali. Khi bổ sung tài liệu mới vào kho, ColPali chỉ cần dựng ảnh và chạy một lượt suy luận qua VLM cho các trang mới nếu giữ nguyên checkpoint và độ phân giải. Tuy nhiên, nếu thay đổi phiên bản mô hình hoặc kích thước lưới ảnh thì toàn bộ chỉ mục phải được mã hóa lại để bảo đảm tính đồng nhất của không gian vector. Ở chiều truy vấn, ColPali nối thêm 5 token đặc biệt \texttt{<unused0>} vào sau câu hỏi trước khi đưa qua mô hình; tương tự cơ chế mở rộng truy vấn (query expansion) trong ColBERT~\cite{khattab2020colbert}, các token đệm này đóng vai trò vùng nhớ ngữ cảnh bổ sung giúp điều chỉnh trọng số ngữ nghĩa của câu hỏi~\cite{faysse2025colpali}.
 
-\subsubsection{Toán tử Late Interaction (MaxSim) và hàm mất mát tương phản}
+\subsubsection{Toán tử tương tác muộn (Late Interaction -- MaxSim) và hàm mất mát tương phản}
 
 Gọi $\mathbf{q}_i \in \mathbb{R}^{128}$ là vector biểu diễn của token truy vấn thứ $i$ ($i = 1, \dots, N_q$) và $\mathbf{d}_j \in \mathbb{R}^{128}$ là vector biểu diễn thứ $j$ của trang tài liệu ($j = 1, \dots, N_d$). Điểm liên quan giữa truy vấn $q$ và trang $d$ được tính bằng toán tử tương tác muộn MaxSim kế thừa từ ColBERT~\cite{khattab2020colbert,faysse2025colpali}:
 \begin{equation}
@@ -71,27 +71,28 @@ Khi tồn tại một mẫu âm trong lô được chấm điểm cao hơn trang
 
 \subsubsection{Đọc bản đồ nhiệt tương đồng của truy vấn}
 
-Nhờ giữ nguyên ánh xạ giữa $1024$ vector ảnh với lưới $32\times32$ patch, tích vô hướng $\langle\mathbf{q}_i,\mathbf{d}_j\rangle$ của bất kỳ token truy vấn nào cũng có thể được vẽ chồng lên ảnh trang gốc dưới dạng bản đồ nhiệt để kiểm tra vùng kích hoạt. Trên Hình~\ref{fig:tv2_colpali_heatmap}, token ``\texttt{hour}'' trong câu hỏi tạo ra các vùng tương đồng nổi bật ngay tại từ ``Hourly'' trên tiêu đề biểu đồ cũng như dãy số chỉ giờ dọc theo trục hoành; trong một ví dụ khác ở phụ lục bài báo gốc, token ``Kazakhstan'' còn kích hoạt mạnh tại vùng nhãn ``Kashagan'' (tên một mỏ dầu lớn tại Kazakhstan), cho thấy biểu diễn cấp patch thừa hưởng được cả tri thức liên kết thực thể của mô hình ngôn ngữ thị giác~\cite{faysse2025colpali}.
+Nhờ giữ nguyên ánh xạ giữa $1\,024$ vector ảnh với lưới $32\times32$ patch, tích vô hướng $\langle\mathbf{q}_i,\mathbf{d}_j\rangle$ của bất kỳ token truy vấn nào cũng có thể được vẽ chồng lên ảnh trang gốc dưới dạng bản đồ nhiệt để kiểm tra vùng kích hoạt. Trên Hình~\ref{fig:tv2_colpali_heatmap}, token ``hour'' trong câu hỏi tạo ra các vùng tương đồng nổi bật ngay tại từ ``Hourly'' trên tiêu đề biểu đồ cũng như dãy số chỉ giờ dọc theo trục hoành. Trong một ví dụ khác ở phụ lục bài báo gốc, token ``Kazakhstan'' còn kích hoạt mạnh tại vùng nhãn ``Kashagan'' (tên một mỏ dầu lớn tại Kazakhstan), cho thấy biểu diễn cấp patch thừa hưởng được cả tri thức liên kết thực thể của mô hình ngôn ngữ thị giác~\cite{faysse2025colpali}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.72\textwidth]{figures/tv2/colpali-heatmap.png}
-    \caption[Bản đồ nhiệt tương đồng của token hour]{Bản đồ nhiệt tương đồng (similarity heatmap) của token ``\texttt{hour}''. Nguồn:~\cite{faysse2025colpali}.}
+    \caption[Bản đồ nhiệt tương đồng của token ``hour'']{Bản đồ nhiệt tương đồng (similarity heatmap) của token ``hour''. Nguồn:~\cite{faysse2025colpali}.}
     \label{fig:tv2_colpali_heatmap}
 \end{figure}
 
 Bản đồ nhiệt giúp giải thích minh bạch lý do một trang tài liệu được bộ truy xuất xếp hạng cao, song vẫn cần phân biệt rõ giữa định vị vùng liên quan và suy luận ra đáp án cuối cùng: để trả lời chính xác khung giờ có tổng sản lượng điện đạt đỉnh trên Hình~\ref{fig:tv2_colpali_heatmap}, mô hình tạo sinh phía sau vẫn phải tự xác định cột chồng cao nhất rồi dóng thẳng xuống trục hoành.
 
-\subsection{VisRAG với Single-vector Embeddings và End-to-End RAG}
+\FloatBarrier
+\subsection{VisRAG: Biểu diễn đơn vector và tạo sinh trực quan đầu--cuối (Single-vector \& End-to-End RAG)}
 \label{subsec:visrag}
 
-\subsubsection{Bộ truy xuất VisRAG-Ret và Position-weighted Mean Pooling}
+\subsubsection{Bộ truy xuất VisRAG-Ret và gộp trung bình có trọng số vị trí (Position-weighted Mean Pooling)}
 
-Khác với hướng đa vector của ColPali, bộ truy xuất VisRAG-Ret~\cite{yu2025visrag} sử dụng mô hình MiniCPM-V~2.0 để mã hóa toàn bộ câu hỏi hoặc toàn bộ ảnh trang tài liệu thành một vector duy nhất có số chiều 2304. Với chuỗi trạng thái ẩn ở tầng cuối $\mathbf{h}_1,\ldots,\mathbf{h}_n$ của mô hình ngôn ngữ thị giác dùng cơ chế chú ý một chiều (causal attention, mỗi token chỉ tiếp nhận thông tin từ các token đứng trước), các token nằm về cuối chuỗi tích lũy được nhiều thông tin ngữ cảnh của toàn trang hơn các token đầu chuỗi; vì vậy VisRAG-Ret áp dụng phép gộp trung bình có trọng số tăng tuyến tính theo vị trí:
+Khác với hướng đa vector của ColPali, bộ truy xuất VisRAG-Ret~\cite{yu2025visrag} sử dụng mô hình MiniCPM-V~2.0 để mã hóa toàn bộ câu hỏi hoặc toàn bộ ảnh trang tài liệu thành một vector duy nhất có số chiều $2\,304$. Với chuỗi trạng thái ẩn ở tầng cuối $\mathbf{h}_1,\ldots,\mathbf{h}_n$ của mô hình ngôn ngữ thị giác dùng cơ chế chú ý một chiều (causal attention, mỗi token chỉ tiếp nhận thông tin từ các token đứng trước), các token nằm về cuối chuỗi tích lũy được nhiều thông tin ngữ cảnh của toàn trang hơn các token đầu chuỗi; vì vậy VisRAG-Ret áp dụng phép gộp trung bình có trọng số tăng tuyến tính theo vị trí:
 \begin{equation}
     \mathbf{e}=\sum_{i=1}^{n}\frac{i}{\sum_{j=1}^{n}j}\,\mathbf{h}_i.
 \end{equation}
-Chẳng hạn với chuỗi dài $n=4$, trọng số gộp tại các vị trí lần lượt là $0{,}1$; $0{,}2$; $0{,}3$ và $0{,}4$. Vector đầu ra $\mathbf{e} \in \mathbb{R}^{2304}$ của truy vấn và trang tài liệu đều được chuẩn hóa theo chuẩn Euclid ($L_2$), nhờ đó độ tương đồng cosine quy về phép tích vô hướng thông thường và tương thích trực tiếp với các thư viện tìm kiếm láng giềng gần đúng (ANN) tiêu chuẩn ở quy mô lớn~\cite{yu2025visrag}.
+Chẳng hạn với chuỗi dài $n=4$, trọng số gộp tại các vị trí lần lượt là $0{,}1$; $0{,}2$; $0{,}3$ và $0{,}4$. Vector đầu ra $\mathbf{e} \in \mathbb{R}^{2\,304}$ của truy vấn và trang tài liệu đều được chuẩn hóa theo chuẩn Euclid ($L_2$), nhờ đó độ tương đồng cosine quy về phép tích vô hướng thông thường và tương thích trực tiếp với các thư viện tìm kiếm láng giềng gần đúng (ANN) tiêu chuẩn ở quy mô lớn~\cite{yu2025visrag}.
 
 Quá trình huấn luyện VisRAG-Ret tối ưu hóa hàm mất mát tương phản InfoNCE trên các mẫu âm trong cùng lô dữ liệu ($D_i^-$) với hệ số nhiệt độ $\tau=0{,}02$ và kích thước lô 128 trong 1 epoch:
 \begin{equation}
@@ -106,7 +107,7 @@ Tập dữ liệu huấn luyện của VisRAG-Ret kết hợp sáu bộ hỏi đ
 \subsubsection{Mô hình sinh VisRAG-Gen cho ngữ cảnh đa trang}
 Ở chặng tạo sinh, VisRAG-Gen cấp trực tiếp ảnh chụp của top-$k$ trang truy xuất được cho mô hình ngôn ngữ thị giác thay vì văn bản OCR. Hình~\ref{fig:tv2_visrag_pipeline} minh họa lợi thế của cách làm này trên câu hỏi về xu hướng thay đổi độ nhạy tần số từ đáy lên đỉnh ốc tai: bản bóc tách OCR chỉ trả về một danh sách các con số tần số (Hz) rời rạc không gắn với vị trí giải phẫu, trong khi ảnh sơ đồ gốc giữ nguyên vị trí từng nhãn tần số dọc theo đường xoắn ốc tai nên VisRAG-Gen dễ dàng nhận ra tần số giảm dần từ đáy lên đỉnh~\cite{yu2025visrag}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/tv2/visrag-pipeline.png}
     \caption[Luồng xử lý của TextRAG và VisRAG]{Luồng xử lý của TextRAG và VisRAG trong ví dụ sơ đồ ốc tai. Nguồn:~\cite{yu2025visrag}.}
@@ -140,10 +141,10 @@ Các tình huống minh họa trong phụ lục bài báo gốc VisRAG~\cite{yu2
 \subsection{So sánh đối chứng chuyên sâu: ColPali và VisRAG}
 \label{subsec:colpali_vs_visrag}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption[Bảng đối chứng cơ chế kỹ thuật giữa ColPali và VisRAG]{Bảng đối chứng cơ chế kỹ thuật và đánh đổi thiết kế giữa ColPali và VisRAG.}
+\caption[Đối chứng cơ chế kỹ thuật giữa ColPali và VisRAG]{Đối chứng cơ chế kỹ thuật và đánh đổi thiết kế giữa ColPali và VisRAG.}
 \label{tab:colpali_vs_visrag}
 \renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\textwidth}{@{}P{3.4cm}L L@{}}
@@ -151,7 +152,7 @@ Các tình huống minh họa trong phụ lục bài báo gốc VisRAG~\cite{yu2
 \thead{Tiêu chí đối chiếu} & \thead{ColPali} & \thead{VisRAG} \\
 \midrule
 Mô hình nền (Backbone) & PaliGemma-3B & MiniCPM-V 2.0 (bộ truy xuất) \\
-Kiểu biểu diễn \& Dung lượng & 1030 vector 128 chiều, khoảng 257,5\,KiB/trang & Một vector 2304 chiều, khoảng 4,5\,KiB/trang \\
+Kiểu biểu diễn \& Dung lượng & 1\,030 vector 128 chiều, khoảng 257,5\,KiB/trang & Một vector 2\,304 chiều, khoảng 4,5\,KiB/trang \\
 Cơ chế so khớp & Tổng MaxSim theo token & Cosine giữa hai vector gộp \\
 Khả năng giải thích & Minh giải trực tiếp vùng ảnh khớp từng token & Chỉ cho điểm tương đồng ở mức toàn trang \\
 Phạm vi giải quyết & Truy xuất và xếp hạng trang ảnh & Truy xuất trang ảnh kết hợp tạo sinh đa trang \\
@@ -161,6 +162,6 @@ Dữ liệu \& Huấn luyện & 118,7K cặp truy vấn--trang, mẫu âm trong 
 \end{tabularx}
 \end{table}
 
-Bảng~\ref{tab:colpali_vs_visrag} đặt hai kiến trúc cạnh nhau trên các trục kỹ thuật trọng yếu. Về chi phí bộ nhớ ở định dạng 16-bit (2\,byte cho mỗi số thực), ColPali cần $1030\times128\times2 = 263\,680$\,byte (tức 257,5\,KiB, hay 263,7\,KB theo cơ số~10) cho mỗi trang tài liệu, trong khi một vector 2304 chiều của VisRAG-Ret chỉ chiếm $4\,608$\,byte (4,5\,KiB/trang)~\cite{faysse2025colpali,yu2025visrag}. Khoảng chênh lệch dung lượng biểu diễn thô lên tới $57{,}2$ lần: trên quy mô kho một triệu trang PDF, riêng phần vector chưa nén của ColPali chiếm khoảng 245,6\,GiB so với 4,3\,GiB của VisRAG-Ret (chưa tính chi phí cấu trúc đồ thị ANN và lưu trữ tệp ảnh trang gốc phục vụ bước tạo sinh).
+Bảng~\ref{tab:colpali_vs_visrag} đặt hai kiến trúc cạnh nhau trên các trục kỹ thuật trọng yếu. Về chi phí bộ nhớ ở định dạng 16-bit (2\,byte cho mỗi số thực), ColPali cần $1\,030\times128\times2 = 263\,680$\,byte (tức 257,5\,KiB, hay 263,7\,KB theo cơ số~10) cho mỗi trang tài liệu, trong khi một vector 2\,304 chiều của VisRAG-Ret chỉ chiếm $4\,608$\,byte (4,5\,KiB/trang)~\cite{faysse2025colpali,yu2025visrag}. Khoảng chênh lệch dung lượng biểu diễn thô lên tới $57{,}2$ lần: trên quy mô kho một triệu trang PDF, riêng phần vector chưa nén của ColPali chiếm khoảng 245,6\,GiB so với 4,3\,GiB của VisRAG-Ret (chưa tính chi phí cấu trúc đồ thị ANN và lưu trữ tệp ảnh trang gốc phục vụ bước tạo sinh).
 
-Đổi lại mức chi phí lưu trữ đó, ColPali giữ ưu thế rõ rệt trên các tài liệu nhiều chữ nhỏ, biểu mẫu và bảng số liệu dày đặc (như \texttt{DocVQA} hay \texttt{SlideVQA}), còn VisRAG-Ret lại rất cạnh tranh trên các trang đồ thị, biểu đồ và infographic có bố cục tổng thể rõ ràng (chi tiết đối chiếu định lượng tại Mục~\ref{subsec:tv2_visrag_ret_results} và thực nghiệm kiểm chứng tại Chương~\ref{chap:reproduction}). Trong thực tế triển khai kho lớn, hai hướng này hoàn toàn có thể phối hợp thành kiến trúc truy xuất hai tầng: dùng chỉ mục đơn vector gọn nhẹ của VisRAG-Ret lọc nhanh top-$m$ trang ứng viên bằng ANN, sau đó mới áp dụng tương tác muộn MaxSim của ColPali để xếp hạng lại chính xác trước khi chuyển sang mô hình tạo sinh.
+Đổi lại mức chi phí lưu trữ đó, ColPali giữ ưu thế rõ rệt trên các tài liệu nhiều chữ nhỏ, biểu mẫu và bảng số liệu dày đặc (như DocVQA hay SlideVQA), còn VisRAG-Ret lại rất cạnh tranh trên các trang đồ thị, biểu đồ và infographic có bố cục tổng thể rõ ràng (chi tiết đối chiếu định lượng tại Mục~\ref{subsec:tv2_visrag_ret_results} và thực nghiệm kiểm chứng tại Chương~\ref{chap:reproduction}). Trong thực tế triển khai kho lớn, hai hướng này hoàn toàn có thể phối hợp thành kiến trúc truy xuất hai tầng: dùng chỉ mục đơn vector gọn nhẹ của VisRAG-Ret lọc nhanh top-$m$ trang ứng viên bằng ANN, sau đó mới áp dụng tương tác muộn MaxSim của ColPali để xếp hạng lại chính xác trước khi chuyển sang mô hình tạo sinh.

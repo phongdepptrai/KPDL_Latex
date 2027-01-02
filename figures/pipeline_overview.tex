@@ -1,7 +1,7 @@
 % ==============================================================================
 % TikZ Pipeline Diagram (clean border-and-pastel UET academic style)
 % ==============================================================================
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -52,7 +52,7 @@
     at ($(vision.north)+(0,-0.22cm)$) {TẦNG 2: VISUAL DOC RAG};
 \node[subcard, anchor=north] at ($(vision.north)+(0,-0.82cm)$) (colpali) {
     {\small\bfseries ColPali} {\scriptsize(ICLR '25)}\\[2pt]
-    {\scriptsize Đa vector (1030$\times$128) + MaxSim}
+    {\scriptsize Đa vector (1\,030$\times$128) + MaxSim}
 };
 \node[subcard, below=0.28cm of colpali] (visrag) {
     {\small\bfseries VisRAG} {\scriptsize(ICLR '25)}\\[2pt]

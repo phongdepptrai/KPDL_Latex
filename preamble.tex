@@ -50,7 +50,14 @@
 \usepackage{array,multirow,tabularx,longtable}
 \usepackage{graphicx}
 \usepackage{float}
-\usepackage{placeins}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 \usepackage{enumitem}
 \usepackage[table]{xcolor}
 \usepackage{tikz}
@@ -236,28 +243,6 @@
     titlerule style={black!25},
     toptitle=5pt, bottomtitle=4pt,
     title={#1}
-}
-
-% --- Toggleable draft guidance card for the 3-member writing workflow ---
-\newif\ifshowdraftnotes
-\showdraftnotestrue
-\newcommand{\draftnote}[2][Chung]{%
-    \ifshowdraftnotes
-        \begin{tcolorbox}[
-            enhanced,
-            breakable,
-            colback=notebg,
-            colframe=noteframe!70!black,
-            borderline={0.5pt}{0pt}{noteframe!60, dashed},
-            boxrule=0pt,
-            leftrule=2.5pt,
-            arc=1.5pt,
-            top=5pt, bottom=5pt, left=8pt, right=8pt,
-            before skip=6pt, after skip=6pt
-        ]
-            {\footnotesize\color{primary}\textbf{Hướng dẫn viết (#1):}} {\small\color{black!80}\itshape #2}
-        \end{tcolorbox}
-    \fi
 }
 
 % --- Numeric citations [1], [2] and clean hyperlinks ---

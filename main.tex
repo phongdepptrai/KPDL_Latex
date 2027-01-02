@@ -9,9 +9,6 @@
 % Load UET typography, margins, headings, and helper environments
 \input{preamble}
 
-% Toggle writing guidance cards: \showdraftnotestrue (draft) / \showdraftnotesfalse (final)
-\showdraftnotesfalse
-
 \begin{document}
 
 % --- Cover Page (unnumbered) ---
@@ -57,9 +54,6 @@
 \clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{\bibname}
-\ifshowdraftnotes
-    \nocite{abootorabi2025ask,yeo2026universalrag,faysse2025colpali,yu2025visrag,tian2025coremmrag}
-\fi
 \renewcommand{\bibsection}{%
   \begin{center}
     {\fontsize{16}{20}\selectfont\bfseries \bibname}
